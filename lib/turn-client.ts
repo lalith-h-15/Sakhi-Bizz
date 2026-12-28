@@ -1,0 +1,61 @@
+import type { Language } from "./languages";
+import type { DecisionReply, Entry, ExpectedSnapshot, Open, ReversalReason, ReversalReply, Step, TurnError, TurnReply } from "./turn-types";
+
+const TURN_ERRORS: readonly TurnError[] = ["ai_busy", "ai_failed", "setup", "signed_out", "bad_input", "offline", "changed"];
+
+async function post(url: string, body?: object): Promise<{ ok: boolean; body: Record<string, unknown> } | null> {
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      ...(body && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+      signal: AbortSignal.timeout(55_000),
+    });
+    const json: unknown = await response.json();
+    return json && typeof json === "object" ? { ok: response.ok, body: json as Record<string, unknown> } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** `open` comes with "changed": what is really waiting now. */
+type TurnFailure = { error: TurnError; open?: Open | null };
+
+export const sendTurn = (text: string, language: Language, kind: "voice" | "typed") => step({ text, language, kind });
+/** Sends only the number of the choice and which question it was under. */
+export const sendChoice = (choice: number, { id, version }: Step, language: Language) => step({ choice, step: { id, version }, language });
+
+async function step(body: object): Promise<TurnReply | TurnFailure> {
+  const reply = await post("/api/turns", body);
+  if (!reply) return { error: "offline" };
+  if (reply.ok && typeof reply.body.state === "string") return reply.body as TurnReply;
+  const error = TURN_ERRORS.find((known) => known === reply.body.error) ?? "setup";
+  return error === "changed" ? { error, open: reply.body.open as Open | null } : { error };
+}
+
+/** Sends the turn id (plus the balance/advance snapshot seen on screen for Confirm). Never sends an amount to save. */
+export async function decideTurn(
+  turnId: string,
+  action: "confirm" | "correct" | "cancel",
+  expected?: ExpectedSnapshot,
+): Promise<DecisionReply | "unknown" | "signed_out"> {
+  const body = action === "confirm" && expected ? { expected } : undefined;
+  const reply = await post(`/api/turns/${encodeURIComponent(turnId)}/${action}`, body);
+  if (reply?.body.error === "signed_out") return "signed_out";
+  return reply && typeof reply.body.result === "string" ? (reply.body as DecisionReply) : "unknown";
+}
+
+/** Takes back something she confirmed. Sends why, and the figures she saw. Never an amount to change. */
+export async function sendReversal(entry: Entry, reason: ReversalReason): Promise<ReversalReply | "unknown" | "signed_out"> {
+  const expected: ExpectedSnapshot = { balanceBeforePaise: entry.balanceBeforePaise, advanceBeforePaise: entry.advanceBeforePaise };
+  const reply = await post(`/api/turns/${encodeURIComponent(entry.turnId)}/reverse`, { reason, expected });
+  if (reply?.body.error === "signed_out") return "signed_out";
+  return reply && typeof reply.body.result === "string" ? (reply.body as ReversalReply) : "unknown";
+}
+
+export async function sendCancelConversation(): Promise<boolean> {
+  return (await post("/api/conversation/cancel"))?.ok ?? false;
+}
+
+export async function sendReset(): Promise<boolean> {
+  return (await post("/api/demo/reset"))?.ok ?? false;
+}
