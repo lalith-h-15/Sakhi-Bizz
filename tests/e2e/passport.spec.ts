@@ -353,6 +353,8 @@ test("the microphone check names the step that fails", async ({ page }) => {
 
 for (const width of [320, 360, 412, 768]) {
   test(`every page fits a screen ${width} wide in three languages, and everything can be tapped`, async ({ page }) => {
+    // Leaving the page before the sign-in is finished would stop it.
+    await expect(page.getByRole("heading", { name: "Welcome to SakhiBiz" })).toBeVisible();
     await seed();
     await page.setViewportSize({ width, height: 740 });
     await page.goto("/");
