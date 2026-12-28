@@ -151,6 +151,8 @@ createServer(async (req, res) => {
     if (ai === "cut") return send(200, { candidates: [{ finishReason: "MAX_TOKENS", content: { role: "model", parts: [{ text }] } }] });
     return send(200, { candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text }] } }] });
   }
+  // Like the real one, which refuses visitors who are not signed in.
+  if (url.pathname === "/rest/v1/batches") return send(401, { code: "42501", message: "permission denied for table batches" });
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
     const claims = JSON.parse(Buffer.from(req.headers.authorization.split(".")[1], "base64url").toString());
     try {
