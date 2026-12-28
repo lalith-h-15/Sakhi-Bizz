@@ -4,6 +4,7 @@ export const SPEECH_ERRORS = [
   "mic_busy",
   "record_failed",
   "too_short",
+  "silent",
   "bad_audio",
   "no_speech",
   "busy",

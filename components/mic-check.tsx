@@ -7,6 +7,7 @@ import type { SpeechError } from "@/lib/speech-errors";
 import type { WordKey } from "@/lib/words";
 import { useLanguage } from "./language";
 import { Shell } from "./shell";
+import { usePress } from "./use-press";
 import { useRecorder } from "./use-recorder";
 
 type Outcome = "notYet" | "works" | "fails";
@@ -33,30 +34,37 @@ export function MicCheck() {
     else setHeard(reply.transcript);
   }, setError);
 
+  const press = usePress({
+    listening: recorder.phase === "listening",
+    onTap() {
+      if (recorder.phase === "listening") return recorder.stop();
+      if (sending || recorder.phase === "starting") return;
+      setClip(null);
+      setHeard(null);
+      setError(null);
+      void recorder.start();
+    },
+    stop: recorder.stop,
+    cancel: recorder.cancel,
+  });
+
   const micFailed = error === "mic_blocked" || error === "mic_missing" || error === "mic_busy";
   const steps: [WordKey, Outcome][] = [
     ["mic_secure", secure ? "works" : "fails"],
     ["mic_support", support ? "works" : "fails"],
     ["mic_allowed", micFailed ? "fails" : clip || recorder.phase === "listening" || error ? "works" : "notYet"],
-    ["mic_recorded", clip ? "works" : error && !micFailed ? "fails" : "notYet"],
-    ["mic_heard", heard !== null ? "works" : clip && error ? "fails" : "notYet"],
+    ["mic_recorded", error === "silent" ? "fails" : clip ? "works" : error && !micFailed ? "fails" : "notYet"],
+    ["mic_heard", heard !== null ? "works" : clip && error && error !== "silent" ? "fails" : "notYet"],
   ];
 
   return (
     <Shell page="settings" title={say("micTitle")} disabled={recorder.phase !== "idle" || sending}>
       <p>{say("micIntro")}</p>
       <button
-        className={recorder.phase === "listening" ? "danger big level" : "primary big"}
+        className={recorder.phase === "listening" ? "danger big hold level" : "primary big hold"}
         style={{ "--level": recorder.level } as CSSProperties}
         aria-disabled={sending || recorder.phase === "starting"}
-        onClick={() => {
-          if (recorder.phase === "listening") return recorder.stop();
-          if (sending || recorder.phase === "starting") return;
-          setClip(null);
-          setHeard(null);
-          setError(null);
-          void recorder.start();
-        }}
+        {...press}
       >
         {sending ? say("toWords") : recorder.phase === "listening" ? `${t.stop} (${recorder.seconds})` : recorder.phase === "starting" ? t.starting : t.start}
       </button>

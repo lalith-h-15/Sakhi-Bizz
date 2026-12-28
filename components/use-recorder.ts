@@ -47,6 +47,8 @@ function meter(stream: MediaStream, show: (level: number) => void): () => void {
     context.createMediaStreamSource(stream).connect(analyser);
     const samples = new Uint8Array(analyser.fftSize);
     const timer = setInterval(() => {
+      // A finger that is still down does not count as a tap yet, so the browser may hold the sound meter back.
+      if (context.state === "suspended") void context.resume().catch(() => {});
       analyser.getByteTimeDomainData(samples);
       let peak = 0;
       for (const sample of samples) peak = Math.max(peak, Math.abs(sample - 128));
@@ -84,6 +86,8 @@ export function useRecorder(onClip: (clip: Blob) => void, onError: (error: Speec
     if (phaseRef.current !== "idle") return;
     move("starting");
     setSeconds(0);
+    // The server may be asleep. It wakes up while she speaks.
+    void fetch("/api/health", { cache: "no-store" }).catch(() => {});
 
     let discarded = false;
     let stream: MediaStream | undefined;
@@ -175,6 +179,13 @@ export function useRecorder(onClip: (clip: Blob) => void, onError: (error: Speec
     move("idle");
   }, [move]);
 
+  /** Throws away what is being recorded, for a touch that was not meant for the microphone. */
+  const cancel = useCallback(() => {
+    if (phaseRef.current === "idle") return;
+    discardRef.current();
+    move("idle");
+  }, [move]);
+
   useEffect(
     () => () => {
       discardRef.current();
@@ -183,5 +194,5 @@ export function useRecorder(onClip: (clip: Blob) => void, onError: (error: Speec
     [],
   );
 
-  return { phase, seconds, level, start, stop, cancelStart };
+  return { phase, seconds, level, start, stop, cancel, cancelStart };
 }

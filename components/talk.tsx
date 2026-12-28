@@ -15,6 +15,7 @@ import { EventForm } from "./event-form";
 import { useLanguage } from "./language";
 import { Review } from "./review";
 import { Shell } from "./shell";
+import { usePress } from "./use-press";
 import { useRecorder } from "./use-recorder";
 
 /** The answer to the last thing she did. What is waiting for her is kept apart, so an error never hides it. */
@@ -29,7 +30,7 @@ type View =
   | { kind: "turnError"; error: TurnError };
 
 /** Errors that happen before there is a recording to send. */
-const MIC_ERRORS = new Set<SpeechError>(["mic_blocked", "mic_missing", "mic_busy", "record_failed", "too_short"]);
+const MIC_ERRORS = new Set<SpeechError>(["mic_blocked", "mic_missing", "mic_busy", "record_failed", "too_short", "silent"]);
 
 export function Talk({ initial, initialBatch, today, isNew }: { initial: Open | null; initialBatch: Batch | null; today: string; isNew: boolean }) {
   const { language, t, say } = useLanguage();
@@ -263,6 +264,8 @@ export function Talk({ initial, initialBatch, today, isNew }: { initial: Open | 
     void recorder.start();
   }
 
+  const press = usePress({ listening: recorder.phase === "listening", onTap: tapMic, stop: recorder.stop, cancel: recorder.cancel });
+
   const card = waiting && "card" in waiting ? waiting.card : null;
   const question = waiting && "question" in waiting ? waiting : null;
   const busy = thinking !== false || deciding || recorder.phase !== "idle";
@@ -285,7 +288,7 @@ export function Talk({ initial, initialBatch, today, isNew }: { initial: Open | 
         // Not `disabled`, which would take the keyboard focus away just before she needs it to stop.
         aria-disabled={thinking !== false || deciding || recorder.phase === "starting"}
         aria-label={recorder.phase === "listening" ? t.stop : t.start}
-        onClick={tapMic}
+        {...press}
       >
         {recorder.phase === "listening" ? (
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -421,7 +424,7 @@ export function Talk({ initial, initialBatch, today, isNew }: { initial: Open | 
         {view.kind === "speechError" && (
           <p className="notice" role="alert">
             {t.errors[view.error]} <strong>{t.nothingSaved}</strong>
-            {(view.error === "mic_blocked" || view.error === "mic_missing" || view.error === "mic_busy") && (
+            {(view.error === "mic_blocked" || view.error === "mic_missing" || view.error === "mic_busy" || view.error === "silent") && (
               <Link href="/check" prefetch={false}>
                 {say("checkMic")}
               </Link>
