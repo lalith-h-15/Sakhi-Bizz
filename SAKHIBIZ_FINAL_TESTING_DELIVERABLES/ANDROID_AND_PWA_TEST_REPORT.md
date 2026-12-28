@@ -1,4 +1,4 @@
-﻿# Android and PWA Test Report
+# Android and PWA Test Report
 
 **Status:** **NOT TESTED** (physical POCO X6 Pro unavailable). **Desktop Chromium mobile emulation:** **PASS** (`tests/e2e/device.spec.ts`, 15/15 tests).
 

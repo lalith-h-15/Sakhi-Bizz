@@ -1,4 +1,8 @@
 import { defineConfig } from "@playwright/test";
+import { APP, APP_PORT, FAKE } from "./tests/e2e/ports.mjs";
+
+/** With E2E_REUSE=1 the stand-ins and the app may already be running, which saves the build between runs. */
+const reuseExistingServer = process.env.E2E_REUSE === "1";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -6,7 +10,7 @@ export default defineConfig({
   workers: 1,
   timeout: 60_000,
   use: {
-    baseURL: "http://localhost:3100",
+    baseURL: APP,
     // Bundled Chromium by default. Set PLAYWRIGHT_CHANNEL=chrome to use an installed Chrome.
     channel: process.env.PLAYWRIGHT_CHANNEL,
     // A small Android screen.
@@ -19,23 +23,25 @@ export default defineConfig({
   webServer: [
     {
       command: "node tests/e2e/fake-services.mjs",
-      url: "http://localhost:4010/health",
+      url: `${FAKE}/health`,
+      reuseExistingServer,
       timeout: 60_000,
       gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
     },
     {
-      command: "npm run build && npx next start -p 3100",
-      url: "http://localhost:3100/sign-in",
+      command: `npm run build && npx next start -p ${APP_PORT}`,
+      url: `${APP}/sign-in`,
+      reuseExistingServer,
       timeout: 120_000,
       env: {
         // Set E2E_SUPABASE_URL to run against Supabase's own programs on this computer. Never a hosted project.
-        SUPABASE_URL: process.env.E2E_SUPABASE_URL ?? "http://localhost:4010",
+        SUPABASE_URL: process.env.E2E_SUPABASE_URL ?? FAKE,
         SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
         DEMO_EMAIL: "demo@example.com",
         SARVAM_API_KEY: "secret-sarvam-key",
-        SARVAM_BASE_URL: "http://localhost:4010",
+        SARVAM_BASE_URL: FAKE,
         GEMINI_API_KEY: "secret-gemini-key",
-        GEMINI_BASE_URL: "http://localhost:4010",
+        GEMINI_BASE_URL: FAKE,
         SAKHIBIZ_E2E_MODE: "1",
       },
     },

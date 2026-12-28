@@ -4,6 +4,7 @@ test("serves baseline Content-Security-Policy header without blocking sign-in or
   const cspErrors: string[] = [];
   page.on("pageerror", (err) => cspErrors.push(err.message));
 
+  await page.addInitScript(() => localStorage.setItem("sakhibiz-language", "en"));
   const signInResponse = await page.goto("/sign-in");
   const csp = signInResponse?.headers()["content-security-policy"] ?? "";
   expect(csp).toContain("default-src 'self'");
@@ -11,8 +12,8 @@ test("serves baseline Content-Security-Policy header without blocking sign-in or
   expect(csp).toContain("frame-ancestors 'none'");
   expect(csp).toContain("media-src 'self' blob:");
 
-  await page.getByLabel("Demo password").fill("demo-pass");
-  await page.getByRole("button", { name: "Open" }).click();
+  await page.getByLabel("Password").fill("demo-pass");
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator(".mic")).toBeVisible();
   expect(cspErrors).toEqual([]);
 });

@@ -1,4 +1,4 @@
-﻿# Database and Migration Report
+# Database and Migration Report
 
 **Status:** **PASS** (local `PostgreSQL 17.12`: 83/83 tests passed, exit code `0`). **Hosted Supabase:** **BLOCKED**.
 
@@ -9,8 +9,8 @@ Sequential migrations verified:
 4. `20261228150000_reversals.sql` (Phase 6)
 
 Verified suites:
-- `tests/db/conversations.test.ts`: 34 passed (includes Phases 2â†’3â†’5 upgrade)
-- `tests/db/reversals.test.ts`: 24 passed (includes Phase 5â†’6 upgrade, 10-way concurrent reversal, deadlock safety)
+- `tests/db/conversations.test.ts`: 34 passed (includes Phases 2→3→5 upgrade)
+- `tests/db/reversals.test.ts`: 24 passed (includes Phase 5→6 upgrade, 10-way concurrent reversal, deadlock safety)
 - `tests/db/payments.test.ts`: 23 passed (RLS, `search_path=""`, 25-function privileges, concurrency)
 - `tests/db/demo-guard.test.ts`: 2 passed (non-demo user rejected, private schema isolated)
 

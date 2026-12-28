@@ -1,4 +1,4 @@
-﻿# Final User Action Checklist
+# Final User Action Checklist
 
 1. **Hosted Supabase dev project:** Run all 4 migrations in order, insert demo user into `private.demo_users`, run `supabase/verify.sql` (expect `17/17 PASS`), configure `HOSTED_*` vars in `.env.local`, and run `npm run test:hosted` (11 tests).
 2. **Live Gemini multilingual suites:** Run `npm run test:live` (8 prompts) and `npm run test:live:phase6` (10 sentences; prints responding model version).

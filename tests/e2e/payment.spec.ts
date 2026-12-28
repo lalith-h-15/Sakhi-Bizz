@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { seed } from "./helpers";
+import { APP, FAKE } from "./ports.mjs";
 
 // The whole journey in a browser. The database is a real PostgreSQL server.
 // Sarvam, Gemini and Supabase sign-in are stand-ins, so understanding real speech is not tested here.
 
-const FAKE = "http://localhost:4010";
 type AiCall = { key: string; request: { contents: { parts: { text: string }[] }[] } };
 
 async function control(page: Page, options: Record<string, string> = {}): Promise<{ aiCalls: AiCall[] }> {
@@ -32,15 +33,11 @@ const START = { owed: "₹8,100", received: "₹0" };
 test.beforeEach(async ({ page }) => {
   await control(page);
   await page.addInitScript(() => localStorage.getItem("sakhibiz-language") ?? localStorage.setItem("sakhibiz-language", "en"));
+  await seed();
   await page.goto("/");
-  await page.getByLabel("Demo password").fill("demo-pass");
-  await button(page, "Open").click();
+  await page.getByLabel("Password").fill("demo-pass");
+  await button(page, "Sign in").click();
   await expect(page.locator(".mic")).toBeVisible();
-  await page.goto("/today");
-  await button(page, "Reset demo data").click();
-  await button(page, "Yes, reset").click();
-  await expect(button(page, "Reset demo data")).toBeVisible();
-  await expect(page.locator(".notice")).toHaveCount(0);
   expect(await today(page)).toMatchObject(START);
   await page.goto("/");
 });
@@ -142,11 +139,10 @@ test("anything unclear gets one question and saves nothing", async ({ page }) =>
     // First, because after a question about Lakshmi "she" would be Lakshmi.
     ["She paid 500", "Who paid?"],
     ["Lakshmi paid 500", "Which Lakshmi? Lakshmi, Gandhi Nagar / Lakshmi, Jayanagar"],
-    ["Radha paid 500", "I do not know Radha. Who paid?"],
     ["Fatima paid 500", "Which order of Fatima? Blouse / Lehenga"],
     ["Meena paid for blouse", "How much did Meena pay?"],
     ["Meena paid 501", "Meena owes only ₹500. How much was paid?"],
-    ["What is the weather", "Sorry, I can only note payments you received for now."],
+    ["What is the weather", "Sorry, I can only note customers, orders, money and business expenses."],
   ] as const) {
     await say(page, text);
     await expect(page.locator(".ask")).toHaveText(question);
@@ -171,7 +167,8 @@ test("when the AI fails, nothing is saved and her words are kept", async ({ page
 
 test("phone numbers never reach the AI", async ({ page }) => {
   await say(page, "Meena 98765 43210 meena@okbank paid 200");
-  await expect(page.locator(".ask")).toBeVisible();
+  // Nobody has that name, so it is shown as a new customer and not saved.
+  await expect(page.locator(".review .badge")).toHaveText("New");
   const { aiCalls } = await control(page);
   expect(aiCalls).toHaveLength(1);
   expect(aiCalls[0]!.key).toBe("secret-gemini-key");
@@ -179,7 +176,7 @@ test("phone numbers never reach the AI", async ({ page }) => {
 });
 
 test("signed-out requests are refused everywhere", async ({ playwright }) => {
-  const stranger = await playwright.request.newContext({ baseURL: "http://localhost:3100" });
+  const stranger = await playwright.request.newContext({ baseURL: APP });
   const id = "33333333-3333-4333-8333-333333333333";
   for (const url of ["/api/turns", `/api/turns/${id}/confirm`, `/api/turns/${id}/correct`, `/api/turns/${id}/cancel`, "/api/conversation/cancel", "/api/demo/reset"]) {
     expect((await stranger.post(url, { data: {} })).status()).toBe(401);
@@ -188,13 +185,18 @@ test("signed-out requests are refused everywhere", async ({ playwright }) => {
   await stranger.dispose();
 });
 
-test("a failed reset says so and changes nothing on screen", async ({ page }) => {
-  await page.goto("/today");
-  await page.route("**/api/demo/reset", (route) => route.abort());
-  await button(page, "Reset demo data").click();
-  await button(page, "Yes, reset").click();
-  await expect(page.locator(".notice")).toHaveText("Could not reset. Please try again.");
-  await expect(page.locator(".total .amount")).toHaveText("₹8,100");
+test("emptying a demo account asks first, says when it failed, and leaves nothing behind", async ({ page }) => {
+  await page.goto("/settings");
+  await page.route("**/api/demo/reset", (route) => route.abort(), { times: 1 });
+  await button(page, "Empty this demo account").click();
+  await button(page, "Yes, delete everything").click();
+  await expect(page.locator(".notice")).toHaveText("This could not be saved. Please try again.");
+  expect(await today(page)).toMatchObject(START);
+  await page.goto("/settings");
+  await button(page, "Empty this demo account").click();
+  await button(page, "Yes, delete everything").click();
+  await expect(page.getByRole("status")).toHaveText("The account is empty now.");
+  expect(await today(page)).toMatchObject({ owed: "₹0", received: "₹0", rows: [] });
 });
 
 test("the screens fit a small phone in all three languages", async ({ page }) => {
@@ -203,7 +205,7 @@ test("the screens fit a small phone in all three languages", async ({ page }) =>
     await button(page, name).click();
     const width = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(await width()).toBeLessThanOrEqual(0);
-    await page.locator("main > button").click();
+    await page.locator("main > .pair button").first().click();
     await page.locator("#typed").fill("Fatima paid 1000 for lehenga");
     await page.locator("form button").click();
     await expect(confirmCard(page)).toBeVisible();

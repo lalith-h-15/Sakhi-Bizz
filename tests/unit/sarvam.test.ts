@@ -37,6 +37,25 @@ describe("transcribe", () => {
     expect(await transcribe(input)).toEqual({ ok: false, error });
   });
 
+  it("names only the plain type, because the service refuses the codec part", async () => {
+    const mock = stubFetch(async () => Response.json({ transcript: "hi" }));
+    await transcribe({ ...input, audio: new Blob(["sound"], { type: "audio/webm;codecs=opus" }) });
+    const file = (mock.mock.calls[0]![1]!.body as FormData).get("file") as File;
+    expect([file.type, file.size]).toEqual(["audio/webm", 5]);
+  });
+
+  it("tries once more after a server fault, and only then", async () => {
+    let calls = 0;
+    const mock = stubFetch(async () => (++calls === 1 ? new Response("{}", { status: 503 }) : Response.json({ transcript: "hi" })));
+    expect(await transcribe(input)).toEqual({ ok: true, transcript: "hi" });
+    expect(mock).toHaveBeenCalledTimes(2);
+    for (const status of [400, 402, 403, 429]) {
+      const once = stubFetch(async () => new Response("{}", { status }));
+      await transcribe(input);
+      expect(once).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it("reports silence instead of an empty transcript", async () => {
     stubFetch(async () => Response.json({ transcript: "  " }));
     expect(await transcribe(input)).toEqual({ ok: false, error: "no_speech" });

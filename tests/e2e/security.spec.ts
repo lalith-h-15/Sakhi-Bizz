@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import { expect, test } from "@playwright/test";
 import { addCustomer, demoUser, ledger, sql } from "./database";
 import { begin, button, control, save, speak, write } from "./helpers";
+import { APP } from "./ports.mjs";
 
 // Attempts to get past the app's protections. Harmless, and only against the test server.
 
@@ -26,11 +27,13 @@ test("SQL in her words is only text", async ({ page }) => {
   const user = await demoUser();
   const [before] = await sql("select count(*) as n from public.customers");
   await write(page, "Robert'); drop table public.payments; -- paid 100");
-  await expect(page.locator(".ask")).toContainText("I do not know Robert'); drop table");
+  await expect(page.locator(".ask")).toHaveCount(0);
+  await expect(page.locator(".review .badge")).toHaveText("New");
+  await expect(page.locator(".review .event")).toContainText("Robert'); drop table");
   await expect(page.locator(".confirm")).toHaveCount(0);
   expect(await sql("select count(*) as n from public.customers")).toEqual([before]);
-  const [turn] = await sql("select input_text from public.turns where user_id = $1 order by created_at desc limit 1", [user]);
-  expect(turn).toEqual({ input_text: "Robert'); drop table public.payments; -- paid 100" });
+  const [turn] = await sql("select items->0->>'said' as said from public.batches where user_id = $1 and status = 'open'", [user]);
+  expect(turn).toEqual({ said: "Robert'); drop table public.payments; -- paid 100" });
 });
 
 test("another website cannot act for her", async ({ page }) => {
@@ -39,7 +42,7 @@ test("another website cannot act for her", async ({ page }) => {
   const user = await demoUser();
   const [turn] = await sql<{ id: string; order_id: string }>("select id, order_id from public.turns where user_id = $1 and status = 'pending_confirmation'", [user]);
   const before = await ledger(user, turn!.order_id);
-  const app = "http://localhost:3100";
+  const app = APP;
   const targets = [`${app}/api/turns/${turn!.id}/confirm`, `${app}/api/demo/reset`, `${app}/api/conversation/cancel`];
   // 127.0.0.1 is another site than localhost, in the same browser that is signed in.
   const evil = createServer((_, res) => res.writeHead(200, { "content-type": "text/html" }).end("<h1>Another website</h1>")).listen(0);
@@ -89,7 +92,7 @@ test("broken, oversized and invented requests are refused before any AI is calle
     [{ ...words, amountPaise: 1 }, 400],
     [{ ...words, language: "fr" }, 400],
     [{ ...words, text: "" }, 400],
-    [{ ...words, text: "x".repeat(501) }, 400],
+    [{ ...words, text: "x".repeat(1_001) }, 400],
     [{ ...words, text: "x".repeat(9_000) }, 413],
     [{ choice: 0, step: { id: "x", version: 1 }, language: "en" }, 400],
   ] as const) {

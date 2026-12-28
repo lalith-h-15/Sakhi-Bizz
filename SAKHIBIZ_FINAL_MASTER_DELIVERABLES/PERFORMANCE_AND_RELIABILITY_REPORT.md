@@ -1,4 +1,4 @@
-﻿# Performance and Reliability Report
+# Performance and Reliability Report
 
 - **Measured local timings:**
   - `npm ci`: `23s` (99 packages, 0 vulnerabilities)

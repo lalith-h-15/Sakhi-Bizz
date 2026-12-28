@@ -7,3 +7,6 @@ export const LANGUAGE_NAME: Record<Language, string> = { kn: "ಕನ್ನಡ", 
 export function isLanguage(value: unknown): value is Language {
   return LANGUAGES.includes(value as Language);
 }
+
+/** Holds only which language she chose. */
+export const LANGUAGE_COOKIE = "sakhibiz-language";

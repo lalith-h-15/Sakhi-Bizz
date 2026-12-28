@@ -1,10 +1,10 @@
-﻿# SakhiBiz â€” Phase 7: Hosted Supabase Integration Test Report
+# SakhiBiz — Phase 7: Hosted Supabase Integration Test Report
 
-**Timestamp:** 2026-12-28T14:18:40+05:30
-**Project Directory:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-final-certification\sakhibiz`
-**Branch:** `final-certification`
-**Command:** `npm run test:hosted` (`vitest run --config vitest.hosted.config.mts`)
-**Exit Code:** `0`
+**Timestamp:** 2026-12-28T14:18:40+05:30  
+**Project Directory:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-final-certification\sakhibiz`  
+**Branch:** `final-certification`  
+**Command:** `npm run test:hosted` (`vitest run --config vitest.hosted.config.mts`)  
+**Exit Code:** `0`  
 **Duration:** `24.65s` (tests `24,325 ms`)
 
 > No passwords, API keys, access tokens, URLs, or project references are included in this report or its logs.
@@ -31,7 +31,7 @@ All **11/11** hosted Supabase integration tests connected to the real configured
 | Exit code | `0` |
 | Hosted Supabase connectivity | **PASS** (real HTTPS API calls over network) |
 | Previous schema verification (`supabase/verify.sql`) | **17/17 PASS** *(reported by user prior to this run)* |
-| Local embedded PostgreSQL suite (`npm run test:db`) | **83/83 PASS** *(separate prior baseline â€” distinct from this hosted run)* |
+| Local embedded PostgreSQL suite (`npm run test:db`) | **83/83 PASS** *(separate prior baseline — distinct from this hosted run)* |
 
 *(An initial sandboxed attempt failed immediately at `Sign-in failed (0)` due to sandbox offline isolation; the suite was then executed with network access and passed 11/11 in 24.65s.)*
 
@@ -39,7 +39,7 @@ All **11/11** hosted Supabase integration tests connected to the real configured
 
 ## 3. Individual Test Results (`tests/hosted/supabase.test.ts`)
 
-Vitest's default reporter printed explicit timing lines for the 9 tests taking â‰¥ 300 ms and passed the remaining 2 fast tests within the `11 passed (11)` total:
+Vitest's default reporter printed explicit timing lines for the 9 tests taking ≥ 300 ms and passed the remaining 2 fast tests within the `11 passed (11)` total:
 
 | # | Test | Area Verified | Result | Duration |
 |---|---|---|---|---|
@@ -50,9 +50,9 @@ Vitest's default reporter printed explicit timing lines for the 9 tests taking �
 | 5 | `refuses another user's card` | Cross-user `confirm_turn` / `propose_payment` return `not_found`; balance unchanged | **PASS** | `1,063 ms` |
 | 6 | `keeps her conversation and the private functions to herself` | Conversation RLS + `private.reset_demo_data` hidden (`PGRST202` / `PGRST106`) | **PASS** | `2,496 ms` |
 | 7 | `refuses the demo reset to a user who is not a demo user` | `other.rpc("reset_demo")` denied with `42501` | **PASS** | < 300 ms |
-| 8 | `takes an entry back once, and keeps the original and the reason` | `reverse_turn` auth, stale check, 5Ã— concurrency (1 `reversed`), `voided_at` & `ledger_events` audit kept | **PASS** | `2,843 ms` |
-| 9 | `saves one card once, however many requests confirm it` | 8Ã— concurrent `confirm_turn` â†’ 1 `confirmed`, 7 `already_confirmed` (idempotency) | **PASS** | `1,293 ms` |
-| 10 | `does not let two payments use the same balance` | 2Ã— concurrent full-balance payments â†’ 1 `confirmed`, 1 `over_balance` | **PASS** | `1,205 ms` |
+| 8 | `takes an entry back once, and keeps the original and the reason` | `reverse_turn` auth, stale check, 5× concurrency (1 `reversed`), `voided_at` & `ledger_events` audit kept | **PASS** | `2,843 ms` |
+| 9 | `saves one card once, however many requests confirm it` | 8× concurrent `confirm_turn` → 1 `confirmed`, 7 `already_confirmed` (idempotency) | **PASS** | `1,293 ms` |
+| 10 | `does not let two payments use the same balance` | 2× concurrent full-balance payments → 1 `confirmed`, 1 `over_balance` | **PASS** | `1,205 ms` |
 | 11 | `refuses more than is owed, nothing, and parts of a paisa` | `over_balance`, `bad_amount` (0), fractional paisa (`22P02`) rejected | **PASS** | `1,050 ms` |
 
 ---
@@ -69,7 +69,7 @@ Vitest's default reporter printed explicit timing lines for the 9 tests taking �
 | Private schema exposure | **PASS** | `reset_demo_data` returned `PGRST202` on `public` and `PGRST106` on `private` |
 | Demo reset authorization | **PASS** | `demo` succeeded in `beforeAll`, test 10, and `afterAll`; `other` received `42501` and was never reset |
 | Payment, reversal & allocation integrity | **PASS** | Over-balance, zero, and fractional paise rejected; reversal kept original payment (`voided_at`) and `reversed` audit event |
-| Concurrency & idempotency | **PASS** | 8Ã— confirm â†’ 1 `confirmed` + 7 `already_confirmed`; 5Ã— reverse â†’ 1 `reversed`; 2Ã— full-balance confirm â†’ 1 `confirmed` + 1 `over_balance` |
+| Concurrency & idempotency | **PASS** | 8× confirm → 1 `confirmed` + 7 `already_confirmed`; 5× reverse → 1 `reversed`; 2× full-balance confirm → 1 `confirmed` + 1 `over_balance` |
 | Failures / unexpected errors | **None** | 0 failed, 0 skipped, clean `afterAll` reset of `demo` data |
 
 ---
@@ -92,7 +92,7 @@ Vitest's default reporter printed explicit timing lines for the 9 tests taking �
 ## 6. Readiness Assessment
 
 - **Controlled technical demonstration:** **READY** (with real hosted Supabase dev DB verified).
-- **Supervised field pilot:** **NOT YET READY** â€” SakhiBiz has progressed substantially by verifying the hosted Supabase layer end-to-end, but remains blocked from pilot readiness by:
+- **Supervised field pilot:** **NOT YET READY** — SakhiBiz has progressed substantially by verifying the hosted Supabase layer end-to-end, but remains blocked from pilot readiness by:
   1. Unverified real-device Android PWA / microphone testing.
   2. Unverified human Kannada, Hindi, and code-mixed speech accuracy end-to-end with live Sarvam + Gemini.
   3. Non-distributed in-memory rate limiting and lack of production deployment / monitoring / backup verification.

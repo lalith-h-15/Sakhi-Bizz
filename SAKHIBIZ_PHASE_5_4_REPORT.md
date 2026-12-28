@@ -1,4 +1,4 @@
-﻿# Phase 5.4: Android and installable app
+# Phase 5.4: Android and installable app
 
 Date: 2026-12-28. Overall: **PARTIAL**. Tested in desktop Chrome with a small touch screen and a fake microphone. **A physical Android phone: NOT TESTED.**
 

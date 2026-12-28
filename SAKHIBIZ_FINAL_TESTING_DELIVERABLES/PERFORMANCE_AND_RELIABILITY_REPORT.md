@@ -1,4 +1,4 @@
-﻿# Performance and Reliability Report
+# Performance and Reliability Report
 
 **Status:** **PARTIAL** (local timings measured; live multi-sample p95 / load testing not run).
 

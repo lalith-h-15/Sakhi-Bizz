@@ -1,4 +1,4 @@
-﻿# Multilingual Validation Report
+# Multilingual Validation Report
 
 **Status:** **NOT TESTED** (no human recordings or native speaker review available).
 

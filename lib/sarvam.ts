@@ -1,12 +1,15 @@
 import "server-only";
 import { z } from "zod";
 import { resolveBaseUrl, type ServiceRuntime } from "./base-url";
+import { plainType } from "./audio";
 import { SARVAM_CODE, type Language } from "./languages";
 import type { SpeechError } from "./speech-errors";
 
 // https://docs.sarvam.ai/api/speech-to-text/transcribe (checked 2026-12-26)
 const DEFAULT_BASE_URL = "https://api.sarvam.ai";
 const TIMEOUT_MS = 20_000;
+/** One more try when the service says that it is down. It answers that quickly, so she does not wait long. */
+const RETRY_WAIT_MS = 700;
 
 export function resolveSarvamBaseUrl(override?: string, runtime?: ServiceRuntime): string | null {
   return resolveBaseUrl(DEFAULT_BASE_URL, override, runtime);
@@ -46,8 +49,18 @@ export async function transcribe(input: {
     return { ok: false, error: "setup" };
   }
 
+  const first = await attempt(baseUrl, input);
+  if (first !== "down") return first;
+  await new Promise((resolve) => setTimeout(resolve, RETRY_WAIT_MS));
+  const second = await attempt(baseUrl, input);
+  return second === "down" ? { ok: false, error: "unavailable" } : second;
+}
+
+async function attempt(baseUrl: string, input: { audio: Blob; fileName: string; language: Language; apiKey: string }): Promise<TranscribeResult | "down"> {
   const form = new FormData();
-  form.append("file", input.audio, input.fileName);
+  // Chrome labels its recording "audio/webm;codecs=opus". The part after the semicolon must not be sent.
+  const type = plainType(input.audio.type);
+  form.append("file", input.audio.slice(0, input.audio.size, type), input.fileName);
   form.append("model", "saaras:v4");
   // codemix keeps English words in English, and writes spoken numbers as digits.
   form.append("mode", "codemix");
@@ -61,7 +74,8 @@ export async function transcribe(input: {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) {
-      console.error("Sarvam speech-to-text failed", { status: response.status, code: await errorCode(response) });
+      console.error("Sarvam speech-to-text failed", { status: response.status, code: await errorCode(response), type, bytes: input.audio.size });
+      if (response.status === 500 || response.status === 503) return "down";
       return { ok: false, error: errorForStatus(response.status) };
     }
     const parsed = responseSchema.safeParse(await response.json());

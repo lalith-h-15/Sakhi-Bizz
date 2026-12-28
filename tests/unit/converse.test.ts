@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { choose, contextOf, hear, readSimply, viewOf, type Draft, type Next } from "@/lib/converse";
-import type { Extraction } from "@/lib/gemini";
+import type { Extraction } from "@/lib/events";
 import type { BookCustomer, OpenConversation } from "@/lib/ledger";
 
 const lakshmi = (id: string, note: string, item: string): BookCustomer => ({

@@ -1,64 +1,82 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { showDay } from "@/lib/dates";
 import type { TodaySummary } from "@/lib/ledger";
 import { formatRupees } from "@/lib/money";
-import { STRINGS } from "@/lib/strings";
-import { sendReset } from "@/lib/turn-client";
 import type { Entry } from "@/lib/turn-types";
 import { Entries } from "./entries";
-import { TopBar } from "./top-bar";
-import { useLanguage } from "./use-language";
+import { useLanguage } from "./language";
+import { Shell } from "./shell";
 
-export function Today({ summary, entries }: { summary: TodaySummary | null; entries: Entry[] | null }) {
-  const [language, chooseLanguage] = useLanguage();
-  const [asking, setAsking] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [resetting, startReset] = useTransition();
+export function Today({ summary, entries, spentPaise }: { summary: TodaySummary | null; entries: Entry[] | null; spentPaise: number | null }) {
+  const { language, t, say } = useLanguage();
   const router = useRouter();
-  const t = STRINGS[language];
-
-  function reset() {
-    startReset(async () => {
-      const ok = await sendReset();
-      setFailed(!ok);
-      setAsking(false);
-      if (ok) router.refresh();
-    });
-  }
-
-  const day =
-    summary &&
-    new Intl.DateTimeFormat(`${language}-IN`, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(summary.day));
+  const empty = summary && entries?.length === 0 && summary.orders.length === 0;
 
   return (
-    <main className="screen">
-      <TopBar page="today" language={language} disabled={resetting} onLanguage={chooseLanguage} />
+    <Shell page="today">
       {summary ? (
         <>
+          {empty && (
+            <p className="start-here">
+              {say("emptyStart")}
+              <Link className="button primary" href="/" prefetch={false}>
+                {t.talk}
+              </Link>
+            </p>
+          )}
           <section className="card total">
             <h2>{t.owedToYou}</h2>
             <p className="amount">{formatRupees(summary.owedPaise)}</p>
           </section>
           <section className="card received">
             <h2>
-              {t.receivedToday}, {day}
+              {t.receivedToday}, {showDay(summary.day, language)}
             </h2>
             <p className="amount">{formatRupees(summary.receivedPaise)}</p>
           </section>
+          {spentPaise !== null && (
+            <section className="card spent">
+              <h2>{say("spentToday")}</h2>
+              <p className="amount">{formatRupees(spentPaise)}</p>
+            </section>
+          )}
+          <Link className="button" href="/reports?period=today" prefetch={false}>
+            {say("todayReport")}
+          </Link>
+          {summary.dueSoon.length > 0 && (
+            <section className="stack">
+              <h2>{say("dueSoon")}</h2>
+              <ul className="owed due">
+                {summary.dueSoon.map((order) => (
+                  <li key={order.id}>
+                    <Link href={`/customers/${order.customerId}`} prefetch={false}>
+                      <strong>{order.customerName}</strong>
+                      <br />
+                      {order.item}
+                    </Link>
+                    <span className={order.dueOn < summary.day ? "owes late" : "owes"}>
+                      {say(order.dueOn < summary.day ? "overdue" : "dueWord", { day: showDay(order.dueOn, language) })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="stack">
             <h2>{t.whoOwes}</h2>
             {summary.orders.length === 0 && <p>{t.nobodyOwes}</p>}
             <ul className="owed">
               {summary.orders.map((order) => (
                 <li key={order.id}>
-                  <span>
+                  <Link href={`/customers/${order.customerId}`} prefetch={false}>
                     <strong>{order.customerName}</strong>
                     {order.customerNote && <span className="small"> {order.customerNote}</span>}
                     <br />
                     {order.item}
-                  </span>
+                  </Link>
                   <span className="owes">
                     <strong>{formatRupees(order.balancePaise)}</strong>
                     <span className="small">{t.ofTotal(formatRupees(order.totalPaise))}</span>
@@ -74,10 +92,10 @@ export function Today({ summary, entries }: { summary: TodaySummary | null; entr
               <ul className="owed advances">
                 {summary.advances.map((advance) => (
                   <li key={advance.customerId}>
-                    <span>
+                    <Link href={`/customers/${advance.customerId}`} prefetch={false}>
                       <strong>{advance.customerName}</strong>
                       {advance.customerNote && <span className="small"> {advance.customerNote}</span>}
-                    </span>
+                    </Link>
                     <strong className="owes">{formatRupees(advance.leftPaise)}</strong>
                   </li>
                 ))}
@@ -92,7 +110,14 @@ export function Today({ summary, entries }: { summary: TodaySummary | null; entr
       )}
 
       {entries ? (
-        <Entries language={language} entries={entries} disabled={resetting} onChanged={() => router.refresh()} />
+        <>
+          <Entries title={t.recentEntries} empty={t.noEntries} entries={entries} onChanged={() => router.refresh()} />
+          {entries.length > 0 && (
+            <Link className="button" href="/history" prefetch={false}>
+              {say("seeAll")}
+            </Link>
+          )}
+        </>
       ) : (
         summary && (
           <p className="notice" role="alert">
@@ -100,27 +125,6 @@ export function Today({ summary, entries }: { summary: TodaySummary | null; entr
           </p>
         )
       )}
-
-      {failed && (
-        <p className="notice" role="alert">
-          {t.resetFailed}
-        </p>
-      )}
-      {asking ? (
-        <section className="card">
-          <p>{t.resetWarning}</p>
-          <div className="pair">
-            <button className="danger" disabled={resetting} onClick={reset}>
-              {resetting ? t.working : t.resetYes}
-            </button>
-            <button disabled={resetting} onClick={() => setAsking(false)}>
-              {t.cancel}
-            </button>
-          </div>
-        </section>
-      ) : (
-        <button onClick={() => setAsking(true)}>{t.resetDemo}</button>
-      )}
-    </main>
+    </Shell>
   );
 }

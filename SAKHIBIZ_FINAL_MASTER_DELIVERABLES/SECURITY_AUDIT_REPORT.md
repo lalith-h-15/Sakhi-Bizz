@@ -1,4 +1,4 @@
-﻿# Security Audit Report
+# Security Audit Report
 
 **Result:** **PASS (0 Critical, 0 High, 0 Medium; 3 Low, 2 Informational)**
 

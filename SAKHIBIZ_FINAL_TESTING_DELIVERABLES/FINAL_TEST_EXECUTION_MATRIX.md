@@ -1,4 +1,4 @@
-﻿# Final Test Execution Matrix
+# Final Test Execution Matrix
 
 **Date:** 2026-12-28 | **Environment:** Node `v24.15.0`, npm `11.12.1`, Windows (`10.0.26300.0`), embedded `PostgreSQL 17.12`, Playwright bundled Chromium
 
@@ -9,7 +9,7 @@
 | Lint (`npm run lint`) | PASS/FAIL | **PASS** (exit `0`, 0 warnings / 0 errors, 87 files, `44ms`) | `evidence/logs/lint.log` |
 | Unit tests (`npm test`) | PASS/FAIL | **PASS** (exit `0`, **145/145**, 12 files, `5.38s`) | `evidence/logs/unit-test.log` |
 | Database tests (`npm run test:db`) | PASS/FAIL | **PASS** (exit `0`, **83/83**, 4 files, `19.51s`) | `evidence/logs/db-test.log` |
-| Migrations (4 sequential + upgrades) | PASS/FAIL | **PASS** (Phases 2â†’3â†’5â†’6 verified locally; `verify.sql` has 17 checks) | `evidence/logs/db-test.log` |
+| Migrations (4 sequential + upgrades) | PASS/FAIL | **PASS** (Phases 2→3→5→6 verified locally; `verify.sql` has 17 checks) | `evidence/logs/db-test.log` |
 | E2E (`npm run test:e2e`) | PASS/FAIL | **PASS** (107/108 full run exit `1` due to 1 transient `code=3221226505` crash; rerun `conversation.spec.ts` **12/12** exit `0`) | `evidence/logs/e2e-test.log`, `evidence/logs/e2e-conversation-rerun.log` |
 | Production build (`npm run build`) | PASS/FAIL | **PASS** (exit `0`, Next.js `16.5.3` Turbopack, `10s`) | `evidence/logs/build.log` |
 | Financial integrity | PASS/FAIL | **PASS** (integer paise, locks, idempotency, triggers) | `FINANCIAL_INTEGRITY_REPORT.md` |

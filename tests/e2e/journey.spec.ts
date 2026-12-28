@@ -1,10 +1,11 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { seed } from "./helpers";
+import { FAKE } from "./ports.mjs";
 
 // The 16 end-to-end scenarios of phase 5.3, in order. The app and the PostgreSQL server are real.
 // Sarvam, Gemini and (unless E2E_SUPABASE_URL is set) Supabase sign-in are stand-ins.
 // Every customer and amount is invented.
 
-const FAKE = "http://localhost:4010";
 const SUPABASE = process.env.E2E_SUPABASE_URL ?? FAKE;
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
 const card = (page: Page) => page.locator(".confirm");
@@ -55,11 +56,11 @@ async function payElsewhere(rpc: Awaited<ReturnType<typeof as>>, paise: number) 
 test.beforeEach(async ({ page }) => {
   await control(page);
   await page.addInitScript(() => localStorage.setItem("sakhibiz-language", "en"));
+  await seed();
   await page.goto("/");
-  await page.getByLabel("Demo password").fill("demo-pass");
-  await button(page, "Open").click();
+  await page.getByLabel("Password").fill("demo-pass");
+  await button(page, "Sign in").click();
   await expect(page.locator(".mic")).toBeVisible();
-  expect((await page.request.post("/api/demo/reset")).ok()).toBe(true);
   await page.goto("/");
 });
 
@@ -210,7 +211,7 @@ test("15. the transcription fails", async ({ page }) => {
 
 test("16. another person's records", async ({ page, request }) => {
   const rpc = await as(request, "other");
-  await rpc("reset_demo");
+  await seed("22222222-2222-4222-8222-222222222222");
   const theirs = await payElsewhere(rpc, 20_000);
   for (const action of ["confirm", "correct", "cancel"]) {
     const reply = await page.request.post(`/api/turns/${theirs.turnId}/${action}`, { data: { expected: { balanceBeforePaise: 50_000, advanceBeforePaise: 0 } } });

@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { createSign, generateKeyPairSync } from "node:crypto";
 import pg from "pg";
 import { ALICE, asUser, BINDU, rpc, startPostgres } from "../db/postgres.mjs";
+import { DATABASE_PORT, FAKE_PORT } from "./ports.mjs";
 
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const kid = "test";
@@ -15,9 +16,9 @@ let transcript = "";
 let calls = [];
 let aiCalls = [];
 
-const database = await startPostgres(54_330);
+const database = await startPostgres(DATABASE_PORT);
 const pool = new pg.Pool({ connectionString: database.url });
-for (const id of [ALICE, BINDU]) await asUser(pool, id, (client) => rpc(client, "reset_demo"));
+for (const id of [ALICE, BINDU]) await asUser(pool, id, (client) => rpc(client, "seed_test_data"));
 pool.on("error", () => {}); // The database closes first when the tests end.
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, async () => {
@@ -27,23 +28,48 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
   });
 }
 
+const EVENT = {
+  type: "answer", customer_name: null, customer_name_latin: null, item: null, amount_rupees: null, advance_rupees: null,
+  is_advance: false, day_said: null, due_said: null, category: null, purpose: "business", method: null,
+};
+/** Fixed sentences in Kannada and Hindi, with what a good model would report. */
+const FIXED = {
+  "ಮೀನಾ ಎಂಟುನೂರಕ್ಕೆ ಬ್ಲೌಸ್ ಆರ್ಡರ್ ಮಾಡಿ ಇನ್ನೂರು ಕೊಟ್ಟರು. ನಾನು ದಾರಕ್ಕೆ ನೂರು ಖರ್ಚು ಮಾಡಿದೆ.": [
+    { type: "order", customer_name: "ಮೀನಾ", customer_name_latin: "Meena", item: "blouse", amount_rupees: "800", advance_rupees: "200" },
+    { type: "expense", item: "thread", amount_rupees: "100", category: "materials" },
+  ],
+  "फ़ातिमा ने पाँच सौ दिए। लक्ष्मी ने आठ सौ का ब्लाउज़ ऑर्डर किया।": [
+    { type: "payment", customer_name: "फ़ातिमा", customer_name_latin: "Fatima", amount_rupees: "500" },
+    { type: "order", customer_name: "लक्ष्मी", customer_name_latin: "Lakshmi", item: "blouse", amount_rupees: "800" },
+  ],
+};
+
 /** Reads a few fixed English sentences, in place of the model. */
-function pretendToUnderstand(text) {
+function understandOne(text) {
   const find = (pattern) => pattern.exec(text)?.groups;
-  const payment = find(/^(?<name>.+?) paid(?: (?<amount>\d+))?(?: (?<advance>advance))?(?: for (?<item>.+?))?\.?$/i);
-  const use = find(/^use (?<name>\w+)'s advance(?: for (?<item>.+?))?\.?$/i);
-  const answer = find(/^no, the other (?<name>\w+)$/i) ?? find(/^make it (?<amount>\d+)$/i) ?? find(/^yes$/i);
-  const heard = payment ?? use ?? answer ?? (/^yes$/i.test(text) ? {} : null);
-  const name = heard?.name && heard.name !== "She" ? heard.name : null;
+  const person = ({ name }) => (name && name !== "She" ? { customer_name: name, customer_name_latin: name } : {});
+  const order = find(/^(?<name>.+?) ordered an? (?<item>.+?) for (?<amount>\d+)(?: and gave (?<advance>\d+))?$/i);
+  if (order) return { type: "order", ...person(order), item: order.item, amount_rupees: order.amount, advance_rupees: order.advance ?? null };
+  const spent = find(/^I spent (?<amount>\d+) on (?<item>.+?)(?<home> for home)?$/i);
+  if (spent) return { type: "expense", item: spent.item, amount_rupees: spent.amount, category: /rent|electricity|transport/.exec(spent.item)?.[0] ?? "materials", purpose: spent.home ? "personal" : "business" };
+  const refund = find(/^I gave (?<amount>\d+) back to (?<name>.+?)$/i);
+  if (refund) return { type: "refund", ...person(refund), amount_rupees: refund.amount };
+  const payment = find(/^(?<name>.+?) paid(?: (?<amount>\d+))?(?: (?<advance>advance))?(?: for (?<item>.+?))?(?<day> yesterday)?$/i);
+  if (payment) return { type: "payment", ...person(payment), item: payment.item ?? null, amount_rupees: payment.amount ?? null, is_advance: Boolean(payment.advance), day_said: payment.day ? "1 days ago" : null };
+  const use = find(/^use (?<name>\w+)'s advance(?: for (?<item>.+?))?$/i);
+  if (use) return { type: "use_advance", ...person(use), item: use.item ?? null };
+  const answer = find(/^no, the other (?<name>\w+)$/i) ?? find(/^make it (?<amount>\d+)$/i);
+  if (answer) return { ...person(answer), amount_rupees: answer.amount ?? null };
+  return /^yes$/i.test(text) ? {} : null;
+}
+function pretendToUnderstand(text) {
+  const parts = text.split(/\.\s+|\.$/).map((part) => part.trim()).filter(Boolean);
+  const heard = FIXED[text] ?? parts.map(understandOne);
   return {
-    intent: payment ? "payment" : use ? "use_advance" : heard ? "answer" : "other",
-    several_payments: false,
-    is_advance: Boolean(payment?.advance),
+    events: heard.filter(Boolean).map((event) => ({ ...EVENT, ...event })),
     other_one: /the other/i.test(text) ? "customer" : "none",
-    customer_name: name,
-    customer_name_latin: name,
-    order_item: heard?.item ?? null,
-    amount_rupees: heard?.amount ?? null,
+    // Small talk alone is nothing to ask about. Between real events it is.
+    not_understood: heard.some(Boolean) ? parts.filter((_, n) => heard[n] === null) : [],
   };
 }
 
@@ -61,7 +87,7 @@ createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const send = (status, body) => {
     res.writeHead(status, { "content-type": "application/json", "x-supabase-api-version": "2024-01-01" });
-    res.end(JSON.stringify(body));
+    res.end(body === undefined ? undefined : JSON.stringify(body));
   };
   if (url.pathname === "/health") return send(200, {});
   if (url.pathname === "/control") {
@@ -76,6 +102,7 @@ createServer(async (req, res) => {
   if (url.pathname === "/auth/v1/.well-known/jwks.json") {
     return send(200, { keys: [{ ...publicKey.export({ format: "jwk" }), kid, alg: "ES256", use: "sig", key_ops: ["verify"] }] });
   }
+  if (url.pathname === "/auth/v1/logout") return send(204, undefined);
   if (url.pathname === "/auth/v1/token") {
     const { email, password } = JSON.parse(raw.toString());
     const who = email === other.email ? other : user;
@@ -95,9 +122,12 @@ createServer(async (req, res) => {
     });
     await new Promise((resolve) => setTimeout(resolve, 400));
     if (mode === "down") return send(503, {});
+    // Like the real service: the plain type only. And a phone whose own format is refused altogether.
+    if (file.type.includes(";") || (mode === "wav-only" && file.type !== "audio/wav")) return send(400, { error: { message: "Invalid file type" } });
     return send(200, { request_id: "r", transcript: transcript || `heard ${form.get("language_code")}` });
   }
-  if (url.pathname === "/v1beta/models/gemini-3.5-flash:generateContent") {
+  const model = /^\/v1beta\/models\/(gemini-3\.5-flash(?:-lite)?):generateContent$/.exec(url.pathname)?.[1];
+  if (model) {
     const request = JSON.parse(raw.toString());
     const gen = request.generationConfig;
     const schema = gen?.responseJsonSchema;
@@ -111,9 +141,9 @@ createServer(async (req, res) => {
       Array.isArray(schema?.required) &&
       schema.required.length > 0;
     if (!validShape) return send(400, { error: { status: "INVALID_ARGUMENT", message: "Invalid generationConfig shape" } });
-    aiCalls.push({ key: req.headers["x-goog-api-key"], request });
+    aiCalls.push({ key: req.headers["x-goog-api-key"], model, request });
     if (ai === "down") return send(503, {});
-    if (ai === "busy") return send(429, {});
+    if (ai === "busy" || (ai === "first-busy" && model === "gemini-3.5-flash")) return send(429, {});
     const answer = pretendToUnderstand(request.contents[0].parts[0].text);
     const text = ai === "bad" ? JSON.stringify({ ...answer, balance: 0 }) : JSON.stringify(answer);
     if (ai === "empty") return send(200, { candidates: [] });
@@ -130,4 +160,4 @@ createServer(async (req, res) => {
     }
   }
   send(404, {});
-}).listen(4010);
+}).listen(FAKE_PORT);

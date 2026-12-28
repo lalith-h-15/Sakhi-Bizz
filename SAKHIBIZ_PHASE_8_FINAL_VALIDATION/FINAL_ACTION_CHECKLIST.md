@@ -1,10 +1,10 @@
-﻿# SakhiBiz â€” Phase 8: Final Action Checklist
+# SakhiBiz — Phase 8: Final Action Checklist
 
 ## Before Physical POCO X6 Pro Testing
 
 1. [ ] **Re-run `npm run test:live:phase6`** after Gemini per-minute quota resets (verify 10/10 sentences pass without `429`/`503`).
 2. [ ] **Collect 10 real human recordings** into `tests/live/recordings/` (English, Kannada, Hindi, Kannada-English code-mix, Hindi-English code-mix) with matching `.txt` transcripts per `tests/live/recordings/README.md`, then run `npm run test:live:speech`.
-3. [ ] **Execute one full live end-to-end journey** (real voice â†’ Sarvam â†’ Gemini â†’ clarification/confirm â†’ hosted Supabase â†’ Today â†’ reversal) using invented customer/amount data.
+3. [ ] **Execute one full live end-to-end journey** (real voice → Sarvam → Gemini → clarification/confirm → hosted Supabase → Today → reversal) using invented customer/amount data.
 
 ## Before Supervised Field Pilot
 

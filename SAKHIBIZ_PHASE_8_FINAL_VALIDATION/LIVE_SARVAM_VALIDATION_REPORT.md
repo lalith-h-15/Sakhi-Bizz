@@ -1,6 +1,6 @@
-﻿# SakhiBiz â€” Phase 8: Live Sarvam Validation Report
+# SakhiBiz — Phase 8: Live Sarvam Validation Report
 
-**Model:** `saaras:v4` (`mode: "codemix"`, `TIMEOUT_MS = 20_000`, `lib/sarvam.ts`)
+**Model:** `saaras:v4` (`mode: "codemix"`, `TIMEOUT_MS = 20_000`, `lib/sarvam.ts`)  
 **Verdict:** **NOT TESTED** *(no human recordings available in `tests/live/recordings/`)*
 
 ---

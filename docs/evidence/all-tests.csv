@@ -1,0 +1,761 @@
+﻿Category,File,Test,Result on 2026-12-28
+Unit,tests/unit/audio.test.ts,recordingFileName accepts every type the recorder can choose,PASS
+Unit,tests/unit/audio.test.ts,recordingFileName refuses other files,PASS
+Unit,tests/unit/batch.test.ts,"the review list asks which person, which order and how much instead of guessing",PASS
+Unit,tests/unit/batch.test.ts,the review list has nothing to save while a question is open,PASS
+Unit,tests/unit/batch.test.ts,the review list adds up payments for one order in the order she said them,PASS
+Unit,tests/unit/batch.test.ts,the review list does not take the same thing twice without asking,PASS
+Unit,tests/unit/batch.test.ts,the review list makes one new customer for everything about her,PASS
+Unit,tests/unit/batch.test.ts,the review list turns a sale on the spot into an order and its money,PASS
+Unit,tests/unit/batch.test.ts,"the review list keeps the money when only its order is left out, and follows a corrected name",PASS
+Unit,tests/unit/batch.test.ts,the review list offers no choice that was not there,PASS
+Unit,tests/unit/batch.test.ts,names that sound alike Lakshmi and Laxmi may be the same,PASS
+Unit,tests/unit/batch.test.ts,names that sound alike Fatima and Fathima may be the same,PASS
+Unit,tests/unit/batch.test.ts,names that sound alike Geetha and Gita may be the same,PASS
+Unit,tests/unit/batch.test.ts,names that sound alike Savitri and Savithri may be the same,PASS
+Unit,tests/unit/batch.test.ts,names that sound alike Meena and Reena are not,PASS
+Unit,tests/unit/batch.test.ts,names that sound alike Asha and Usha are not,PASS
+Unit,tests/unit/batch.test.ts,names that sound alike Lakshmi and Fatima are not,PASS
+Unit,tests/unit/batch.test.ts,names that sound alike ಮೀನಾ and ರೀನಾ are not,PASS
+Unit,tests/unit/batch.test.ts,names that sound alike  and Meena are not,PASS
+Unit,tests/unit/book-routes.test.ts,"asks a signed-out visitor to sign in, everywhere, before anything is read",PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses broken JSON,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses an unknown action,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses an extra field,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses parts of a paisa,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses a negative amount,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses too much money,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses a day that does not exist,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses a day that has not come,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses a kind that does not exist,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses confirming nothing,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses too many events,PASS
+Unit,tests/unit/book-routes.test.ts,the review list refuses too much text,PASS
+Unit,tests/unit/book-routes.test.ts,puts a filled-in form on the list and saves nothing in her book,PASS
+Unit,tests/unit/book-routes.test.ts,does not work on a list that is no longer the newest,PASS
+Unit,tests/unit/book-routes.test.ts,takes phone numbers out of names that are kept,PASS
+Unit,tests/unit/book-routes.test.ts,"looks at the file itself, not at its name, and refuses one that is too large",PASS
+Unit,tests/unit/book-routes.test.ts,"gives a document only as a download, and none that is not hers",PASS
+Unit,tests/unit/book-routes.test.ts,makes no receipt when the entry is not_found,PASS
+Unit,tests/unit/book-routes.test.ts,makes no receipt when the entry is reversed,PASS
+Unit,tests/unit/book-routes.test.ts,"refuses files that do not exist, impossible dates and customers of others",PASS
+Unit,tests/unit/book-routes.test.ts,limits how many files one person makes in a minute,PASS
+Unit,tests/unit/book-routes.test.ts,says and logs nothing about her records when something breaks,PASS
+Unit,tests/unit/converse.test.ts,"two customers with the same name asks, remembers the amount, and takes a tap or words",PASS
+Unit,tests/unit/converse.test.ts,"two customers with the same name finds the other one by elimination, and only when one is left",PASS
+Unit,tests/unit/converse.test.ts,"two customers with the same name keeps an item she named until the customer is known, and asks if it does not fit",PASS
+Unit,tests/unit/converse.test.ts,"two unpaid orders for the same item are told apart by their balance, and each button means its own order",PASS
+Unit,tests/unit/converse.test.ts,"clarifying over several messages fills each gap with its own answer: who, which order, how much",PASS
+Unit,tests/unit/converse.test.ts,clarifying over several messages does not let a repeated sentence or an unrelated one lose anything,PASS
+Unit,tests/unit/converse.test.ts,clarifying over several messages an answer without a question is not guessed at,PASS
+Unit,tests/unit/converse.test.ts,clarifying over several messages starts over when she names a payment by someone else,PASS
+Unit,tests/unit/converse.test.ts,correcting a card changes only what she corrects,PASS
+Unit,tests/unit/converse.test.ts,correcting a card saying yes does not confirm,PASS
+Unit,tests/unit/converse.test.ts,correcting a card asks again when the order she chose was paid in the meantime,PASS
+Unit,tests/unit/converse.test.ts,"advances without an item belongs to no order, even if one is unpaid",PASS
+Unit,tests/unit/converse.test.ts,advances for a named item goes to that order,PASS
+Unit,tests/unit/converse.test.ts,"advances offers to keep what is above the balance, and does not do it alone",PASS
+Unit,tests/unit/converse.test.ts,advances offers an advance when nothing is owed,PASS
+Unit,tests/unit/converse.test.ts,advances a normal payment never turns into the use of an advance,PASS
+Unit,tests/unit/converse.test.ts,"advances uses as much as fits when she names no amount, or the part she names",PASS
+Unit,tests/unit/converse.test.ts,advances refuses more than the advance and more than the balance,PASS
+Unit,tests/unit/converse.test.ts,"advances asks whose, which order, or says that there is none",PASS
+Unit,tests/unit/converse.test.ts,advances “use her advance” after a payment keeps the person and drops the amount,PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI 300,PASS
+Unit,tests/unit/converse.test.ts,"reading simple answers without the AI ₹ 1,200",PASS
+Unit,tests/unit/converse.test.ts,"reading simple answers without the AI 1,20,000",PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI Rs. 99.50,PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI 500 रुपये।,PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI ೫೦೦,PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI 500 ರೂಪಾಯಿ.,PASS
+Unit,tests/unit/converse.test.ts,"reading simple answers without the AI 1,2",PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI -300,PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI 300 or 400,PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI five hundred,PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI takes an answer only for the question that was asked,PASS
+Unit,tests/unit/converse.test.ts,reading simple answers without the AI tells the AI only the kind of question,PASS
+Unit,tests/unit/dates.test.ts,"business days in India changes the day at midnight in India, not in London",PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: null is 2026-12-28,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 0 days ago is 2026-12-28,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 1 days ago is 2026-12-27,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 1 day ago is 2026-12-27,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: last monday is 2026-12-21,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: last sunday is 2026-12-27,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 12-25 is 2026-12-25,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 12-31 is 2025-12-31,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 2025-02-28 is 2025-02-28,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 2026-12-29 is null,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 2025-02-29 is null,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 02-30 is null,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: some day is null,PASS
+Unit,tests/unit/dates.test.ts,business days in India a past day: 2010-01-01 is null,PASS
+Unit,tests/unit/dates.test.ts,business days in India a coming day: null is null,PASS
+Unit,tests/unit/dates.test.ts,business days in India a coming day: in 3 days is 2026-12-31,PASS
+Unit,tests/unit/dates.test.ts,business days in India a coming day: next friday is 2027-01-01,PASS
+Unit,tests/unit/dates.test.ts,business days in India a coming day: next monday is 2027-01-04,PASS
+Unit,tests/unit/dates.test.ts,business days in India a coming day: 01-05 is 2027-01-05,PASS
+Unit,tests/unit/dates.test.ts,business days in India a coming day: 2026-12-27 is null,PASS
+Unit,tests/unit/dates.test.ts,business days in India a coming day: 2030-01-01 is null,PASS
+Unit,tests/unit/dates.test.ts,business days in India knows what is a day,PASS
+Unit,tests/unit/dates.test.ts,report periods covers the days it says,PASS
+Unit,tests/unit/dates.test.ts,"report periods steps back and forward by the same length, and never into the future",PASS
+Unit,tests/unit/dates.test.ts,"report periods reads months and dates from the address, and says when they make no sense",PASS
+Unit,tests/unit/dates.test.ts,report periods keeps only filters that make sense,PASS
+Unit,tests/unit/dates.test.ts,report periods writes days with the digits she knows from her phone,PASS
+Unit,tests/unit/defects-regression.test.ts,"Defect 1 — stale confirmation proposals rejects ₹1,000 → ₹800 stale proposal (₹300 proposed, ₹200 paid elsewhere) and refreshes figures",PASS
+Unit,tests/unit/defects-regression.test.ts,Defect 1 — stale confirmation proposals rejects stale advance proposal when partial advance consumption leaves a non-negative balance,PASS
+Unit,tests/unit/defects-regression.test.ts,Defect 1 — stale confirmation proposals confirms normally when financial state is unchanged,PASS
+Unit,tests/unit/defects-regression.test.ts,"Defect 1 — stale confirmation proposals fails closed with 400 bad_input when expected snapshot is missing, null, incomplete, or malformed",PASS
+Unit,tests/unit/defects-regression.test.ts,Defect 1 — stale confirmation proposals ignores forged financial values alongside a valid expected snapshot,PASS
+Unit,tests/unit/defects-regression.test.ts,Defect 1 — stale confirmation proposals delegates to confirm_turn() when card is already closed/confirmed (concurrent confirmation),PASS
+Unit,tests/unit/defects-regression.test.ts,Defect 2 — sign-in IP spoofing & account-level throttle ignores spoofed X-Forwarded-For and handles missing/multi-value headers safely,PASS
+Unit,tests/unit/defects-regression.test.ts,Defect 2 — sign-in IP spoofing & account-level throttle uses a high circuit-breaker for the shared demo account and clears only the caller's trusted IP on success,PASS
+Unit,tests/unit/defects-regression.test.ts,Defect 2 — sign-in IP spoofing & account-level throttle blocks extreme flooding across rotating spoofed IPs via the 100-failure account circuit-breaker,PASS
+Unit,tests/unit/files.test.ts,files makes every PDF in kn,PASS
+Unit,tests/unit/files.test.ts,files makes every PDF in hi,PASS
+Unit,tests/unit/files.test.ts,files makes every PDF in en,PASS
+Unit,tests/unit/files.test.ts,files goes on to a new page when a report is long,PASS
+Unit,tests/unit/files.test.ts,files splits a text by the font that has its letters,PASS
+Unit,tests/unit/files.test.ts,files writes exact amounts and never a formula into a spreadsheet,PASS
+Unit,tests/unit/files.test.ts,"files knows a photo or PDF by its content, not by its name",PASS
+Unit,tests/unit/files.test.ts,files makes a WAV file that says what is in it,PASS
+Unit,tests/unit/gemini.test.ts,understand asks gemini-3.5-flash for structured output and returns the checked answer,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses not JSON,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses a missing field,PASS
+Unit,tests/unit/gemini.test.ts,"understand refuses an extra field, such as a balance or an id",PASS
+Unit,tests/unit/gemini.test.ts,understand refuses an extra field beside the events,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses an unknown type,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses a number instead of text,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses a negative amount,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses words as an amount,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses a very long name,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses more events than anyone says,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses null,PASS
+Unit,tests/unit/gemini.test.ts,understand refuses an answer that was cut off or blocked,PASS
+Unit,tests/unit/gemini.test.ts,understand maps status 400 to setup and logs neither her words nor the key,PASS
+Unit,tests/unit/gemini.test.ts,understand maps status 403 to setup and logs neither her words nor the key,PASS
+Unit,tests/unit/gemini.test.ts,understand maps status 404 to setup and logs neither her words nor the key,PASS
+Unit,tests/unit/gemini.test.ts,understand maps status 429 to busy and logs neither her words nor the key,PASS
+Unit,tests/unit/gemini.test.ts,understand maps status 500 to unavailable and logs neither her words nor the key,PASS
+Unit,tests/unit/gemini.test.ts,understand maps status 503 to unavailable and logs neither her words nor the key,PASS
+Unit,tests/unit/gemini.test.ts,"understand keeps the good events when one is broken, and says that something is missing",PASS
+Unit,tests/unit/gemini.test.ts,"understand asks the second model once when the first cannot answer, and never when the key is wrong",PASS
+Unit,tests/unit/gemini.test.ts,understand tells the model only which kind of question is open,PASS
+Unit,tests/unit/gemini.test.ts,understand gives up when Gemini does not answer in time or is unreachable,PASS
+Unit,tests/unit/gemini.test.ts,understand never sends her words to another address,PASS
+Unit,tests/unit/money-and-privacy.test.ts,money turns rupees into exact paise,PASS
+Unit,tests/unit/money-and-privacy.test.ts,money shows rupees the Indian way,PASS
+Unit,tests/unit/money-and-privacy.test.ts,"removePrivateNumbers removes phone numbers, accounts, UPI ids and bank codes",PASS
+Unit,tests/unit/money-and-privacy.test.ts,removePrivateNumbers keeps names and amounts,PASS
+Unit,tests/unit/resolve.test.ts,"a first message finds the customer in any script, and her only unpaid order",PASS
+Unit,tests/unit/resolve.test.ts,a first message asks which one when two customers share a name,PASS
+Unit,tests/unit/resolve.test.ts,"a first message asks when the name is missing or not hers, even if it looks close",PASS
+Unit,tests/unit/resolve.test.ts,"a first message asks which order when several fit, or none does",PASS
+Unit,tests/unit/resolve.test.ts,a first message asks for a missing amount and refuses more than the balance,PASS
+Unit,tests/unit/resolve.test.ts,a first message declines anything that is not one payment,PASS
+Unit,tests/unit/reversal-route.test.ts,answers reversed with 200,PASS
+Unit,tests/unit/reversal-route.test.ts,answers already_reversed with 200,PASS
+Unit,tests/unit/reversal-route.test.ts,answers stale with 409,PASS
+Unit,tests/unit/reversal-route.test.ts,answers advance_in_use with 409,PASS
+Unit,tests/unit/reversal-route.test.ts,answers not_found with 404,PASS
+Unit,tests/unit/reversal-route.test.ts,asks a signed-out visitor to sign in,PASS
+Unit,tests/unit/reversal-route.test.ts,refuses no body,PASS
+Unit,tests/unit/reversal-route.test.ts,refuses broken JSON,PASS
+Unit,tests/unit/reversal-route.test.ts,refuses no reason,PASS
+Unit,tests/unit/reversal-route.test.ts,refuses an unknown reason,PASS
+Unit,tests/unit/reversal-route.test.ts,refuses no figures,PASS
+Unit,tests/unit/reversal-route.test.ts,refuses parts of a paisa,PASS
+Unit,tests/unit/reversal-route.test.ts,refuses too much text,PASS
+Unit,tests/unit/reversal-route.test.ts,refuses an id that is not an id,PASS
+Unit,tests/unit/reversal-route.test.ts,logs only the kind of error,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe sends the documented fields and returns the transcript,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe maps status 400 to bad_audio,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe maps status 401 to setup,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe maps status 413 to bad_audio,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe maps status 402 to no_credit,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe maps status 403 to setup,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe maps status 429 to busy,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe maps status 500 to unavailable,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe maps status 503 to unavailable,PASS
+Unit,tests/unit/sarvam.test.ts,"transcribe names only the plain type, because the service refuses the codec part",PASS
+Unit,tests/unit/sarvam.test.ts,"transcribe tries once more after a server fault, and only then",PASS
+Unit,tests/unit/sarvam.test.ts,transcribe reports silence instead of an empty transcript,PASS
+Unit,tests/unit/sarvam.test.ts,"transcribe rejects an unexpected shape, bad JSON and a dropped connection",PASS
+Unit,tests/unit/sarvam.test.ts,transcribe gives up when Sarvam does not answer in time,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe logs the error code but never the key or the message,PASS
+Unit,tests/unit/sarvam.test.ts,transcribe refuses to call an arbitrary endpoint override without leaking the URL or key,PASS
+Unit,tests/unit/sarvam.test.ts,resolveSarvamBaseUrl uses the official endpoint when unset or explicitly set,PASS
+Unit,tests/unit/sarvam.test.ts,resolveSarvamBaseUrl rejects arbitrary external endpoints in every environment,PASS
+Unit,tests/unit/sarvam.test.ts,resolveSarvamBaseUrl rejects loopback overrides in production unless explicit non-Vercel E2E mode is set,PASS
+Unit,tests/unit/sarvam.test.ts,"resolveSarvamBaseUrl rejects malformed URLs, paths, queries, hashes, and credentials",PASS
+Unit,tests/unit/security-hardening.test.ts,"SEC-01 safe error logging logs error name only and never the message in turns, decide, and reset",PASS
+Unit,tests/unit/security-hardening.test.ts,SEC-02 CSP and rate limiting publishes a baseline Content-Security-Policy header,PASS
+Unit,tests/unit/security-hardening.test.ts,SEC-02 CSP and rate limiting enforces fixed-window limits and resets after expiry,PASS
+Unit,tests/unit/security-hardening.test.ts,SEC-02 CSP and rate limiting returns 429 with Retry-After on transcribe when rate limit is exceeded,PASS
+Unit,tests/unit/security-hardening.test.ts,SEC-02 CSP and rate limiting returns 429 with Retry-After on turns when rate limit is exceeded,PASS
+Unit,tests/unit/security-hardening.test.ts,OBS-01 stale confirmation card guard disables Confirm and shows an alert when balance after payment is negative,PASS
+Unit,tests/unit/security-hardening.test.ts,OBS-01 stale confirmation card guard disables Confirm and shows an alert when advance after use is negative,PASS
+Unit,tests/unit/security-hardening.test.ts,OBS-01 stale confirmation card guard keeps Confirm enabled for valid non-negative proposals,PASS
+Unit,tests/unit/ten-sentences.test.ts,what the app does with the ten sentences Lakshmi paid me 500 rupees today for her blouse stitching.,PASS
+Unit,tests/unit/ten-sentences.test.ts,what the app does with the ten sentences Meera paid 300 rupees.,PASS
+Unit,tests/unit/ten-sentences.test.ts,what the app does with the ten sentences Lakshmi gave me 200 rupees yesterday.,PASS
+Unit,tests/unit/ten-sentences.test.ts,what the app does with the ten sentences She paid the remaining amount.,PASS
+Unit,tests/unit/ten-sentences.test.ts,what the app does with the ten sentences A customer paid me 500 rupees.,PASS
+Unit,tests/unit/ten-sentences.test.ts,what the app does with the ten sentences Lakshmi paid 500 and Meera paid 300.,PASS
+Unit,tests/unit/ten-sentences.test.ts,"what the app does with the ten sentences I received 500 rupees, but I don't know who sent it.",PASS
+Unit,tests/unit/ten-sentences.test.ts,what the app does with the ten sentences I received money for two different orders.,PASS
+Unit,tests/unit/ten-sentences.test.ts,what the app does with the ten sentences Cancel the payment I just entered.,PASS
+Unit,tests/unit/ten-sentences.test.ts,"what the app does with the ten sentences Lakshmi paid me some money, maybe four or five hundred.",PASS
+Unit,tests/unit/ten-sentences.test.ts,what the app does with the ten sentences never takes Meera for Meena when only Meena is known,PASS
+Unit,tests/unit/transcribe-route.test.ts,POST /api/transcribe rejects unauthenticated requests with 401,PASS
+Unit,tests/unit/transcribe-route.test.ts,POST /api/transcribe rejects oversized chunked uploads without a Content-Length header,PASS
+Unit,tests/unit/transcribe-route.test.ts,POST /api/transcribe rejects invalid Content-Length header with 413,PASS
+Unit,tests/unit/transcribe-route.test.ts,"POST /api/transcribe accepts what phones record, passes on the language and a matching file name, and saves nothing",PASS
+Unit,tests/unit/transcribe-route.test.ts,POST /api/transcribe takes the WAV that the phone makes when the first format was refused,PASS
+Unit,tests/unit/transcribe-route.test.ts,"POST /api/transcribe rejects unsupported language, unsupported MIME type, and oversized File payloads",PASS
+Unit,tests/unit/turns-route.test.ts,POST /api/turns AI unavailable proposes nothing,PASS
+Unit,tests/unit/turns-route.test.ts,POST /api/turns AI busy proposes nothing,PASS
+Unit,tests/unit/turns-route.test.ts,POST /api/turns AI setup proposes nothing,PASS
+Unit,tests/unit/turns-route.test.ts,"POST /api/turns refuses extra fields, wrong values and signed-out callers before asking the AI",PASS
+Unit,tests/unit/turns-route.test.ts,POST /api/turns asks again when the balance dropped before the proposal was stored,PASS
+Unit,tests/unit/turns-route.test.ts,POST /api/turns never shows a card when the database refuses or fails,PASS
+Unit,tests/unit/turns-route.test.ts,the review list two events goes on the list and proposes no single payment,PASS
+Unit,tests/unit/turns-route.test.ts,the review list a new customer goes on the list and proposes no single payment,PASS
+Unit,tests/unit/turns-route.test.ts,the review list another day goes on the list and proposes no single payment,PASS
+Unit,tests/unit/turns-route.test.ts,the review list an order goes on the list and proposes no single payment,PASS
+Unit,tests/unit/turns-route.test.ts,"the review list says which part it did not understand, and that nothing is on the list",PASS
+Unit,tests/unit/turns-route.test.ts,"the review list adds to the open list, and replaces the last words when she corrected them",PASS
+Unit,tests/unit/turns-route.test.ts,"answering an open question reads the choice from the stored list, without the AI",PASS
+Unit,tests/unit/turns-route.test.ts,"answering an open question refuses a choice that was not offered, or that belongs to an older question",PASS
+Unit,tests/unit/turns-route.test.ts,answering an open question never shows the browser the ids behind the choices,PASS
+Unit,tests/unit/turns-route.test.ts,"answering an open question reads a bare amount without the AI, and sends anything else with the kind of question only",PASS
+Unit,tests/unit/turns-route.test.ts,POST /api/turns/[id]/confirm passes on the turn id and ignores extra forged fields,PASS
+Unit,tests/unit/turns-route.test.ts,"POST /api/turns/[id]/confirm refuses a missing snapshot, bad id and signed-out callers",PASS
+Unit,tests/unit/words.test.ts,texts in three languages customers,PASS
+Unit,tests/unit/words.test.ts,texts in three languages history,PASS
+Unit,tests/unit/words.test.ts,texts in three languages reports,PASS
+Unit,tests/unit/words.test.ts,texts in three languages passport,PASS
+Unit,tests/unit/words.test.ts,texts in three languages settings,PASS
+Unit,tests/unit/words.test.ts,texts in three languages menu,PASS
+Unit,tests/unit/words.test.ts,texts in three languages language,PASS
+Unit,tests/unit/words.test.ts,texts in three languages back,PASS
+Unit,tests/unit/words.test.ts,texts in three languages save,PASS
+Unit,tests/unit/words.test.ts,texts in three languages edit,PASS
+Unit,tests/unit/words.test.ts,texts in three languages close,PASS
+Unit,tests/unit/words.test.ts,texts in three languages search,PASS
+Unit,tests/unit/words.test.ts,texts in three languages loadFailed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages tryAgain,PASS
+Unit,tests/unit/words.test.ts,texts in three languages notFound,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_payment,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_order,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_use_advance,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_order_change,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_order_done,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_order_cancel,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_refund,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_expense,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_income,PASS
+Unit,tests/unit/words.test.ts,texts in three languages kind_customer,PASS
+Unit,tests/unit/words.test.ts,texts in three languages cat_materials,PASS
+Unit,tests/unit/words.test.ts,texts in three languages cat_transport,PASS
+Unit,tests/unit/words.test.ts,texts in three languages cat_rent,PASS
+Unit,tests/unit/words.test.ts,texts in three languages cat_electricity,PASS
+Unit,tests/unit/words.test.ts,texts in three languages cat_labour,PASS
+Unit,tests/unit/words.test.ts,texts in three languages cat_other,PASS
+Unit,tests/unit/words.test.ts,texts in three languages method_cash,PASS
+Unit,tests/unit/words.test.ts,texts in three languages method_upi,PASS
+Unit,tests/unit/words.test.ts,texts in three languages method_bank,PASS
+Unit,tests/unit/words.test.ts,texts in three languages method_other,PASS
+Unit,tests/unit/words.test.ts,texts in three languages sampleMany,PASS
+Unit,tests/unit/words.test.ts,texts in three languages safeNote,PASS
+Unit,tests/unit/words.test.ts,texts in three languages emptyStart,PASS
+Unit,tests/unit/words.test.ts,texts in three languages toWords,PASS
+Unit,tests/unit/words.test.ts,texts in three languages sameRecording,PASS
+Unit,tests/unit/words.test.ts,texts in three languages recordingKept,PASS
+Unit,tests/unit/words.test.ts,texts in three languages checkMic,PASS
+Unit,tests/unit/words.test.ts,texts in three languages fixWords,PASS
+Unit,tests/unit/words.test.ts,texts in three languages fillForm,PASS
+Unit,tests/unit/words.test.ts,texts in three languages listen,PASS
+Unit,tests/unit/words.test.ts,texts in three languages sayMore,PASS
+Unit,tests/unit/words.test.ts,texts in three languages reviewTitle,PASS
+Unit,tests/unit/words.test.ts,texts in three languages reviewCount,PASS
+Unit,tests/unit/words.test.ts,texts in three languages needsAnswer,PASS
+Unit,tests/unit/words.test.ts,texts in three languages saveAll,PASS
+Unit,tests/unit/words.test.ts,texts in three languages saveOne,PASS
+Unit,tests/unit/words.test.ts,texts in three languages answerFirst,PASS
+Unit,tests/unit/words.test.ts,texts in three languages dropAll,PASS
+Unit,tests/unit/words.test.ts,texts in three languages leaveOut,PASS
+Unit,tests/unit/words.test.ts,texts in three languages newBadge,PASS
+Unit,tests/unit/words.test.ts,texts in three languages onOrder,PASS
+Unit,tests/unit/words.test.ts,texts in three languages dueWord,PASS
+Unit,tests/unit/words.test.ts,texts in three languages stillDue,PASS
+Unit,tests/unit/words.test.ts,texts in three languages paidUp,PASS
+Unit,tests/unit/words.test.ts,texts in three languages asCredit,PASS
+Unit,tests/unit/words.test.ts,texts in three languages elsewhere,PASS
+Unit,tests/unit/words.test.ts,texts in three languages unclearTitle,PASS
+Unit,tests/unit/words.test.ts,texts in three languages nothingFound,PASS
+Unit,tests/unit/words.test.ts,texts in three languages listFull,PASS
+Unit,tests/unit/words.test.ts,texts in three languages listChanged,PASS
+Unit,tests/unit/words.test.ts,texts in three languages refused,PASS
+Unit,tests/unit/words.test.ts,texts in three languages saveUnsure,PASS
+Unit,tests/unit/words.test.ts,texts in three languages savedMany,PASS
+Unit,tests/unit/words.test.ts,texts in three languages savedOne,PASS
+Unit,tests/unit/words.test.ts,texts in three languages stillOnList,PASS
+Unit,tests/unit/words.test.ts,texts in three languages receipt,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_who,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_amount,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_item,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_day,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_business,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_wait_order,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_which_customer,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_same_person,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_not_known,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_known_already,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_which_order,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_no_order,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_no_advance,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_nothing_to_refund,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_too_much,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_advance_too_much,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_refund_from,PASS
+Unit,tests/unit/words.test.ts,texts in three languages q_duplicate,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_new,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_order,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_noOrder,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_split,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_useAll,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_another,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_business,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_personal,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_paidSale,PASS
+Unit,tests/unit/words.test.ts,texts in three languages c_refundOrder,PASS
+Unit,tests/unit/words.test.ts,texts in three languages formTitle,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_type,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_customer,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_item,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_amount,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_price,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_advance,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_date,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_due,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_category,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_method,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_notSaid,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_check,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_badAmount,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_needName,PASS
+Unit,tests/unit/words.test.ts,texts in three languages spentToday,PASS
+Unit,tests/unit/words.test.ts,texts in three languages dueSoon,PASS
+Unit,tests/unit/words.test.ts,texts in three languages overdue,PASS
+Unit,tests/unit/words.test.ts,texts in three languages seeAll,PASS
+Unit,tests/unit/words.test.ts,texts in three languages todayReport,PASS
+Unit,tests/unit/words.test.ts,texts in three languages noCustomers,PASS
+Unit,tests/unit/words.test.ts,texts in three languages noMatch,PASS
+Unit,tests/unit/words.test.ts,texts in three languages searchCustomers,PASS
+Unit,tests/unit/words.test.ts,texts in three languages openOrders,PASS
+Unit,tests/unit/words.test.ts,texts in three languages owesNothing,PASS
+Unit,tests/unit/words.test.ts,texts in three languages owes,PASS
+Unit,tests/unit/words.test.ts,texts in three languages hasAdvance,PASS
+Unit,tests/unit/words.test.ts,texts in three languages orders,PASS
+Unit,tests/unit/words.test.ts,texts in three languages noOrders,PASS
+Unit,tests/unit/words.test.ts,texts in three languages status_open,PASS
+Unit,tests/unit/words.test.ts,texts in three languages status_done,PASS
+Unit,tests/unit/words.test.ts,texts in three languages status_cancelled,PASS
+Unit,tests/unit/words.test.ts,texts in three languages totalOrdered,PASS
+Unit,tests/unit/words.test.ts,texts in three languages paidOf,PASS
+Unit,tests/unit/words.test.ts,texts in three languages payments,PASS
+Unit,tests/unit/words.test.ts,texts in three languages editCustomer,PASS
+Unit,tests/unit/words.test.ts,texts in three languages f_note,PASS
+Unit,tests/unit/words.test.ts,texts in three languages noPhones,PASS
+Unit,tests/unit/words.test.ts,texts in three languages statement,PASS
+Unit,tests/unit/words.test.ts,texts in three languages otherNames,PASS
+Unit,tests/unit/words.test.ts,texts in three languages searchShort,PASS
+Unit,tests/unit/words.test.ts,texts in three languages searchHistory,PASS
+Unit,tests/unit/words.test.ts,texts in three languages filters,PASS
+Unit,tests/unit/words.test.ts,texts in three languages everything,PASS
+Unit,tests/unit/words.test.ts,texts in three languages allCustomers,PASS
+Unit,tests/unit/words.test.ts,texts in three languages reversedOnly,PASS
+Unit,tests/unit/words.test.ts,texts in three languages from,PASS
+Unit,tests/unit/words.test.ts,texts in three languages until,PASS
+Unit,tests/unit/words.test.ts,texts in three languages show,PASS
+Unit,tests/unit/words.test.ts,texts in three languages clear,PASS
+Unit,tests/unit/words.test.ts,texts in three languages older,PASS
+Unit,tests/unit/words.test.ts,texts in three languages newest,PASS
+Unit,tests/unit/words.test.ts,texts in three languages noHistory,PASS
+Unit,tests/unit/words.test.ts,texts in three languages details,PASS
+Unit,tests/unit/words.test.ts,texts in three languages youSaid,PASS
+Unit,tests/unit/words.test.ts,texts in three languages byForm,PASS
+Unit,tests/unit/words.test.ts,texts in three languages happenedOn,PASS
+Unit,tests/unit/words.test.ts,texts in three languages savedOn,PASS
+Unit,tests/unit/words.test.ts,texts in three languages priceWas,PASS
+Unit,tests/unit/words.test.ts,texts in three languages whatHappened,PASS
+Unit,tests/unit/words.test.ts,texts in three languages ev_confirmed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages ev_reversed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages ev_payment_saved,PASS
+Unit,tests/unit/words.test.ts,texts in three languages ev_proposed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages ev_advance_used,PASS
+Unit,tests/unit/words.test.ts,texts in three languages getReceipt,PASS
+Unit,tests/unit/words.test.ts,texts in three languages blocked_order_has_money,PASS
+Unit,tests/unit/words.test.ts,texts in three languages blocked_order_changed_since,PASS
+Unit,tests/unit/words.test.ts,texts in three languages blocked_not_money,PASS
+Unit,tests/unit/words.test.ts,texts in three languages evidence,PASS
+Unit,tests/unit/words.test.ts,texts in three languages proof_self_reported,PASS
+Unit,tests/unit/words.test.ts,texts in three languages proof_document_supported,PASS
+Unit,tests/unit/words.test.ts,texts in three languages proof_reconciled,PASS
+Unit,tests/unit/words.test.ts,texts in three languages proof_shg_attested,PASS
+Unit,tests/unit/words.test.ts,texts in three languages help_self_reported,PASS
+Unit,tests/unit/words.test.ts,texts in three languages help_document_supported,PASS
+Unit,tests/unit/words.test.ts,texts in three languages help_reconciled,PASS
+Unit,tests/unit/words.test.ts,texts in three languages help_shg_attested,PASS
+Unit,tests/unit/words.test.ts,texts in three languages addProof,PASS
+Unit,tests/unit/words.test.ts,texts in three languages proofAdded,PASS
+Unit,tests/unit/words.test.ts,texts in three languages proofFailed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages proofTooMany,PASS
+Unit,tests/unit/words.test.ts,texts in three languages openDocument,PASS
+Unit,tests/unit/words.test.ts,texts in three languages p_today,PASS
+Unit,tests/unit/words.test.ts,texts in three languages p_yesterday,PASS
+Unit,tests/unit/words.test.ts,texts in three languages p_last7,PASS
+Unit,tests/unit/words.test.ts,texts in three languages p_thisWeek,PASS
+Unit,tests/unit/words.test.ts,texts in three languages p_lastWeek,PASS
+Unit,tests/unit/words.test.ts,texts in three languages p_thisMonth,PASS
+Unit,tests/unit/words.test.ts,texts in three languages p_lastMonth,PASS
+Unit,tests/unit/words.test.ts,texts in three languages p_thisYear,PASS
+Unit,tests/unit/words.test.ts,texts in three languages p_lastYear,PASS
+Unit,tests/unit/words.test.ts,texts in three languages period,PASS
+Unit,tests/unit/words.test.ts,texts in three languages otherDates,PASS
+Unit,tests/unit/words.test.ts,texts in three languages aMonth,PASS
+Unit,tests/unit/words.test.ts,texts in three languages earlier,PASS
+Unit,tests/unit/words.test.ts,texts in three languages later,PASS
+Unit,tests/unit/words.test.ts,texts in three languages badDates,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_received,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_receivedHelp,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_orders,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_ordersHelp,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_due,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_dueHelp,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_expenses,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_expensesHelp,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_refunds,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_income,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_reversed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_left,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_leftHelp,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_full,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_partial,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_advance,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_done,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_cancelled,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_entries,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_byCustomer,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_byDay,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_byExpense,PASS
+Unit,tests/unit/words.test.ts,texts in three languages r_empty,PASS
+Unit,tests/unit/words.test.ts,texts in three languages seeEntries,PASS
+Unit,tests/unit/words.test.ts,texts in three languages download,PASS
+Unit,tests/unit/words.test.ts,texts in three languages downloadPdf,PASS
+Unit,tests/unit/words.test.ts,texts in three languages downloadCsv,PASS
+Unit,tests/unit/words.test.ts,texts in three languages downloading,PASS
+Unit,tests/unit/words.test.ts,texts in three languages downloadFailed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages passportIntro,PASS
+Unit,tests/unit/words.test.ts,texts in three languages passportNot,PASS
+Unit,tests/unit/words.test.ts,texts in three languages activeSince,PASS
+Unit,tests/unit/words.test.ts,texts in three languages activeDays,PASS
+Unit,tests/unit/words.test.ts,texts in three languages activeMonths,PASS
+Unit,tests/unit/words.test.ts,texts in three languages customersServed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages returning,PASS
+Unit,tests/unit/words.test.ts,texts in three languages howSure,PASS
+Unit,tests/unit/words.test.ts,texts in three languages shareTitle,PASS
+Unit,tests/unit/words.test.ts,texts in three languages shareWhat,PASS
+Unit,tests/unit/words.test.ts,texts in three languages shareAgree,PASS
+Unit,tests/unit/words.test.ts,texts in three languages share,PASS
+Unit,tests/unit/words.test.ts,texts in three languages noPassport,PASS
+Unit,tests/unit/words.test.ts,texts in three languages welcome,PASS
+Unit,tests/unit/words.test.ts,texts in three languages welcomeText,PASS
+Unit,tests/unit/words.test.ts,texts in three languages chooseLanguage,PASS
+Unit,tests/unit/words.test.ts,texts in three languages ownerName,PASS
+Unit,tests/unit/words.test.ts,texts in three languages businessName,PASS
+Unit,tests/unit/words.test.ts,texts in three languages onReceipts,PASS
+Unit,tests/unit/words.test.ts,texts in three languages whoReads,PASS
+Unit,tests/unit/words.test.ts,texts in three languages begin,PASS
+Unit,tests/unit/words.test.ts,texts in three languages profileSaved,PASS
+Unit,tests/unit/words.test.ts,texts in three languages saveFailed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages signOut,PASS
+Unit,tests/unit/words.test.ts,texts in three languages clearTitle,PASS
+Unit,tests/unit/words.test.ts,texts in three languages clearWarning,PASS
+Unit,tests/unit/words.test.ts,texts in three languages clearYes,PASS
+Unit,tests/unit/words.test.ts,texts in three languages clearDone,PASS
+Unit,tests/unit/words.test.ts,texts in three languages password,PASS
+Unit,tests/unit/words.test.ts,texts in three languages email,PASS
+Unit,tests/unit/words.test.ts,texts in three languages signIn,PASS
+Unit,tests/unit/words.test.ts,texts in three languages ownAccount,PASS
+Unit,tests/unit/words.test.ts,texts in three languages signInWrong,PASS
+Unit,tests/unit/words.test.ts,texts in three languages signInDown,PASS
+Unit,tests/unit/words.test.ts,texts in three languages micTitle,PASS
+Unit,tests/unit/words.test.ts,texts in three languages micIntro,PASS
+Unit,tests/unit/words.test.ts,texts in three languages mic_secure,PASS
+Unit,tests/unit/words.test.ts,texts in three languages mic_support,PASS
+Unit,tests/unit/words.test.ts,texts in three languages mic_allowed,PASS
+Unit,tests/unit/words.test.ts,texts in three languages mic_recorded,PASS
+Unit,tests/unit/words.test.ts,texts in three languages mic_heard,PASS
+Unit,tests/unit/words.test.ts,texts in three languages mic_allow,PASS
+Unit,tests/unit/words.test.ts,texts in three languages notYet,PASS
+Unit,tests/unit/words.test.ts,texts in three languages works,PASS
+Unit,tests/unit/words.test.ts,texts in three languages fails,PASS
+Unit,tests/unit/words.test.ts,texts in three languages receiptNo,PASS
+Unit,tests/unit/words.test.ts,texts in three languages receivedFrom,PASS
+Unit,tests/unit/words.test.ts,texts in three languages givenBackTo,PASS
+Unit,tests/unit/words.test.ts,texts in three languages refundReceipt,PASS
+Unit,tests/unit/words.test.ts,texts in three languages amount,PASS
+Unit,tests/unit/words.test.ts,texts in three languages forWhat,PASS
+Unit,tests/unit/words.test.ts,texts in three languages remaining,PASS
+Unit,tests/unit/words.test.ts,texts in three languages madeOn,PASS
+Unit,tests/unit/words.test.ts,texts in three languages notBank,PASS
+Unit,tests/unit/words.test.ts,texts in three languages ownRecords,PASS
+Unit,tests/unit/words.test.ts,texts in three languages dailyReport,PASS
+Unit,tests/unit/words.test.ts,texts in three languages monthlyReport,PASS
+Unit,tests/unit/words.test.ts,texts in three languages periodReport,PASS
+Unit,tests/unit/words.test.ts,texts in three languages historyFile,PASS
+Unit,tests/unit/words.test.ts,texts in three languages page,PASS
+Unit,tests/unit/words.test.ts,texts in three languages cut,PASS
+Unit,tests/unit/words.test.ts,texts in three languages col_customer,PASS
+Unit,tests/unit/words.test.ts,texts in three languages col_type,PASS
+Unit,tests/unit/words.test.ts,texts in three languages col_status,PASS
+Unit,tests/unit/words.test.ts,texts in three languages counted,PASS
+Unit,tests/unit/words.test.ts,texts in three languages explains every recording problem in her language,PASS
+Database,tests/db/book.test.ts,"several events from one recording saves five separate events, once, and adds them up in the database",PASS
+Database,tests/db/book.test.ts,several events from one recording two confirmations at the same moment save it once,PASS
+Database,tests/db/book.test.ts,"several events from one recording saves ten events, with an order and its advance",PASS
+Database,tests/db/book.test.ts,"several events from one recording keeps the clear events when one needs an answer, and takes the answer later",PASS
+Database,tests/db/book.test.ts,several events from one recording saves nothing at all when one of them is refused,PASS
+Database,tests/db/book.test.ts,"several events from one recording asks before it takes a similar name as the same person, and remembers the answer once confirmed",PASS
+Database,tests/db/book.test.ts,"orders, refunds and corrections changes an order below what was paid, and the rest becomes an advance",PASS
+Database,tests/db/book.test.ts,"orders, refunds and corrections cancels an order, keeps the money visible and gives it back as a refund",PASS
+Database,tests/db/book.test.ts,"orders, refunds and corrections gives part of a paid order back without making her owe it again",PASS
+Database,tests/db/book.test.ts,"orders, refunds and corrections will not take back an order that has money on it",PASS
+Database,tests/db/book.test.ts,"other days puts every event on its own day, and older reports stay as they were",PASS
+Database,tests/db/book.test.ts,other days refuses a day that has not come yet,PASS
+Database,tests/db/book.test.ts,"history searches, filters and pages without a gap or a repeat",PASS
+Database,tests/db/book.test.ts,"receipts, evidence and other accounts gives one number for each payment, and none for anything else",PASS
+Database,tests/db/book.test.ts,"receipts, evidence and other accounts only says that a document is there when there is one, and lets only a named SHG attest",PASS
+Database,tests/db/book.test.ts,"receipts, evidence and other accounts shows another user nothing, anywhere",PASS
+Database,tests/db/book.test.ts,points the rest of a list at the orders that were just saved,PASS
+Database,tests/db/conversations.test.ts,"a conversation remembers what is known, the question and the choices",PASS
+Database,tests/db/conversations.test.ts,a conversation refuses an answer to an old question,PASS
+Database,tests/db/conversations.test.ts,a conversation two first messages at the same moment leave one conversation and one live card,PASS
+Database,tests/db/conversations.test.ts,a conversation a new subject closes the old conversation and its card,PASS
+Database,tests/db/conversations.test.ts,"a conversation expires after 30 minutes, and its card can no longer be confirmed",PASS
+Database,tests/db/conversations.test.ts,"a conversation can be ended by her, together with its card",PASS
+Database,tests/db/conversations.test.ts,"correcting a card kills the old card, keeps what is known and links to the replacement",PASS
+Database,tests/db/conversations.test.ts,correcting a card looks different from Cancel in the history,PASS
+Database,tests/db/conversations.test.ts,correcting a card Confirm and Correct at the same moment cannot both win,PASS
+Database,tests/db/conversations.test.ts,saving an advance is money received that belongs to no order,PASS
+Database,tests/db/conversations.test.ts,saving an advance splits a payment above the balance only when she chose that,PASS
+Database,tests/db/conversations.test.ts,saving an advance a normal payment leaves an existing advance alone,PASS
+Database,tests/db/conversations.test.ts,"using an advance in parts for the same order, without counting as money received",PASS
+Database,tests/db/conversations.test.ts,"using an advance takes the oldest advance first, over several payments",PASS
+Database,tests/db/conversations.test.ts,using an advance without an amount proposes the most that can be used,PASS
+Database,tests/db/conversations.test.ts,"using an advance refuses more than the advance, and more than the balance",PASS
+Database,tests/db/conversations.test.ts,"using an advance checks again when she confirms, and keeps the conversation open",PASS
+Database,tests/db/conversations.test.ts,at the same moment ten confirmations of one payment happen once,PASS
+Database,tests/db/conversations.test.ts,at the same moment ten confirmations of one use_advance happen once,PASS
+Database,tests/db/conversations.test.ts,at the same moment two orders cannot both use the same advance,PASS
+Database,tests/db/conversations.test.ts,at the same moment a payment and an advance cannot both fill the same balance,PASS
+Database,tests/db/conversations.test.ts,"at the same moment resets, payments and advances in any order never deadlock",PASS
+Database,tests/db/conversations.test.ts,"a failure halfway writing payments during a payment leaves nothing behind, and she can confirm again",PASS
+Database,tests/db/conversations.test.ts,"a failure halfway writing payment_allocations during a payment leaves nothing behind, and she can confirm again",PASS
+Database,tests/db/conversations.test.ts,"a failure halfway writing payment_allocations during a use_advance leaves nothing behind, and she can confirm again",PASS
+Database,tests/db/conversations.test.ts,"a failure halfway writing ledger_events during a payment leaves nothing behind, and she can confirm again",PASS
+Database,tests/db/conversations.test.ts,"a failure halfway writing ledger_events during a use_advance leaves nothing behind, and she can confirm again",PASS
+Database,tests/db/conversations.test.ts,the tables themselves refuse allocations above the payment or above the order,PASS
+Database,tests/db/conversations.test.ts,the tables themselves refuse a confirmed turn whose parts do not fit,PASS
+Database,tests/db/conversations.test.ts,the tables themselves keep a history that nobody can change,PASS
+Database,tests/db/conversations.test.ts,the tables themselves trace every rupee to a turn she confirmed,PASS
+Database,tests/db/conversations.test.ts,"another user cannot see, answer, correct or use anything of hers",PASS
+Database,tests/db/conversations.test.ts,another user cannot write to the new tables or reach the private helpers,PASS
+Database,tests/db/conversations.test.ts,"the migration keeps every phase 2 record, and money adds up as before",PASS
+Database,tests/db/demo-guard.test.ts,refuses a user with real records and leaves them as they were,PASS
+Database,tests/db/demo-guard.test.ts,cannot be opened from the app,PASS
+Database,tests/db/payments.test.ts,confirming a payment saves a partial payment and lowers the balance,PASS
+Database,tests/db/payments.test.ts,"confirming a payment accepts the exact balance, and the order then leaves her unpaid list",PASS
+Database,tests/db/payments.test.ts,confirming a payment a confirmed turn cannot be used again,PASS
+Database,tests/db/payments.test.ts,confirming a payment the table itself refuses a second payment for one turn,PASS
+Database,tests/db/payments.test.ts,"confirming a payment refuses more than the balance, when proposing",PASS
+Database,tests/db/payments.test.ts,confirming a payment refuses more than the balance as it is when she confirms,PASS
+Database,tests/db/payments.test.ts,"confirming a payment a failure halfway leaves no payment, no allocation and the turn still pending",PASS
+Database,tests/db/payments.test.ts,at the same moment many confirmations of one turn save one payment,PASS
+Database,tests/db/payments.test.ts,at the same moment two different payments cannot both use the same balance,PASS
+Database,tests/db/payments.test.ts,at the same moment two different payments that both fit are both saved,PASS
+Database,tests/db/payments.test.ts,at the same moment confirm and cancel cannot both win,PASS
+Database,tests/db/payments.test.ts,at the same moment a reset during a confirmation ends with clean demo data,PASS
+Database,tests/db/payments.test.ts,correct and cancel correcting the amount makes the first card useless,PASS
+Database,tests/db/payments.test.ts,correct and cancel cancel does not undo a payment that was already saved,PASS
+Database,tests/db/payments.test.ts,correct and cancel a turn that failed or needs an answer cannot be confirmed,PASS
+Database,tests/db/payments.test.ts,another user's records cannot be confirmed or cancelled,PASS
+Database,tests/db/payments.test.ts,another user's records cannot receive her payment,PASS
+Database,tests/db/payments.test.ts,"another user's records cannot be read, and nobody can write to a table directly",PASS
+Database,tests/db/payments.test.ts,another user's records are untouched by a reset,PASS
+Database,tests/db/payments.test.ts,"functions and Today every function is closed to signed-out callers, and privileged ones pin their search path",PASS
+Database,tests/db/payments.test.ts,functions and Today every table has row level security on,PASS
+Database,tests/db/payments.test.ts,"functions and Today Today shows what is owed, and counts only money received today that was not voided",PASS
+Database,tests/db/payments.test.ts,"functions and Today the demo data has two Lakshmis, both with an unpaid order",PASS
+Database,tests/db/reversals.test.ts,taking back a payment restores the balance and keeps the original (wrong_amount),PASS
+Database,tests/db/reversals.test.ts,taking back a payment restores the balance and keeps the original (wrong_customer),PASS
+Database,tests/db/reversals.test.ts,taking back a payment restores the balance and keeps the original (wrong_order),PASS
+Database,tests/db/reversals.test.ts,taking back a payment restores the balance and keeps the original (duplicate),PASS
+Database,tests/db/reversals.test.ts,taking back a payment restores the balance and keeps the original (mistake),PASS
+Database,tests/db/reversals.test.ts,"taking back a payment then the right one can be saved, up to the full balance again",PASS
+Database,tests/db/reversals.test.ts,taking back a payment takes back both parts of a payment that was split,PASS
+Database,tests/db/reversals.test.ts,"taking back a payment a taken-back card cannot be confirmed, corrected or cancelled into life again",PASS
+Database,tests/db/reversals.test.ts,advances an unused advance can be taken back,PASS
+Database,tests/db/reversals.test.ts,advances an advance that was used is refused until that use is taken back,PASS
+Database,tests/db/reversals.test.ts,advances a use that came from several payments goes back to each of them,PASS
+Database,tests/db/reversals.test.ts,"refusals compares the figures she saw, and gives the new ones",PASS
+Database,tests/db/reversals.test.ts,refusals needs one of the known reasons,PASS
+Database,tests/db/reversals.test.ts,"refusals another user, a signed-out caller, an open card and the demo data",PASS
+Database,tests/db/reversals.test.ts,"refusals nobody can mark, unmark or add a reversal past the function",PASS
+Database,tests/db/reversals.test.ts,at the same moment ten attempts take it back once,PASS
+Database,tests/db/reversals.test.ts,at the same moment taking back and a new payment for the same order end with a right balance,PASS
+Database,tests/db/reversals.test.ts,"at the same moment with confirmations, uses of an advance and a reset, in any order, it never deadlocks",PASS
+Database,tests/db/reversals.test.ts,a failure halfway writing ledger_events leaves everything as it was,PASS
+Database,tests/db/reversals.test.ts,a failure halfway writing payment_allocations leaves everything as it was,PASS
+Database,tests/db/reversals.test.ts,a failure halfway writing payments leaves everything as it was,PASS
+Database,tests/db/reversals.test.ts,a failure halfway writing turns leaves everything as it was,PASS
+Database,tests/db/reversals.test.ts,"the list is newest first, holds 20, and has nothing from the demo data",PASS
+Database,tests/db/reversals.test.ts,the migration changes no figure and no record,PASS
+Database,tests/db/upgrade.test.ts,"adds the business book to a database in use without changing a record or a figure, and verify.sql passes",PASS
+Local Supabase,tests/hosted/supabase.test.ts,refuses a wrong password,PASS
+Local Supabase,tests/hosted/supabase.test.ts,shows a signed-out visitor nothing,PASS
+Local Supabase,tests/hosted/supabase.test.ts,shows each user only their own rows,PASS
+Local Supabase,tests/hosted/supabase.test.ts,lets nobody write to a table directly,PASS
+Local Supabase,tests/hosted/supabase.test.ts,refuses another user's card,PASS
+Local Supabase,tests/hosted/supabase.test.ts,keeps her conversation and the private functions to herself,PASS
+Local Supabase,tests/hosted/supabase.test.ts,refuses the demo reset to a user who is not a demo user,PASS
+Local Supabase,tests/hosted/supabase.test.ts,"takes an entry back once, and keeps the original and the reason",PASS
+Local Supabase,tests/hosted/supabase.test.ts,"saves one card once, however many requests confirm it",PASS
+Local Supabase,tests/hosted/supabase.test.ts,does not let two payments use the same balance,PASS
+Local Supabase,tests/hosted/supabase.test.ts,"refuses more than is owed, nothing, and parts of a paisa",PASS
+Local Supabase,tests/hosted/supabase.test.ts,"saves a list once, reports it, and makes one receipt, all closed to others",PASS
+Browser,tests/e2e/audio.spec.ts,refuses a wrong password and an unsigned request,PASS
+Browser,tests/e2e/audio.spec.ts,records and transcribes in all three languages,PASS
+Browser,tests/e2e/audio.spec.ts,a very fast double tap never sends a recording,PASS
+Browser,tests/e2e/audio.spec.ts,stops by itself before 30 seconds,PASS
+Browser,tests/e2e/audio.spec.ts,says nothing was saved and offers typing when speech fails,PASS
+Browser,tests/e2e/audio.spec.ts,explains a blocked mic,PASS
+Browser,tests/e2e/conversation.spec.ts,"spoken: which Lakshmi, tap, the other one, another amount, confirm",PASS
+Browser,tests/e2e/conversation.spec.ts,"name, order and amount in three messages, two of them without the AI",PASS
+Browser,tests/e2e/conversation.spec.ts,"a reload brings back the question, and later the card",PASS
+Browser,tests/e2e/conversation.spec.ts,an error or an unrelated sentence does not lose what was waiting,PASS
+Browser,tests/e2e/conversation.spec.ts,a new subject says that the earlier entry was dropped,PASS
+Browser,tests/e2e/conversation.spec.ts,an old choice on a second screen changes nothing and shows the latest,PASS
+Browser,tests/e2e/conversation.spec.ts,"cancelling a question ends it, also after a reload",PASS
+Browser,tests/e2e/conversation.spec.ts,"an advance: saved, shown apart, then used in two parts",PASS
+Browser,tests/e2e/conversation.spec.ts,more than is owed is kept as an advance only when she says so,PASS
+Browser,tests/e2e/conversation.spec.ts,a normal payment mentions an advance and leaves it alone,PASS
+Browser,tests/e2e/conversation.spec.ts,"when the answer to Confirm is lost for an advance, it is still used once",PASS
+Browser,tests/e2e/conversation.spec.ts,"questions, choices and advance cards fit a small phone in all three languages",PASS
+Browser,tests/e2e/device.spec.ts,records and sends audio/webm;codecs=opus,PASS
+Browser,tests/e2e/device.spec.ts,records and sends audio/mp4,PASS
+Browser,tests/e2e/device.spec.ts,the connection drops while she speaks,PASS
+Browser,tests/e2e/device.spec.ts,the connection drops during the upload,PASS
+Browser,tests/e2e/device.spec.ts,the app goes to the background while she speaks,PASS
+Browser,tests/e2e/device.spec.ts,the mic is taken away while she speaks,PASS
+Browser,tests/e2e/device.spec.ts,the session ends while she speaks,PASS
+Browser,tests/e2e/device.spec.ts,"a slow connection shows that it is thinking, then works",PASS
+Browser,tests/e2e/device.spec.ts,ten recordings leave no open mic and no growing memory,PASS
+Browser,tests/e2e/device.spec.ts,leaving the page while she speaks turns the mic off and sends nothing,PASS
+Browser,tests/e2e/device.spec.ts,"everything she taps is at least 48 pixels high, also at 320 wide",PASS
+Browser,tests/e2e/device.spec.ts,the whole journey works with only a keyboard,PASS
+Browser,tests/e2e/device.spec.ts,a tap on the mic while the app is thinking does nothing,PASS
+Browser,tests/e2e/device.spec.ts,she stays signed in after closing the app,PASS
+Browser,tests/e2e/device.spec.ts,"the app can be installed: name, icons, colours and start page",PASS
+Browser,tests/e2e/hardening.spec.ts,serves baseline Content-Security-Policy header without blocking sign-in or app,PASS
+Browser,tests/e2e/journey.spec.ts,1. a partial payment,PASS
+Browser,tests/e2e/journey.spec.ts,2. the rest of the balance,PASS
+Browser,tests/e2e/journey.spec.ts,3. two customers with the same name,PASS
+Browser,tests/e2e/journey.spec.ts,4. an unclear amount,PASS
+Browser,tests/e2e/journey.spec.ts,5. she corrects the card,PASS
+Browser,tests/e2e/journey.spec.ts,6. she cancels the card,PASS
+Browser,tests/e2e/journey.spec.ts,7. she taps Confirm twice,PASS
+Browser,tests/e2e/journey.spec.ts,8. the same request arrives twice,PASS
+Browser,tests/e2e/journey.spec.ts,9. more than she is owed,PASS
+Browser,tests/e2e/journey.spec.ts,10. an advance,PASS
+Browser,tests/e2e/journey.spec.ts,11. an advance is used for an order,PASS
+Browser,tests/e2e/journey.spec.ts,12. two payments for one order at the same moment,PASS
+Browser,tests/e2e/journey.spec.ts,13. the balance changes while the card is open,PASS
+Browser,tests/e2e/journey.spec.ts,14. the AI fails (down),PASS
+Browser,tests/e2e/journey.spec.ts,14. the AI fails (busy),PASS
+Browser,tests/e2e/journey.spec.ts,14. the AI fails (bad),PASS
+Browser,tests/e2e/journey.spec.ts,15. the transcription fails,PASS
+Browser,tests/e2e/journey.spec.ts,16. another person's records,PASS
+Browser,tests/e2e/passport.spec.ts,"from an empty account to a receipt, a report and another account that sees nothing",PASS
+Browser,tests/e2e/passport.spec.ts,"the whole way in ಕನ್ನಡ, without one English sentence on the screen",PASS
+Browser,tests/e2e/passport.spec.ts,"the whole way in हिन्दी, without one English sentence on the screen",PASS
+Browser,tests/e2e/passport.spec.ts,"an order moves from new to finished, and can be cancelled with its money kept visible",PASS
+Browser,tests/e2e/passport.spec.ts,"the form works without any AI, for another day, and older days can be looked at",PASS
+Browser,tests/e2e/passport.spec.ts,"a photo of a bill marks an entry as document added, and other files are refused",PASS
+Browser,tests/e2e/passport.spec.ts,"a recording is never lost: refused format, service down, then the same clip again",PASS
+Browser,tests/e2e/passport.spec.ts,"when the first AI model has reached its limit, the second one answers",PASS
+Browser,tests/e2e/passport.spec.ts,a lost answer or a second phone never saves twice,PASS
+Browser,tests/e2e/passport.spec.ts,a personal expense is not taken as business without asking,PASS
+Browser,tests/e2e/passport.spec.ts,the microphone check names the step that fails,PASS
+Browser,tests/e2e/passport.spec.ts,"every page fits a screen 320 wide in three languages, and everything can be tapped",PASS
+Browser,tests/e2e/passport.spec.ts,"every page fits a screen 360 wide in three languages, and everything can be tapped",PASS
+Browser,tests/e2e/passport.spec.ts,"every page fits a screen 412 wide in three languages, and everything can be tapped",PASS
+Browser,tests/e2e/passport.spec.ts,"every page fits a screen 768 wide in three languages, and everything can be tapped",PASS
+Browser,tests/e2e/payment.spec.ts,"spoken payment: card, confirm, saved once, and Today changes",PASS
+Browser,tests/e2e/payment.spec.ts,a card alone saves nothing,PASS
+Browser,tests/e2e/payment.spec.ts,a double tap on Confirm saves one payment,PASS
+Browser,tests/e2e/payment.spec.ts,"when the answer to Confirm is lost, confirming again does not pay twice",PASS
+Browser,tests/e2e/payment.spec.ts,"Correct kills the first card, and the new one needs its own Confirm",PASS
+Browser,tests/e2e/payment.spec.ts,Cancel saves nothing,PASS
+Browser,tests/e2e/payment.spec.ts,numbers sent by the browser with Confirm are ignored,PASS
+Browser,tests/e2e/payment.spec.ts,anything unclear gets one question and saves nothing,PASS
+Browser,tests/e2e/payment.spec.ts,"when the AI fails, nothing is saved and her words are kept",PASS
+Browser,tests/e2e/payment.spec.ts,phone numbers never reach the AI,PASS
+Browser,tests/e2e/payment.spec.ts,signed-out requests are refused everywhere,PASS
+Browser,tests/e2e/payment.spec.ts,"emptying a demo account asks first, says when it failed, and leaves nothing behind",PASS
+Browser,tests/e2e/payment.spec.ts,the screens fit a small phone in all three languages,PASS
+Browser,tests/e2e/reliability.spec.ts,"a permission prompt left open can be cancelled, and a late yes does not record",PASS
+Browser,tests/e2e/reliability.spec.ts,"two taps in the same instant open the mic once, and it is released",PASS
+Browser,tests/e2e/reliability.spec.ts,a recorder that will not start does not cut the next recording short,PASS
+Browser,tests/e2e/reliability.spec.ts,a recorder that never finishes does not leave the screen stuck,PASS
+Browser,tests/e2e/reliability.spec.ts,a result is on screen without scrolling,PASS
+Browser,tests/e2e/reliability.spec.ts,"the session cookie is hidden from scripts, and no key reaches the browser",PASS
+Browser,tests/e2e/reliability.spec.ts,a forged session is refused,PASS
+Browser,tests/e2e/reliability.spec.ts,the API refuses bad input without calling the speech service,PASS
+Browser,tests/e2e/reliability.spec.ts,Chrome finds no problem that would stop it installing the app,PASS
+Browser,tests/e2e/reliability.spec.ts,"a browser that names no known audio format chooses one itself, and one without a recorder says so and releases the mic",PASS
+Browser,tests/e2e/reliability.spec.ts,rejects an oversized recording before uploading and releases the mic,PASS
+Browser,tests/e2e/reliability.spec.ts,recovers immediately if recorder.stop throws synchronously and releases the mic,PASS
+Browser,tests/e2e/reversal.spec.ts,"she takes back a wrong payment, says the right one, and both stay in the list",PASS
+Browser,tests/e2e/reversal.spec.ts,"two fast taps, and a lost answer, take it back once",PASS
+Browser,tests/e2e/reversal.spec.ts,"figures that changed meanwhile are shown, and she decides again",PASS
+Browser,tests/e2e/reversal.spec.ts,a used advance has to be freed first,PASS
+Browser,tests/e2e/reversal.spec.ts,the server refuses a request without a reason or without the figures,PASS
+Browser,tests/e2e/reversal.spec.ts,"it fits a small phone in all three languages, and works with a keyboard",PASS
+Browser,tests/e2e/scenarios.spec.ts,A. the exact amount,PASS
+Browser,tests/e2e/scenarios.spec.ts,B. a part of the amount,PASS
+Browser,tests/e2e/scenarios.spec.ts,C. two customers with the same name,PASS
+Browser,tests/e2e/scenarios.spec.ts,D. an unclear amount,PASS
+Browser,tests/e2e/scenarios.spec.ts,E. she cancels,PASS
+Browser,tests/e2e/scenarios.spec.ts,F. Confirm arrives many times,PASS
+Browser,tests/e2e/scenarios.spec.ts,G. Gemini fails (down),PASS
+Browser,tests/e2e/scenarios.spec.ts,G. Gemini fails (busy),PASS
+Browser,tests/e2e/scenarios.spec.ts,G. Gemini fails (bad),PASS
+Browser,tests/e2e/scenarios.spec.ts,G. Gemini fails (empty),PASS
+Browser,tests/e2e/scenarios.spec.ts,G. Gemini fails (garbage),PASS
+Browser,tests/e2e/scenarios.spec.ts,G. Gemini fails (cut),PASS
+Browser,tests/e2e/scenarios.spec.ts,"H. Sarvam fails, and she types instead",PASS
+Browser,tests/e2e/scenarios.spec.ts,I. the balance changes while the card is open,PASS
+Browser,tests/e2e/scenarios.spec.ts,J. two payments for one order at the same moment,PASS
+Browser,tests/e2e/scenarios.spec.ts,K. another user's card and entries,PASS
+Browser,tests/e2e/scenarios.spec.ts,L. the network fails while the words are being understood,PASS
+Browser,tests/e2e/scenarios.spec.ts,L. the network fails before Confirm arrives,PASS
+Browser,tests/e2e/scenarios.spec.ts,L. the network fails after Confirm was carried out,PASS
+Browser,tests/e2e/security.spec.ts,"text from speech, the AI and the records is shown as text, never run",PASS
+Browser,tests/e2e/security.spec.ts,SQL in her words is only text,PASS
+Browser,tests/e2e/security.spec.ts,another website cannot act for her,PASS
+Browser,tests/e2e/security.spec.ts,"without a session nothing answers, and the screen says so",PASS
+Browser,tests/e2e/security.spec.ts,"broken, oversized and invented requests are refused before any AI is called",PASS
+Browser,tests/e2e/security.spec.ts,"a card that was never made, or not confirmed, cannot become money",PASS

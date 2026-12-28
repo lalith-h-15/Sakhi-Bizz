@@ -18,6 +18,9 @@ const CSP = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // It reads its own data files at run time.
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: { "/api/**": ["./assets/fonts/*.ttf"] },
   async headers() {
     return [
       {

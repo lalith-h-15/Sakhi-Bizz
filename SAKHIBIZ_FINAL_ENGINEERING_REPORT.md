@@ -1,4 +1,4 @@
-﻿# SakhiBiz: final engineering report
+# SakhiBiz: final engineering report
 
 Date: 2026-12-28. Input: `sakhibiz-phase-4-1-recovery.zip`. The frozen Phase 3 baseline was not touched.
 

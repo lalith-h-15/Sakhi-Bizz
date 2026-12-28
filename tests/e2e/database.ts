@@ -1,10 +1,11 @@
 import pg from "pg";
+import { DATABASE_PORT } from "./ports.mjs";
 
 pg.types.setTypeParser(pg.types.builtins.INT8, Number);
 
 /** Reads and prepares the test database directly, past the app. Only ever a throwaway database on this computer. */
 export async function sql<T = Record<string, unknown>>(text: string, values: unknown[] = []): Promise<T[]> {
-  const url = process.env.E2E_DATABASE_URL ?? "postgresql://postgres:postgres@localhost:54330/postgres";
+  const url = process.env.E2E_DATABASE_URL ?? `postgresql://postgres:postgres@localhost:${DATABASE_PORT}/postgres`;
   if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname)) throw new Error("E2E_DATABASE_URL must be on this computer.");
   const client = new pg.Client(url);
   await client.connect();

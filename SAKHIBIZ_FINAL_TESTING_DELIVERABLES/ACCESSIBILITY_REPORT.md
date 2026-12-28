@@ -1,4 +1,4 @@
-﻿# Accessibility Report
+# Accessibility Report
 
 **Status:** **PASS** (automated/emulated checks). **Screen reader (TalkBack / NVDA):** **NOT TESTED**.
 

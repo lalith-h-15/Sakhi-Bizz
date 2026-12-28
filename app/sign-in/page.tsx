@@ -10,7 +10,7 @@ export default function SignInPage() {
       <h1>SakhiBiz</h1>
       {missing.length > 0 ? (
         <p className="notice" role="alert">
-          Add these settings in Vercel, then redeploy: {missing.join(", ")}
+          Add these settings where the app is hosted, then deploy again: {missing.join(", ")}
         </p>
       ) : (
         <SignInForm />

@@ -1,4 +1,5 @@
-import type { Context, Extraction } from "./gemini";
+import type { Extraction } from "./events";
+import type { Context } from "./gemini";
 import type { BookCustomer, OpenConversation, Option } from "./ledger";
 import { rupeesToPaise } from "./money";
 import { findCustomers, findOrders, label, words } from "./resolve";

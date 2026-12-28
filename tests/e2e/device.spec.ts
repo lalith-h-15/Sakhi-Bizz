@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { seed } from "./helpers";
+import { APP, FAKE } from "./ports.mjs";
 
 // How the app behaves on a phone: formats, lost connections, the background, touch and keyboard.
 // This is desktop Chrome with a small touch screen and a fake microphone. It is not a real Android phone.
 
-const FAKE = "http://localhost:4010";
 type Call = { type: string; name: string; audio: string };
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
 const calls = async (page: Page): Promise<Call[]> => (await (await page.request.get(`${FAKE}/control?mode=ok`)).json()).calls;
@@ -22,11 +23,11 @@ test.beforeEach(async ({ page }) => {
     };
     Object.assign(window, { endTracks: () => tracks.forEach((track) => track.stop()), liveTracks: () => tracks.filter((track) => track.readyState === "live").length });
   });
+  await seed();
   await page.goto("/");
-  await page.getByLabel("Demo password").fill("demo-pass");
-  await button(page, "Open").click();
+  await page.getByLabel("Password").fill("demo-pass");
+  await button(page, "Sign in").click();
   await expect(page.locator(".mic")).toBeVisible();
-  expect((await page.request.post("/api/demo/reset")).ok()).toBe(true);
   await page.goto("/");
 });
 
@@ -223,7 +224,7 @@ test("a tap on the mic while the app is thinking does nothing", async ({ page })
 test("she stays signed in after closing the app", async ({ page, context, browser }) => {
   const session = (await context.cookies()).filter((cookie) => cookie.name.startsWith("sb-"));
   for (const cookie of session) expect(cookie.expires).toBeGreaterThan(Date.now() / 1000 + 30 * 24 * 3600);
-  const later = await browser.newContext({ storageState: await context.storageState(), baseURL: "http://localhost:3100" });
+  const later = await browser.newContext({ storageState: await context.storageState(), baseURL: APP });
   const reopened = await later.newPage();
   await reopened.goto("/");
   await expect(reopened.locator(".mic")).toBeVisible();

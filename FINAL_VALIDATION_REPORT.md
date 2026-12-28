@@ -1,25 +1,25 @@
-﻿# SakhiBiz â€” Complete Engineering Validation, Security Audit & Release Readiness Report
+# SakhiBiz — Complete Engineering Validation, Security Audit & Release Readiness Report
 
-**Validation Date:** 2026-12-28
-**Validated Archive:** `sakhibiz-phase-5.zip` (extracted to `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-phase-5-validation\sakhibiz`, branch `phase5-validation`)
-**Runtime:** Node.js `v24.15.0` | npm `11.12.1` | Windows
-**Database (automated tests):** Embedded `PostgreSQL 17.12`
-**Browser (E2E tests):** Playwright bundled Chromium
+**Validation Date:** 2026-12-28  
+**Validated Archive:** `sakhibiz-phase-5.zip` (extracted to `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-phase-5-validation\sakhibiz`, branch `phase5-validation`)  
+**Runtime:** Node.js `v24.15.0` | npm `11.12.1` | Windows  
+**Database (automated tests):** Embedded `PostgreSQL 17.12`  
+**Browser (E2E tests):** Playwright bundled Chromium  
 **Prior Baselines Preserved:**
-- Phase 3 hardened baseline (`sakhibiz-phase-3-hardened/sakhibiz-phase-3`) â€” untouched (`gemini-3.8-flash`).
-- Phase 4.1 recovery project (`sakhibiz-phase-4-1-recovery/sakhibiz`) â€” untouched (`gemini-3.5-flash`).
+- Phase 3 hardened baseline (`sakhibiz-phase-3-hardened/sakhibiz-phase-3`) — untouched (`gemini-3.8-flash`).
+- Phase 4.1 recovery project (`sakhibiz-phase-4-1-recovery/sakhibiz`) — untouched (`gemini-3.5-flash`).
 
 ---
 
 ## A. Executive Summary
 
-- **Overall Engineering Verdict:** **`AUTOMATED VALIDATION PASS â€” NOT READY FOR PILOT OR PRODUCTION`**
+- **Overall Engineering Verdict:** **`AUTOMATED VALIDATION PASS — NOT READY FOR PILOT OR PRODUCTION`**
 - All independent automated checks executed cleanly with exit code **`0`**:
   - `npm ci`: exit `0` (`99` packages added, `0` vulnerabilities)
   - `npm run typecheck`: exit `0`
   - `npm run lint`: exit `0` (`0` warnings, `0` errors across `76` files, `224` rules)
   - `npm test`: exit `0` (`10` files, **`119/119`** unit tests passed)
-  - `npm run test:db`: exit `0` (`3` files, **`59/59`** real PostgreSQL 17.12 tests passed, including `demo-guard.test.ts` and Phase 2 â†’ 3 â†’ 5 migration upgrade)
+  - `npm run test:db`: exit `0` (`3` files, **`59/59`** real PostgreSQL 17.12 tests passed, including `demo-guard.test.ts` and Phase 2 → 3 → 5 migration upgrade)
   - `npm run test:e2e`: exit `0` (**`73/73`** Playwright E2E tests passed, including all 16 `journey.spec.ts` scenarios and 11 `device.spec.ts` scenarios)
   - `npm run build`: exit `0` (Next.js `16.5.3` Turbopack production build)
 - Both fixes claimed in the supplied Phase 5 report were **independently verified**:
@@ -44,10 +44,10 @@
 | Gemini live (`npm run test:live`) | **BLOCKED** | Not executed in Phase 5 folder | No `.env.local` in zip. *(Prior Phase 4.1 run verified `gemini-3.5-flash` returned HTTP `200`, valid JSON, Zod-accepted English extraction in `4,320 ms`; 8-sentence multilingual suite not yet run.)* |
 | Sarvam live (`npm run test:live:speech`) | **BLOCKED** | Not executed in Phase 5 folder | No `.env.local` and `tests/live/recordings/` has no audio files. *(Prior Phase 5.1 run verified `saaras:v4` `codemix` `en-IN` returned HTTP `200` in `510 ms` on synthetic English WAV.)* |
 | Complete real-service integration | **BLOCKED** | Not executed | All 16 journey scenarios passed in `journey.spec.ts` with real PostgreSQL 17.12 and mocked Sarvam/Gemini/Auth; live hosted end-to-end remains unverified |
-| Android physical device | **NOT TESTED** | No physical device available | Desktop Chromium mobile emulation passed (`device.spec.ts` 11/11) â€” does not substitute for real Android testing |
+| Android physical device | **NOT TESTED** | No physical device available | Desktop Chromium mobile emulation passed (`device.spec.ts` 11/11) — does not substitute for real Android testing |
 | Multilingual human review | **NOT TESTED** | No native speaker recordings/review | Kannada and Hindi copy in `lib/strings.ts` still awaiting native speaker sign-off |
-| Security audit | **PASS** (with Low/Info notes) | 0 Critical, 0 High, 0 Medium; 3 Low/Info | See Â§D |
-| Pilot readiness | **NOT READY** | Blockers remain | See Â§F & Â§H |
+| Security audit | **PASS** (with Low/Info notes) | 0 Critical, 0 High, 0 Medium; 3 Low/Info | See §D |
+| Pilot readiness | **NOT READY** | Blockers remain | See §F & §H |
 
 ---
 
@@ -76,7 +76,7 @@ No Critical, High, or Medium defects were discovered in the Phase 5 code. Remain
 Verified security controls:
 - **Zero hardcoded secrets or `NEXT_PUBLIC_` vars** across `app/`, `components/`, and `lib/`.
 - **Zero `dangerouslySetInnerHTML`, `eval()`, `new Function`, `service_role`, or `SUPABASE_SERVICE` references.**
-- **Safe logging only:** every `console.error` across `app/`, `components/`, and `lib/` logs only static messages, `error.name`, HTTP status, or validated error codes â€” never API keys, messages, transcripts, or amounts.
+- **Safe logging only:** every `console.error` across `app/`, `components/`, and `lib/` logs only static messages, `error.name`, HTTP status, or validated error codes — never API keys, messages, transcripts, or amounts.
 - **Demo reset isolation:** `20261228090000_demo_reset_guard.sql` verified in `demo-guard.test.ts` (2/2) and migration upgrade test (`conversations.test.ts:497-505`). Ordinary users and signed-out callers cannot execute `reset_demo()`, read/write `private.demo_users`, or call `private.reset_demo_data()`.
 - **Database invariants:** RLS enabled on all 8 `public` tables; direct writes blocked (`42501`); composite FKs prevent cross-user/cross-customer links; `payments.turn_id` unique; `check_allocation` trigger blocks over-allocation; `keep_history` trigger protects `ledger_events`; integer paise (`bigint`) everywhere.
 - **API protections:** fail-closed mandatory `expected` confirmation snapshots (`400` / `409`), streaming body size guards (`readBoundedBody`), trusted Vercel IP resolution (`lib/client-ip.ts`), endpoint override pinning (`lib/base-url.ts`), `httpOnly`/`sameSite: lax`/`secure` cookies, and baseline security headers + CSP.
@@ -97,7 +97,7 @@ Verified security controls:
 
 ## F. Product Readiness Report
 
-Missing before a real-world business pilot (Pilot B â€” real accounts, real data):
+Missing before a real-world business pilot (Pilot B — real accounts, real data):
 - Individual user accounts, sign-up, and sign-out button (currently single shared `DEMO_EMAIL`).
 - In-app customer creation, alias management, and order creation (currently seeded only by `reset_demo`).
 - Undo / reversal flow for an incorrectly confirmed payment (critical for any real financial ledger).

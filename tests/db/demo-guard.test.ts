@@ -23,9 +23,12 @@ it("refuses a user with real records and leaves them as they were", async () => 
   expect(await count(CHITRA)).toEqual({ customers: 1, orders: 1 });
 
   // A demo user's own reset does not reach her either.
+  await asUser(pool, ALICE, (client) => rpc(client, "seed_test_data"));
+  expect(await count(ALICE)).toEqual({ customers: 4, orders: 5 });
   await reset(ALICE);
   expect(await count(CHITRA)).toEqual({ customers: 1, orders: 1 });
-  expect(await count(ALICE)).toEqual({ customers: 4, orders: 5 });
+  // And it leaves an empty account, without any invented record.
+  expect(await count(ALICE)).toEqual({ customers: 0, orders: 0 });
 });
 
 it("cannot be opened from the app", async () => {

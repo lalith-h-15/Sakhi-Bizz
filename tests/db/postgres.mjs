@@ -35,6 +35,7 @@ export async function startPostgres(port) {
   await admin.connect();
   await admin.query(await readFile(new URL("./supabase-stub.sql", import.meta.url), "utf8"));
   for (const file of (await readdir(MIGRATIONS)).toSorted()) await admin.query(await readFile(join(MIGRATIONS, file), "utf8"));
+  await admin.query(await readFile(new URL("./test-data.sql", import.meta.url), "utf8"));
   await admin.query("insert into auth.users (id) values ($1), ($2), ($3)", [ALICE, BINDU, CHITRA]);
   // Chitra stands for someone with real records, so she is not named as a demo user.
   await admin.query("insert into private.demo_users (user_id) values ($1), ($2)", [ALICE, BINDU]);
@@ -77,10 +78,11 @@ export async function asUser(pool, userId, work) {
  */
 export async function rpc(client, name, args = {}) {
   const keys = Object.keys(args);
-  for (const word of [name, ...keys]) if (!/^[a-z_]+$/.test(word)) throw new Error(`Bad name: ${word}`);
+  for (const word of [name, ...keys]) if (!/^[a-z0-9_]+$/.test(word)) throw new Error(`Bad name: ${word}`);
   const list = keys.map((key, i) => `${key} => $${i + 1}`).join(", ");
-  // JSON arguments arrive as text, the way Supabase's API passes them on.
-  const values = Object.values(args).map((value) => (value !== null && typeof value === "object" ? JSON.stringify(value) : value));
+  // JSON arguments arrive as text, the way Supabase's API passes them on. A list of texts is a real array.
+  const plain = (/** @type {unknown} */ value) => value === null || typeof value !== "object" || (Array.isArray(value) && value.length > 0 && value.every((one) => typeof one === "string"));
+  const values = Object.values(args).map((value) => (plain(value) ? value : JSON.stringify(value)));
   const { rows } = await client.query(`select public.${name}(${list}) as value`, values);
   return rows[0].value;
 }

@@ -20,9 +20,12 @@ export async function signIn(_previous: SignInState, form: FormData): Promise<Si
   const password = form.get("password");
   if (typeof password !== "string" || !password || password.length > 200) return { error: "wrong" };
 
+  // Without an email it is the account named in DEMO_EMAIL, so the demo needs only a password.
+  const typed = form.get("email");
+  if (typeof typed === "string" && typed.length > 200) return { error: "wrong" };
   let email: string;
   try {
-    email = env("DEMO_EMAIL").trim().toLowerCase();
+    email = ((typeof typed === "string" && typed.trim()) || env("DEMO_EMAIL")).trim().toLowerCase();
   } catch {
     return { error: "unavailable" };
   }
@@ -35,7 +38,7 @@ export async function signIn(_previous: SignInState, form: FormData): Promise<Si
   // Enforce trusted per-IP throttle and high global circuit-breaker before calling Supabase.
   // Limitation: in-memory counters are per server instance and reset on cold starts.
   if (isRateLimited(accountBucket, SIGN_IN_ACCOUNT_MAX_FAILURES) || (ipBucket && isRateLimited(ipBucket, SIGN_IN_IP_MAX_FAILURES))) {
-    console.error("Demo sign-in rate limited");
+    console.error("Sign-in rate limited");
     return { error: "unavailable" };
   }
 
@@ -49,7 +52,7 @@ export async function signIn(_previous: SignInState, form: FormData): Promise<Si
         return { error: "wrong" };
       }
       // Such as email_not_confirmed, which would otherwise look like a wrong password.
-      console.error("Demo sign-in failed", { code: error.code, status: error.status });
+      console.error("Sign-in failed", { code: error.code, status: error.status });
       return { error: "unavailable" };
     }
   } catch {
@@ -58,4 +61,15 @@ export async function signIn(_previous: SignInState, form: FormData): Promise<Si
   // Reset only the caller's own trusted IP failure counter; never reset the global account bucket.
   if (ipBucket) clearRateLimit(ipBucket);
   redirect("/");
+}
+
+/** Ends the session on this phone only. */
+export async function signOut(): Promise<void> {
+  try {
+    const supabase = await supabaseServer();
+    await supabase.auth.signOut({ scope: "local" });
+  } catch {
+    console.error("Sign-out failed");
+  }
+  redirect("/sign-in");
 }

@@ -83,12 +83,13 @@ describe("POST /api/transcribe", () => {
     }
   });
 
-  it("refuses WAV, which no phone browser records", async () => {
+  it("takes the WAV that the phone makes when the first format was refused", async () => {
+    transcribe.mockResolvedValue({ ok: true, transcript: "hi" });
     const form = new FormData();
     form.append("language", "kn");
     form.append("audio", new Blob(["sound"], { type: "audio/wav" }), "a.wav");
-    expect((await POST(new Request("http://localhost:3100/api/transcribe", { method: "POST", body: form }))).status).toBe(400);
-    expect(transcribe).not.toHaveBeenCalled();
+    expect((await POST(new Request("http://localhost:3100/api/transcribe", { method: "POST", body: form }))).status).toBe(200);
+    expect(transcribe).toHaveBeenCalledWith(expect.objectContaining({ fileName: "recording.wav" }));
   });
 
   it("rejects unsupported language, unsupported MIME type, and oversized File payloads", async () => {

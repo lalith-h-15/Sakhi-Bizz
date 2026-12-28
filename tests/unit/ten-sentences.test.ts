@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hear } from "@/lib/converse";
-import type { Extraction } from "@/lib/gemini";
+import type { Extraction } from "@/lib/events";
 import type { BookCustomer } from "@/lib/ledger";
 
 // The ten sentences of phase 6.2. The extraction beside each is what a right answer from Gemini looks like.

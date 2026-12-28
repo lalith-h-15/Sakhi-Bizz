@@ -1,4 +1,4 @@
-﻿# SakhiBiz â€” Phase 8: Security Validation Report
+# SakhiBiz — Phase 8: Security Validation Report
 
 **Verdict:** **PASS** *(for certified development baseline, with documented non-production limitations below)*
 
@@ -15,11 +15,11 @@
 | Demo reset guard | `other` denied `reset_demo()` with `42501` | **PASS** |
 | Request body size limits | `readBoundedBody(request, MAX_REQUEST_BYTES)` in `app/api/transcribe/route.ts:26-27` (`413`) + `tests/e2e/security.spec.ts` | **PASS** |
 | Confirm/reversal snapshot & auth | `lib/decide.ts`, `tests/unit/reversal-route.test.ts` (15/15 PASS), `tests/hosted/supabase.test.ts` | **PASS** |
-| Idempotency & concurrency | 8Ã— concurrent confirm (1 `confirmed`, 7 `already_confirmed`), 5Ã— reverse (1 `reversed`), 2Ã— full-balance confirm (1 `confirmed`, 1 `over_balance`) | **PASS** |
+| Idempotency & concurrency | 8× concurrent confirm (1 `confirmed`, 7 `already_confirmed`), 5× reverse (1 `reversed`), 2× full-balance confirm (1 `confirmed`, 1 `over_balance`) | **PASS** |
 | Safe error logging | Routes log `{ name: error.name }` only; `lib/sarvam.ts` & `lib/gemini.ts` never log user text or keys | **PASS** |
 | Endpoint override restriction | `resolveSarvamBaseUrl()` / `resolveBaseUrl()` reject arbitrary prod overrides | **PASS** |
-| Client-bundle secret scan | 16 files in `.next/static` scanned for 9 key patterns + actual runtime env values â†’ **`0` hits** | **PASS** |
-| Log secret scan | 10 files in `SAKHIBIZ_PHASE_8_FINAL_VALIDATION/logs/` â†’ **`0` hits** | **PASS** |
+| Client-bundle secret scan | 16 files in `.next/static` scanned for 9 key patterns + actual runtime env values → **`0` hits** | **PASS** |
+| Log secret scan | 10 files in `SAKHIBIZ_PHASE_8_FINAL_VALIDATION/logs/` → **`0` hits** | **PASS** |
 | `.env.local` Git protection | `.gitignore:5:.env*` | **PASS** |
 
 ## 2. Documented Non-Production Limitations

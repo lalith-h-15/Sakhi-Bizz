@@ -1,8 +1,8 @@
-﻿# Defect Register (Final Certification)
+# Defect Register (Final Certification)
 
 No new Critical, High, or Medium defects were discovered during certification of `sakhibiz-final-master.zip`.
 
-All prior defects remain resolved (`BUG-01â€“BUG-05`, Phase 2 `responseJsonSchema`, Phase 3 `SEC-01/02`/`OBS-01`/fail-closed snapshots/trusted IP, Phase 4.1 `gemini-3.5-flash` recovery, Phase 5 demo guard & keyboard focus, Phase 6 `P6-01` reversals/`P6-02` `verify.sql`/`P6-03` hosted suite).
+All prior defects remain resolved (`BUG-01–BUG-05`, Phase 2 `responseJsonSchema`, Phase 3 `SEC-01/02`/`OBS-01`/fail-closed snapshots/trusted IP, Phase 4.1 `gemini-3.5-flash` recovery, Phase 5 demo guard & keyboard focus, Phase 6 `P6-01` reversals/`P6-02` `verify.sql`/`P6-03` hosted suite).
 
 Open pilot/production items:
 - `P6-04` (Low): Duplicate customer with empty note hard to distinguish.

@@ -1,50 +1,68 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { MAX_SECONDS } from "@/lib/audio";
 import { formatRupees } from "@/lib/money";
 import { sendRecording } from "@/lib/send-recording";
 import type { SpeechError } from "@/lib/speech-errors";
-import { STRINGS } from "@/lib/strings";
-import { decideTurn, sendCancelConversation, sendChoice, sendTurn } from "@/lib/turn-client";
+import type { Batch, BatchReply, SavedLine } from "@/lib/batch-types";
+import { savedText } from "@/lib/batch-words";
+import { decideTurn, sendBatch, sendCancelConversation, sendChoice, sendTurn, type BatchWish } from "@/lib/turn-client";
 import type { Card, Open, OpenQuestion, Question, Saved, TurnError } from "@/lib/turn-types";
 import { ConfirmCard } from "./confirm-card";
-import { TopBar } from "./top-bar";
-import { useLanguage } from "./use-language";
+import { EventForm } from "./event-form";
+import { useLanguage } from "./language";
+import { Review } from "./review";
+import { Shell } from "./shell";
 import { useRecorder } from "./use-recorder";
 
 /** The answer to the last thing she did. What is waiting for her is kept apart, so an error never hides it. */
 type View =
   | { kind: "ready" }
   | { kind: "saved"; payment: Saved; again: boolean }
+  | { kind: "savedList"; lines: SavedLine[]; again: boolean }
+  | { kind: "notList"; unclear: string[]; full: boolean }
   | { kind: "aside"; question: Question }
   | { kind: "note"; note: "cancelled" | "sayCorrection" | "cardExpired" }
   | { kind: "speechError"; error: SpeechError }
   | { kind: "turnError"; error: TurnError };
 
-export function Talk({ initial }: { initial: Open | null }) {
-  const [language, chooseLanguage] = useLanguage();
+/** Errors that happen before there is a recording to send. */
+const MIC_ERRORS = new Set<SpeechError>(["mic_blocked", "mic_missing", "mic_busy", "record_failed", "too_short"]);
+
+export function Talk({ initial, initialBatch, today, isNew }: { initial: Open | null; initialBatch: Batch | null; today: string; isNew: boolean }) {
+  const { language, t, say } = useLanguage();
   const [view, setView] = useState<View>({ kind: "ready" });
   const [waiting, setWaiting] = useState<Open | null>(initial);
   const [problem, setProblem] = useState<"confirmUnsure" | "changeUnsure" | "changed" | null>(null);
   const [startedOver, setStartedOver] = useState(false);
-  const [thinking, setThinking] = useState(false);
+  const [batch, setBatch] = useState<Batch | null>(initialBatch);
+  const [batchProblem, setBatchProblem] = useState<"listChanged" | "refused" | "saveUnsure" | null>(null);
+  const [wrongId, setWrongId] = useState<string | null>(null);
+  const [writing, setWriting] = useState(false);
+  /** She is correcting the words of the last recording, so they take the place of the old ones. */
+  const [fixing, setFixing] = useState(false);
+  const [thinking, setThinking] = useState<false | "speech" | "words">(false);
   const [deciding, setDeciding] = useState(false);
   const [heard, setHeard] = useState<string | null>(null);
-  const [clipUrl, setClipUrl] = useState<string | null>(null);
+  const [clip, setClip] = useState<{ blob: Blob; url: string } | null>(null);
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
   // A ref, because two fast taps can both arrive before React re-renders.
   const working = useRef(false);
   const outcome = useRef<HTMLDivElement>(null);
-  const t = STRINGS[language];
 
   // On a small screen the answer would otherwise appear below the fold.
   useEffect(() => {
     if (view.kind !== "ready" || waiting) outcome.current?.scrollIntoView({ block: "nearest" });
   }, [view, waiting]);
-  useEffect(() => () => void (clipUrl && URL.revokeObjectURL(clipUrl)), [clipUrl]);
+  // A long list starts at its top, not at its end.
+  const listId = batch?.id;
+  useEffect(() => {
+    if (listId) outcome.current?.scrollIntoView({ block: "start" });
+  }, [listId]);
+  useEffect(() => () => void (clip && URL.revokeObjectURL(clip.url)), [clip]);
 
   /** Speech, typing and tapping a choice all end up here. */
   function show(reply: Awaited<ReturnType<typeof sendTurn>>, text: string | null) {
@@ -56,6 +74,14 @@ export function Talk({ initial }: { initial: Open | null }) {
       if (reply.open !== undefined) setWaiting(reply.open);
       if (text !== null) setTyping(true);
       setView({ kind: "turnError", error: reply.error });
+    } else if (reply.state === "batch" || reply.state === "batch_changed" || reply.state === "batch_aside") {
+      setWaiting(null);
+      setBatch(reply.batch);
+      setWrongId(null);
+      setBatchProblem(reply.state === "batch_changed" ? "listChanged" : null);
+      setTyping(reply.state === "batch_aside");
+      setFixing(false);
+      setView(reply.state === "batch_aside" ? { kind: "notList", unclear: reply.unclear, full: reply.full } : { kind: "ready" });
     } else if (reply.state === "aside") {
       setWaiting(reply.open);
       setTyping(true);
@@ -72,15 +98,53 @@ export function Talk({ initial }: { initial: Open | null }) {
   }
 
   async function understand(text: string, kind: "voice" | "typed") {
-    show(await sendTurn(text, language, kind), text);
+    setThinking("words");
+    show(await sendTurn(text, language, kind, kind === "typed" && fixing), text);
+  }
+
+  /** Every change to the list goes through the server, which works out customers, orders and balances again. */
+  async function changeList(wish: BatchWish): Promise<boolean> {
+    if (working.current) return false;
+    working.current = true;
+    setDeciding(true);
+    const reply: BatchReply | { error: TurnError } = await sendBatch(wish, language);
+    setDeciding(false);
+    working.current = false;
+    setWrongId(null);
+    setBatchProblem(null);
+    if ("error" in reply) {
+      if (wish.action === "confirm" && reply.error !== "signed_out") setBatchProblem("saveUnsure");
+      else setView({ kind: "turnError", error: reply.error });
+      return false;
+    }
+    setBatch(reply.batch);
+    if (reply.state === "batch_saved") {
+      setDraft("");
+      setHeard(null);
+      setClip(null);
+      setTyping(false);
+      setView({ kind: "savedList", lines: reply.saved, again: reply.again });
+    } else if (reply.state === "batch_refused") {
+      setWrongId(reply.itemId);
+      setBatchProblem("refused");
+    } else {
+      if (reply.state === "batch_changed") setBatchProblem("listChanged");
+      if (wish.action === "cancel") {
+        setDraft("");
+        setHeard(null);
+        setTyping(false);
+      }
+      setView(wish.action === "cancel" && reply.state === "batch" ? { kind: "note", note: "cancelled" } : { kind: "ready" });
+    }
+    return true;
   }
 
   async function choose(open: OpenQuestion, index: number) {
     if (working.current) return;
     working.current = true;
     setHeard(null);
-    setClipUrl(null);
-    setThinking(true);
+    setClip(null);
+    setThinking("words");
     show(await sendChoice(index, open.step, language), null);
     setThinking(false);
     working.current = false;
@@ -107,26 +171,37 @@ export function Talk({ initial }: { initial: Open | null }) {
     setView({ kind: "speechError", error });
   }
 
-  const recorder = useRecorder(async (clip) => {
-    setClipUrl(URL.createObjectURL(clip));
-    setThinking(true);
-    const reply = await sendRecording(clip, language);
+  async function readClip(blob: Blob) {
+    setThinking("speech");
+    const reply = await sendRecording(blob, language);
     if ("error" in reply) speechFailed(reply.error);
     else {
       setHeard(reply.transcript);
       await understand(reply.transcript, "voice");
     }
     setThinking(false);
+  }
+  const recorder = useRecorder((blob) => {
+    setClip({ blob, url: URL.createObjectURL(blob) });
+    void readClip(blob);
   }, speechFailed);
+
+  /** The recording is never thrown away because a service failed. */
+  async function sendClipAgain() {
+    if (!clip || working.current) return;
+    working.current = true;
+    setView({ kind: "ready" });
+    await readClip(clip.blob);
+    working.current = false;
+  }
 
   async function submitTyped() {
     const text = draft.trim();
     if (!text || working.current) return;
     working.current = true;
     setHeard(null);
-    setClipUrl(null);
+    setClip(null);
     setView({ kind: "ready" });
-    setThinking(true);
     await understand(text, "typed");
     setThinking(false);
     working.current = false;
@@ -180,29 +255,35 @@ export function Talk({ initial }: { initial: Open | null }) {
     if (working.current || thinking || recorder.phase === "starting") return;
     setView({ kind: "ready" });
     setProblem(null);
+    setBatchProblem(null);
     setHeard(null);
-    setClipUrl(null);
+    setClip(null);
+    setFixing(false);
+    setWriting(false);
     void recorder.start();
   }
 
   const card = waiting && "card" in waiting ? waiting.card : null;
   const question = waiting && "question" in waiting ? waiting : null;
-  const busy = thinking || deciding || recorder.phase !== "idle";
+  const busy = thinking !== false || deciding || recorder.phase !== "idle";
   const phase = thinking ? "thinking" : recorder.phase;
   const stateText = {
-    idle: card ? t.orSayChange : t.tapToSpeak,
+    idle: card ? t.orSayChange : batch ? say("sayMore") : t.tapToSpeak,
     starting: t.starting,
     listening: `${t.listening} ${recorder.seconds} / ${MAX_SECONDS}`,
-    thinking: t.thinking,
+    thinking: thinking === "speech" ? say("toWords") : t.thinking,
   }[phase];
+  const small = card !== null || batch !== null;
 
   const mic = (
-    <div className="talk" data-small={card !== null}>
+    <div className="talk" data-small={small}>
       <button
         className="mic"
         data-phase={phase}
+        // Grows with her voice, so she can see that the phone hears her.
+        style={{ "--level": recorder.level } as CSSProperties}
         // Not `disabled`, which would take the keyboard focus away just before she needs it to stop.
-        aria-disabled={thinking || recorder.phase === "starting"}
+        aria-disabled={thinking !== false || deciding || recorder.phase === "starting"}
         aria-label={recorder.phase === "listening" ? t.stop : t.start}
         onClick={tapMic}
       >
@@ -230,27 +311,77 @@ export function Talk({ initial }: { initial: Open | null }) {
   );
 
   return (
-    <main className="screen">
-      <TopBar page="talk" language={language} disabled={busy} onLanguage={chooseLanguage} />
+    <Shell page="talk" disabled={busy}>
+      {isNew && view.kind === "ready" && !waiting && !batch && <p className="start-here">{say("emptyStart")}</p>}
 
-      {view.kind === "ready" && phase === "idle" && !typing && !waiting && (
+      {!small && mic}
+
+      {view.kind === "ready" && phase === "idle" && !typing && !writing && !waiting && !batch && (
         <div className="say">
           {t.trySaying}
-          {t.samples.map((sample) => (
-            <strong key={sample}>{sample}</strong>
+          {[say("sampleMany"), t.samples[0]].map((sample) => (
+            <strong key={sample}>“{sample}”</strong>
           ))}
-          <span className="small">{t.demoOnly}</span>
+          <span className="small">{say("safeNote")}</span>
         </div>
       )}
-
-      {!card && mic}
 
       <div ref={outcome} className="stack" aria-live="polite">
         {heard !== null && (
           <p className="heard">
             <span className="small">{t.iHeard}</span>
             <span className="transcript">{heard}</span>
+            {batch && !busy && !typing && (
+              <button
+                className="quiet"
+                onClick={() => {
+                  setDraft(heard);
+                  setFixing(true);
+                  setTyping(true);
+                }}
+              >
+                {say("fixWords")}
+              </button>
+            )}
           </p>
+        )}
+
+        {view.kind === "savedList" && (
+          <section className="card saved">
+            <h2>✓ {view.lines.length === 1 ? say("savedOne") : say("savedMany", { n: view.lines.length })}</h2>
+            <ul className="owed">
+              {view.lines.map((line) => (
+                <li key={line.turnId}>
+                  <span>
+                    {savedText(say, line)}
+                    {(line.kind === "payment" || line.kind === "refund") && (
+                      <>
+                        <br />
+                        <Link href={`/history/${line.turnId}`} prefetch={false}>
+                          {say("receipt")}
+                        </Link>
+                      </>
+                    )}
+                  </span>
+                  {line.kind !== "customer" && <strong className="owes">{formatRupees(line.amountPaise)}</strong>}
+                </li>
+              ))}
+            </ul>
+            {view.again && <p className="small">{t.alreadySaved}</p>}
+            {batch && <p>{say("stillOnList")}</p>}
+            <Link className="button primary" href="/today" prefetch={false}>
+              {t.seeToday}
+            </Link>
+          </section>
+        )}
+        {view.kind === "notList" && (
+          <section className="card question">
+            <p className="ask">{say(view.full ? "listFull" : view.unclear.length > 0 ? "unclearTitle" : "nothingFound")}</p>
+            {view.unclear.map((part) => (
+              <p key={part}>“{part}”</p>
+            ))}
+            <p className="small">{t.nothingSaved}</p>
+          </section>
         )}
 
         {view.kind === "saved" && (
@@ -290,6 +421,19 @@ export function Talk({ initial }: { initial: Open | null }) {
         {view.kind === "speechError" && (
           <p className="notice" role="alert">
             {t.errors[view.error]} <strong>{t.nothingSaved}</strong>
+            {(view.error === "mic_blocked" || view.error === "mic_missing" || view.error === "mic_busy") && (
+              <Link href="/check" prefetch={false}>
+                {say("checkMic")}
+              </Link>
+            )}
+            {clip && !MIC_ERRORS.has(view.error) && (
+              <>
+                <span>{say("recordingKept")}</span>
+                <button disabled={busy} onClick={sendClipAgain}>
+                  {say("sameRecording")}
+                </button>
+              </>
+            )}
           </p>
         )}
         {view.kind === "turnError" && (
@@ -331,12 +475,44 @@ export function Talk({ initial }: { initial: Open | null }) {
             </button>
           </section>
         )}
+        {batch && (
+          <Review
+            batch={batch}
+            today={today}
+            busy={busy}
+            problem={batchProblem && say(batchProblem)}
+            wrongId={wrongId}
+            onAnswer={(item, index, choice) => changeList({ action: "answer", batch: place(batch), id: item.id, index, choice })}
+            onEdit={(item, event) => changeList({ action: "edit", batch: place(batch), id: item.id, event, customerId: null })}
+            onDrop={(item) => changeList({ action: "drop", batch: place(batch), id: item.id })}
+            onSave={(ids) => changeList({ action: "confirm", batch: place(batch), ids })}
+            onCancel={() => changeList({ action: "cancel", batch: place(batch) })}
+          />
+        )}
       </div>
 
-      {card && mic}
+      {small && mic}
 
-      {!busy && !typing && (
-        <button onClick={() => setTyping(true)}>{t.typeInstead}</button>
+      {!busy && !typing && !writing && (
+        <div className="pair">
+          <button onClick={() => setTyping(true)}>{t.typeInstead}</button>
+          <button onClick={() => setWriting(true)}>{say("fillForm")}</button>
+        </div>
+      )}
+      {writing && (
+        <EventForm
+          today={today}
+          busy={busy}
+          onCancel={() => setWriting(false)}
+          onDone={(event, advancePaise) => {
+            // What she wrote stays in the form until it has really arrived.
+            void changeList({ action: "add", batch: batch && place(batch), event, advancePaise, customerId: null }).then((arrived) => {
+              if (!arrived) return;
+              setWriting(false);
+              setWaiting(null);
+            });
+          }}
+        />
       )}
       {!busy && typing && (
         <form
@@ -347,19 +523,21 @@ export function Talk({ initial }: { initial: Open | null }) {
           }}
         >
           <label htmlFor="typed">{t.typeInstead}</label>
-          <textarea id="typed" rows={2} maxLength={500} value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <textarea id="typed" rows={3} maxLength={1000} value={draft} onChange={(event) => setDraft(event.target.value)} />
           <button className="primary">{t.takeText}</button>
         </form>
       )}
 
-      {clipUrl && !card && (
+      {clip && !small && (
         <section className="card">
           <h2>{t.yourRecording}</h2>
           {/* Her own voice, with the transcript shown above. */}
           {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
-          <audio controls src={clipUrl} />
+          <audio controls src={clip.url} />
         </section>
       )}
-    </main>
+    </Shell>
   );
 }
+
+const place = ({ id, version }: Batch) => ({ id, version });

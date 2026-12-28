@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Extraction } from "@/lib/gemini";
+import type { Extraction } from "@/lib/events";
 import type { BookCustomer } from "@/lib/ledger";
 import { hear } from "@/lib/converse";
 

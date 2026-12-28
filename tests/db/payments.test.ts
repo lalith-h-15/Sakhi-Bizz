@@ -13,8 +13,8 @@ beforeAll(async () => {
 });
 afterAll(() => pool.end());
 beforeEach(async () => {
-  await call(ALICE, "reset_demo");
-  await call(BINDU, "reset_demo");
+  await call(ALICE, "seed_test_data");
+  await call(BINDU, "seed_test_data");
 });
 
 const call = (user: string | null, name: string, args?: Record<string, unknown>) =>
@@ -198,7 +198,7 @@ describe("at the same moment", () => {
     const holder = await pool.connect();
     await holder.query("begin");
     await holder.query("select 1 from public.orders where id = $1 for update", [meena.order]);
-    const both = Promise.all([confirm(ALICE, card.turnId), call(ALICE, "reset_demo")]);
+    const both = Promise.all([confirm(ALICE, card.turnId), call(ALICE, "seed_test_data")]);
     await new Promise((resolve) => setTimeout(resolve, 200));
     await holder.query("commit");
     holder.release();
@@ -287,7 +287,7 @@ describe("another user's records", () => {
     const card = await propose(BINDU, await find(BINDU, "Meena"), 20_000);
     await confirm(BINDU, card.turnId);
     const before = await money(BINDU);
-    await call(ALICE, "reset_demo");
+    await call(ALICE, "seed_test_data");
     expect(await money(BINDU)).toEqual(before);
   });
 });
@@ -299,13 +299,13 @@ describe("functions and Today", () => {
         has_function_privilege('anon', oid, 'execute') as anon,
         has_function_privilege('authenticated', oid, 'execute') as authenticated,
         coalesce(proacl::text, '=X') ~ '[{,]=X' as everyone
-      from pg_proc where pronamespace = 'public'::regnamespace order by proname`);
-    expect(rows.map((r) => r.proname)).toEqual(["ask_question", "cancel_conversation", "cancel_turn", "confirm_turn", "correct_turn", "open_conversation", "payment_book", "propose_payment", "propose_step", "recent_entries", "record_turn", "reset_demo", "reverse_turn", "saved_entry", "saved_payment", "today_summary", "turn_card"]);
+      from pg_proc where pronamespace = 'public'::regnamespace and proname <> 'seed_test_data' order by proname collate "C"`);
+    expect(rows.map((r) => r.proname)).toEqual(["add_document", "ask_question", "attest_entry", "batch_context", "business_report", "cancel_conversation", "cancel_turn", "confirm_batch", "confirm_turn", "correct_turn", "customer_detail", "customer_list", "document_file", "entry_detail", "entry_history", "issue_receipt", "my_profile", "open_conversation", "passport", "payment_book", "propose_payment", "propose_step", "recent_entries", "record_turn", "reset_demo", "reverse_turn", "save_batch", "save_profile", "saved_entry", "saved_payment", "today_summary", "turn_card", "update_customer"]);
     for (const row of rows) {
       expect(row).toMatchObject({ anon: false, authenticated: true, everyone: false });
       expect(row.config).toEqual(['search_path=""']);
     }
-    expect(rows.filter((r) => r.prosecdef).map((r) => r.proname)).toEqual(["ask_question", "cancel_conversation", "cancel_turn", "confirm_turn", "correct_turn", "open_conversation", "propose_payment", "propose_step", "record_turn", "reset_demo", "reverse_turn"]);
+    expect(rows.filter((r) => r.prosecdef).map((r) => r.proname)).toEqual(["add_document", "ask_question", "attest_entry", "cancel_conversation", "cancel_turn", "confirm_batch", "confirm_turn", "correct_turn", "issue_receipt", "my_profile", "open_conversation", "propose_payment", "propose_step", "record_turn", "reset_demo", "reverse_turn", "save_batch", "save_profile", "update_customer"]);
   });
 
   it("every table has row level security on", async () => {
@@ -321,14 +321,13 @@ describe("functions and Today", () => {
     await confirm(ALICE, card.turnId);
     expect(await call(ALICE, "today_summary")).toMatchObject({ owedPaise: 790_000, receivedPaise: 20_000 });
 
-    // The day starts at midnight in India, not in UTC.
-    const midnight = "date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata'";
-    await pool.query(`update public.payments set received_at = ${midnight} where turn_id = $1`, [card.turnId]);
-    expect(await call(ALICE, "today_summary")).toMatchObject({ receivedPaise: 20_000 });
-    await pool.query(`update public.payments set received_at = ${midnight} - interval '1 second' where turn_id = $1`, [card.turnId]);
+    // The day is the one in India, not the one in UTC, and it is the business day of the entry.
+    const { rows } = await pool.query("select received_on = (now() at time zone 'Asia/Kolkata')::date as today from public.payments where turn_id = $1", [card.turnId]);
+    expect(rows[0].today).toBe(true);
+    await pool.query("update public.payments set received_on = received_on - 1 where turn_id = $1", [card.turnId]);
     expect(await call(ALICE, "today_summary")).toMatchObject({ receivedPaise: 0 });
 
-    await pool.query("update public.payments set received_at = now(), voided_at = now() where turn_id = $1", [card.turnId]);
+    await pool.query("update public.payments set received_on = received_on + 1, voided_at = now() where turn_id = $1", [card.turnId]);
     expect(await call(ALICE, "today_summary")).toMatchObject({ owedPaise: 810_000, receivedPaise: 0 });
   });
 

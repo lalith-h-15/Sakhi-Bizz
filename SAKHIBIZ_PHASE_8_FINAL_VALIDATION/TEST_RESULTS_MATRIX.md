@@ -1,8 +1,8 @@
-﻿# SakhiBiz â€” Phase 8: Test Results Matrix
+# SakhiBiz — Phase 8: Test Results Matrix
 
 | Test Category | Command | Discovered | Passed | Failed | Skipped | Exit Code | Duration | Status | Evidence |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|
-| TypeScript | `npm run typecheck` | N/A | N/A | 0 | 0 | `0` | â€” | **PASS** | `logs/typecheck.sanitized.log` |
+| TypeScript | `npm run typecheck` | N/A | N/A | 0 | 0 | `0` | — | **PASS** | `logs/typecheck.sanitized.log` |
 | Lint | `npm run lint` | 87 files | 87 files | 0 | 0 | `0` | `302 ms` | **PASS** | `logs/lint.sanitized.log` |
 | Unit & regression | `npm test` | 145 | 145 | 0 | 0 | `0` (in log) | `5.98s` | **PASS** | `logs/unit.sanitized.log` |
 | Local PostgreSQL DB | `npm run test:db` | 83 | 83 | 0 | 0 | `0`* | `29.48s` | **PASS** | `logs/db.sanitized.log` |

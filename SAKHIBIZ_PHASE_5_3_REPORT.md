@@ -1,4 +1,4 @@
-﻿# Phase 5.3: the whole journey
+# Phase 5.3: the whole journey
 
 Date: 2026-12-28. Overall: **PARTIAL**. All 16 scenarios pass with stand-ins for Sarvam and Gemini. The complete chain with every real service: **BLOCKED** (keys and a hosted project).
 
@@ -16,15 +16,15 @@ Speech is a fake microphone, and the stand-in "hears" a prepared sentence. These
 
 ## The 16 scenarios (`tests/e2e/journey.spec.ts`)
 
-Runs A and B gave the same results. Starting point: â‚¹8,100 owed, â‚¹0 received.
+Runs A and B gave the same results. Starting point: ₹8,100 owed, ₹0 received.
 
 | # | Scenario | Result | What was checked |
 |---|---|---|---|
-| 1 | Partial payment | PASS | Meena â‚¹200 of â‚¹500. Nothing changes before Confirm, then â‚¹300 is left |
+| 1 | Partial payment | PASS | Meena ₹200 of ₹500. Nothing changes before Confirm, then ₹300 is left |
 | 2 | Pays the rest | PASS | "Fully paid", and she leaves the list |
 | 3 | Two customers named Lakshmi | PASS | It asks which. Only the chosen one changes |
 | 4 | Unclear amount | PASS | It asks how much. Nothing is saved |
-| 5 | Correction | PASS | "Make it 300" gives a new card, and only â‚¹300 is saved |
+| 5 | Correction | PASS | "Make it 300" gives a new card, and only ₹300 is saved |
 | 6 | Cancel | PASS | Nothing is saved |
 | 7 | Confirm tapped twice | PASS | One payment |
 | 8 | The same request twice | PASS | One card. Five more copies of Confirm all answer "already saved" |

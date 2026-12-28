@@ -1,30 +1,32 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const FAKE = "http://localhost:4010";
+import { signIn } from "./helpers";
+import { seed } from "./helpers";
+import { FAKE } from "./ports.mjs";
+
 type Call = { key: string; language: string; type: string; audio: string };
 
 async function control(page: Page, mode: "ok" | "down"): Promise<Call[]> {
   return (await (await page.request.get(`${FAKE}/control?mode=${mode}`)).json()).calls;
 }
 
-async function signIn(page: Page) {
-  await page.goto("/");
-  await page.getByLabel("Demo password").fill("demo-pass");
-  await page.getByRole("button", { name: "Open" }).click();
+async function open(page: Page) {
+  await signIn(page);
   await expect(page.locator(".mic")).toBeVisible();
 }
 
-test.beforeEach(async ({ page }) => void (await control(page, "ok")));
+test.beforeEach(async ({ page }) => {
+  await seed();
+  await control(page, "ok");
+});
 
 test("refuses a wrong password and an unsigned request", async ({ page, request }) => {
-  await page.goto("/");
+  await signIn(page, "nope");
   await expect(page).toHaveURL(/sign-in/);
-  await page.getByLabel("Demo password").fill("nope");
-  await page.getByRole("button", { name: "Open" }).click();
   await expect(page.locator(".notice")).toContainText("did not work");
   // A demo user who was never confirmed must not look like a wrong password.
-  await page.getByLabel("Demo password").fill("unconfirmed");
-  await page.getByRole("button", { name: "Open" }).click();
+  await page.getByLabel("Password").fill("unconfirmed");
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator(".notice")).toContainText("not working right now");
   const reply = await request.post("/api/transcribe", { multipart: { language: "kn" } });
   expect(reply.status()).toBe(401);
@@ -32,7 +34,7 @@ test("refuses a wrong password and an unsigned request", async ({ page, request 
 });
 
 test("records and transcribes in all three languages", async ({ page }) => {
-  await signIn(page);
+  await open(page);
   for (const [name, code] of [["ಕನ್ನಡ", "kn-IN"], ["हिन्दी", "hi-IN"], ["English", "en-IN"]] as const) {
     await page.getByRole("button", { name }).click();
     await page.locator(".mic").click();
@@ -52,7 +54,7 @@ test("records and transcribes in all three languages", async ({ page }) => {
 });
 
 test("a very fast double tap never sends a recording", async ({ page }) => {
-  await signIn(page);
+  await open(page);
   await page.locator(".mic").dblclick();
   await page.waitForTimeout(300);
   if ((await page.locator(".mic").getAttribute("data-phase")) === "listening") await page.locator(".mic").click();

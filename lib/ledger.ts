@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { Language } from "./languages";
 import type { Draft } from "./converse";
 import { supabaseServer } from "./supabase/server";
-import { REVERSAL_REASONS, type Choice, type ExpectedSnapshot, type Question, type ReversalReason } from "./turn-types";
+import { CATEGORIES, EVENT_KINDS, METHODS } from "./events";
+import { BLOCKED, EVIDENCE_LEVELS, REVERSAL_REASONS, type Choice, type ExpectedSnapshot, type Question, type ReversalReason } from "./turn-types";
 
 // Every function here runs in the database as the signed-in user. The database itself
 // takes the user from the session, so no user id is ever passed along or trusted.
@@ -52,13 +53,34 @@ const cardSchema = z.object({
   advanceAfterPaise: z.number().int(),
 });
 
-const entrySchema = cardSchema.extend({
+export const entrySchema = z.object({
+  turnId: z.uuid(),
+  kind: z.enum(EVENT_KINDS),
   savedAt: z.iso.datetime({ offset: true }),
+  on: z.iso.date(),
+  seq: z.number().int(),
+  customerId: z.uuid().nullable(),
+  customerName: note,
+  customerNote: note,
+  orderId: z.uuid().nullable(),
+  item: note,
+  amountPaise: paise,
+  orderPaise: paise,
+  beforePaise: paise.nullable(),
+  method: z.enum(METHODS).nullable(),
+  category: z.enum(CATEGORIES).nullable(),
+  balanceBeforePaise: paise.nullable(),
+  balanceAfterPaise: paise.nullable(),
+  advanceBeforePaise: paise,
+  advanceAfterPaise: z.number().int(),
   advanceInUse: z.boolean(),
+  blocked: z.enum(BLOCKED).nullable(),
+  evidence: z.array(z.enum(EVIDENCE_LEVELS)),
+  receipt: note,
   reversed: z.object({ at: z.iso.datetime({ offset: true }), reason: z.enum(REVERSAL_REASONS) }).nullable(),
 });
 const reversalSchema = z.discriminatedUnion("result", [
-  z.object({ result: z.enum(["reversed", "already_reversed", "stale", "advance_in_use"]), entry: entrySchema }),
+  z.object({ result: z.enum(["reversed", "already_reversed", "stale", "advance_in_use", "blocked"]), entry: entrySchema }),
   z.object({ result: z.literal("not_found") }),
 ]);
 
@@ -110,6 +132,7 @@ const todaySchema = z.object({
   orders: z.array(
     z.object({
       id: z.uuid(),
+      customerId: z.uuid(),
       customerName: z.string(),
       customerNote: note,
       item: z.string(),
@@ -117,11 +140,13 @@ const todaySchema = z.object({
       balancePaise: paise,
     }),
   ),
+  dueSoon: z.array(z.object({ id: z.uuid(), customerId: z.uuid(), customerName: z.string(), item: z.string(), dueOn: z.iso.date() })),
   advances: z.array(z.object({ customerId: z.uuid(), customerName: z.string(), customerNote: note, leftPaise: paise })),
 });
 export type TodaySummary = z.infer<typeof todaySchema>;
 
-async function call<T>(schema: z.ZodType<T>, name: string, args?: Record<string, unknown>): Promise<T> {
+/** Runs one database function as the signed-in user and checks the shape of its answer. */
+export async function call<T>(schema: z.ZodType<T>, name: string, args?: Record<string, unknown>): Promise<T> {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc(name, args);
   // The code alone, because the message can quote what was being saved.

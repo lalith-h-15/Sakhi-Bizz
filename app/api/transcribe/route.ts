@@ -7,7 +7,7 @@ import { transcribe } from "@/lib/sarvam";
 import type { SpeechError } from "@/lib/speech-errors";
 import { currentUserId } from "@/lib/supabase/server";
 
-export const maxDuration = 30;
+export const maxDuration = 45;
 const MAX_REQUEST_BYTES = MAX_BYTES + 10_000;
 
 function fail(error: SpeechError, status: number) {

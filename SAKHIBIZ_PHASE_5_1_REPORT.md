@@ -1,4 +1,4 @@
-﻿# Phase 5.1: Sarvam speech-to-text
+# Phase 5.1: Sarvam speech-to-text
 
 Date: 2026-12-28. Overall: **PARTIAL**. The code around Sarvam is tested. Sarvam itself was not called in this phase.
 

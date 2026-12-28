@@ -1,4 +1,4 @@
-﻿# Final User Action Checklist
+# Final User Action Checklist
 
 1. **Hosted development Supabase project:**
    - Run all 4 migrations in `supabase/migrations/` in timestamp order:

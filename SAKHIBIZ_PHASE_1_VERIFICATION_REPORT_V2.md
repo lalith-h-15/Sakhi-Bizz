@@ -1,19 +1,19 @@
-﻿# SakhiBiz â€” Phase 1 Hardening, Bug Fixes & Independent Re-Verification Report (V2)
+# SakhiBiz — Phase 1 Hardening, Bug Fixes & Independent Re-Verification Report (V2)
 
-**Report Date:** 2026-12-27
-**Baseline Archive:** `sakhibiz-phase-1-reviewed.zip` (preserved untouched)
-**Original QA Directory:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-phase-1-qa\sakhibiz` (preserved untouched)
-**Hardened Working Copy:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-phase-1-hardened\sakhibiz` (Git branch `phase1-hardening`, baseline commit `c827eea`)
+**Report Date:** 2026-12-27  
+**Baseline Archive:** `sakhibiz-phase-1-reviewed.zip` (preserved untouched)  
+**Original QA Directory:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-phase-1-qa\sakhibiz` (preserved untouched)  
+**Hardened Working Copy:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-phase-1-hardened\sakhibiz` (Git branch `phase1-hardening`, baseline commit `c827eea`)  
 **Scope:** Controlled Phase 1 hardening and re-verification only. Zero Phase 2 features, zero dependency upgrades, zero UI redesign.
 
 ---
 
 ## Status Definitions
 
-- **PASS** â€” executed successfully.
-- **FAIL** â€” executed and failed.
-- **BLOCKED** â€” could not execute because of an external limitation.
-- **NOT TESTED** â€” not independently verified.
+- **PASS** — executed successfully.
+- **FAIL** — executed and failed.
+- **BLOCKED** — could not execute because of an external limitation.
+- **NOT TESTED** — not independently verified.
 
 ---
 
@@ -126,7 +126,7 @@ Phase 1 cannot yet be labelled *AUTOMATED TEST VERIFIED* because Playwright E2E 
 - **Command:** `npm run build` (`next build`)
 - **Exit code:** `0`
 - **Output:** Compiled cleanly in `2.5s`, TypeScript finished in `815ms`, static pages generated in `395ms`.
-  - Routes: `Æ’ /`, `â—‹ /_not-found`, `Æ’ /api/transcribe`, `â—‹ /manifest.webmanifest`, `Æ’ /sign-in`, `Æ’ Proxy (Middleware)`.
+  - Routes: `ƒ /`, `○ /_not-found`, `ƒ /api/transcribe`, `○ /manifest.webmanifest`, `ƒ /sign-in`, `ƒ Proxy (Middleware)`.
 - **Non-fatal warning:** `Next.js ignored package-lock.json in C:\Users\lalit because it is outside the current Git repository`.
 
 ---

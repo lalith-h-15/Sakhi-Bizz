@@ -1,4 +1,4 @@
-﻿# Final Release Readiness Report
+# Final Release Readiness Report
 
 ## Independent Certification Decisions
 

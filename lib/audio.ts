@@ -11,11 +11,16 @@ export const MAX_BYTES = 3 * 1024 * 1024;
 /** In order of preference. Android Chrome uses the first, iPhone Safari the mp4. */
 export const RECORDING_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 
-const EXTENSION: Record<string, string> = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg" };
+// WAV is never recorded. The phone converts to it when the speech service refuses the first file.
+const EXTENSION: Record<string, string> = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg", "audio/aac": "aac", "audio/wav": "wav" };
+
+/** "audio/webm;codecs=opus" to "audio/webm". The speech service knows only the plain name. */
+export function plainType(mimeType: string): string {
+  return mimeType.split(";")[0]!.trim().toLowerCase();
+}
 
 /** File name for an accepted recording type, or null when we do not accept it. */
 export function recordingFileName(mimeType: string): string | null {
-  const base = mimeType.split(";")[0]!.trim().toLowerCase();
-  const extension = EXTENSION[base];
+  const extension = EXTENSION[plainType(mimeType)];
   return extension ? `recording.${extension}` : null;
 }

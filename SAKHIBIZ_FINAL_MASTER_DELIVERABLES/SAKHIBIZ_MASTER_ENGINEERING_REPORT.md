@@ -1,8 +1,8 @@
-﻿# SakhiBiz â€” Master Engineering Report
+# SakhiBiz — Master Engineering Report
 
-**Date:** 2026-12-28
-**Canonical Project:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-master\sakhibiz` (branch `final-master-release`)
-**Clean Archive:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-final-master.zip`
+**Date:** 2026-12-28  
+**Canonical Project:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-master\sakhibiz` (branch `final-master-release`)  
+**Clean Archive:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-final-master.zip`  
 **Environment:** Node.js `v24.15.0` | npm `11.12.1` | Windows | Embedded `PostgreSQL 17.12` | Playwright bundled Chromium
 
 ---

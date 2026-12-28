@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addCustomer, demoUser, ledger, sql } from "./database";
-import { begin, button, control, evidence, save, speak } from "./helpers";
+import { begin, button, control, evidence, save, seed, speak } from "./helpers";
 
 // Scenarios A to L of phase 6.3, each checked in the browser and in the database rows.
 // The app, the database rules and the browser are real. Sarvam and Gemini are stand-ins, and so is
@@ -145,6 +145,7 @@ test("J. two payments for one order at the same moment", async ({ page }) => {
 });
 
 test("K. another user's card and entries", async ({ page }) => {
+  await seed("22222222-2222-4222-8222-222222222222");
   const [stranger] = await sql<{ user_id: string }>("select user_id from public.customers where user_id <> $1 limit 1", [user]);
   expect(stranger).toBeDefined();
   const theirs = await addCustomer(stranger!.user_id, "Stranger", null, "Saree", 90_000);
@@ -164,7 +165,9 @@ test("K. another user's card and entries", async ({ page }) => {
   await page.goto("/today");
   await expect(page.locator("main")).not.toContainText("Stranger");
   await speak(await home(page), "Stranger paid 900");
-  await expect(page.locator(".ask")).toContainText("I do not know Stranger");
+  // To her this is a new name. Nothing shows that another account has it.
+  await expect(page.locator(".review .badge")).toHaveText("New");
+  await expect(page.locator(".review .event")).toContainText("Stranger");
   await evidence(page, "K-unknown", { statuses, theirs: before });
   await sql("delete from public.turns where id = $1", [turn!.id]);
   await sql("delete from public.orders where id = $1", [theirs.order]);

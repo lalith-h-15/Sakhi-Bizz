@@ -1,0 +1,23 @@
+﻿"Daily report","2026-12-28 – 2026-12-28"
+"Money received",2100
+"Value of new orders",800
+"Customers owe you",500
+"Business expenses",200
+"Money given back",0
+"Other income",0
+"Money in minus money out",1900
+"Full payments",0
+"Part payments",1
+"Advances",3
+"Orders finished",0
+"Orders cancelled",0
+"Entries taken back",0
+"Entries",6
+
+"Customer","Value of new orders","Money received","Money given back","Owes"
+"Lakshmi",0,1000,0,0
+"Fatima",0,800,0,0
+"Meena",800,300,0,500
+
+"Date","Money received","Value of new orders","Business expenses","Money given back","Other income"
+"2026-12-28",2100,800,200,0,0

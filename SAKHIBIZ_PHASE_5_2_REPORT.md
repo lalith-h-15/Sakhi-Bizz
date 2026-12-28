@@ -1,4 +1,4 @@
-﻿# Phase 5.2: Supabase
+# Phase 5.2: Supabase
 
 Date: 2026-12-28. Overall: **PARTIAL**. Everything passes on Supabase's own programs run locally. **Your hosted project: BLOCKED**, because no development project was supplied.
 

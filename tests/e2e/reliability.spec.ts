@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
+import { seed } from "./helpers";
+import { APP, FAKE } from "./ports.mjs";
 
 // Browser tests against stand-ins for Supabase and Sarvam. They are not real-device tests.
 
-const FAKE = "http://localhost:4010";
 
 async function sentRecordings(page: Page): Promise<number> {
   return (await (await page.request.get(`${FAKE}/control?mode=ok`)).json()).calls.length;
@@ -27,9 +29,7 @@ async function open(page: Page, { holdMic = false } = {}) {
       liveTracks: () => tracks.filter((track) => track.readyState === "live").length,
     });
   }, holdMic);
-  await page.goto("/");
-  await page.getByLabel("Demo password").fill("demo-pass");
-  await page.getByRole("button", { name: "Open" }).click();
+  await signIn(page);
   // An open card survives a reload, so one left by an earlier test has to go first.
   await expect(page.locator(".mic")).toBeVisible();
   expect((await page.request.post("/api/conversation/cancel")).ok()).toBe(true);
@@ -40,7 +40,10 @@ async function open(page: Page, { holdMic = false } = {}) {
 const count = (page: Page, name: "openedTracks" | "liveTracks") =>
   page.evaluate((key) => (window as unknown as Record<string, () => number>)[key]!(), name);
 
-test.beforeEach(async ({ page }) => void (await sentRecordings(page)));
+test.beforeEach(async ({ page }) => {
+  await seed();
+  await sentRecordings(page);
+});
 
 test("a permission prompt left open can be cancelled, and a late yes does not record", async ({ page }) => {
   await open(page, { holdMic: true });
@@ -116,7 +119,7 @@ test("a result is on screen without scrolling", async ({ page }) => {
 test("the session cookie is hidden from scripts, and no key reaches the browser", async ({ page, context }) => {
   const bodies: Promise<string>[] = [];
   page.on("response", (response) => {
-    if (response.url().startsWith("http://localhost:3100")) bodies.push(response.text().catch(() => ""));
+    if (response.url().startsWith(APP)) bodies.push(response.text().catch(() => ""));
   });
   await open(page);
   const cookies = (await context.cookies()).filter((cookie) => cookie.name.startsWith("sb-"));
@@ -170,10 +173,19 @@ test("Chrome finds no problem that would stop it installing the app", async ({ p
   expect(installabilityErrors.filter((error) => error.errorId !== "in-incognito")).toEqual([]);
 });
 
-test("fails before recording when no supported audio MIME type exists and releases the mic", async ({ page }) => {
+test("a browser that names no known audio format chooses one itself, and one without a recorder says so and releases the mic", async ({ page }) => {
   await open(page);
   await page.evaluate(() => {
     MediaRecorder.isTypeSupported = () => false;
+  });
+  await page.locator(".mic").click();
+  await page.waitForTimeout(900);
+  await page.locator(".mic").click();
+  await expect(page.locator(".transcript")).toBeVisible();
+  expect(await sentRecordings(page)).toBe(1);
+
+  await page.evaluate(() => {
+    (window as unknown as { MediaRecorder: undefined }).MediaRecorder = undefined;
   });
   await page.locator(".mic").click();
   await expect(page.locator(".notice")).toContainText("could not open the mic");
@@ -213,7 +225,7 @@ test("recovers immediately if recorder.stop throws synchronously and releases th
   await expect(page.locator(".mic")).toHaveAttribute("data-phase", "listening");
   const started = Date.now();
   await page.locator(".mic").click();
-  await expect(page.locator(".notice")).toContainText("could not open the mic");
+  await expect(page.locator(".notice")).toContainText("The recording stopped by itself");
   expect(Date.now() - started).toBeLessThan(1500);
   await expect(page.locator(".mic")).toHaveAttribute("data-phase", "idle");
   expect(await count(page, "liveTracks")).toBe(0);

@@ -1,4 +1,4 @@
-﻿# Multilingual Validation Report
+# Multilingual Validation Report
 
 - **Configured Languages:** Kannada (`kn` / `kn-IN`), Hindi (`hi` / `hi-IN`), English (`en` / `en-IN`), plus Sarvam `codemix` mode for Kannada-English and Hindi-English speech.
 - **UI Coverage:** Complete translation tables in `lib/strings.ts` for all 3 languages (including the 18 new Phase 6 reversal texts).

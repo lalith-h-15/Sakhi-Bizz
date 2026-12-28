@@ -11,8 +11,8 @@ let pool: pg.Pool;
 beforeAll(() => void (pool = new pg.Pool({ connectionString: inject("databaseUrl"), max: 25 })));
 afterAll(() => pool.end());
 beforeEach(async () => {
-  await call(ALICE, "reset_demo");
-  await call(BINDU, "reset_demo");
+  await call(ALICE, "seed_test_data");
+  await call(BINDU, "seed_test_data");
 });
 
 const call = (user: string | null, name: string, args?: Record<string, unknown>) => asUser(pool, user, (client) => rpc(client, name, args));
@@ -234,7 +234,7 @@ describe("at the same moment", () => {
 
   it("with confirmations, uses of an advance and a reset, in any order, it never deadlocks", async () => {
     for (let round = 0; round < 8; round++) {
-      await call(ALICE, "reset_demo");
+      await call(ALICE, "seed_test_data");
       const meena = await find("Meena");
       const order = meena.orders[0]!.id;
       const advance = await save(meena.id, null, 40_000);
@@ -245,7 +245,7 @@ describe("at the same moment", () => {
       await Promise.all([
         ...[advance, payment, use].map((turn, i) => reverse(turn, { seen: seen[i] })),
         confirm(next),
-        ...(round % 4 === 3 ? [call(ALICE, "reset_demo")] : []),
+        ...(round % 4 === 3 ? [call(ALICE, "seed_test_data")] : []),
       ]);
       const [bad] = await sql("select count(*) as n from public.order_balances where balance_paise < 0 or balance_paise > total_paise");
       expect(bad.n).toBe(0);

@@ -1,12 +1,12 @@
 // Checks a real Supabase DEVELOPMENT project through its public API, the way the app uses it.
-// It saves invented payments for the demo user and puts the demo data back at the end.
-// It refuses to start unless HOSTED_DEV_PROJECT names the same project as SUPABASE_URL,
-// and the demo reset only works for a user that you named as a demo user.
+// It saves an invented customer with invented payments for the demo user and empties the account at the end.
+// It refuses to start unless HOSTED_DEV_PROJECT names the same project as SUPABASE_URL, and unless the
+// demo account is empty, so it can never delete records that someone wants to keep.
 import { existsSync } from "node:fs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-const TABLES = ["customers", "aliases", "orders", "turns", "payments", "payment_allocations", "conversations", "ledger_events", "order_balances", "unused_advances"];
+const TABLES = ["customers", "aliases", "orders", "turns", "payments", "payment_allocations", "conversations", "ledger_events", "batches", "cash_entries", "refunds", "refund_parts", "receipts", "evidence_records", "profiles", "order_balances", "unused_advances"];
 type Book = { id: string; name: string; orders: { id: string; balancePaise: number }[] }[];
 
 let demo: SupabaseClient;
@@ -34,6 +34,17 @@ async function meena() {
 const propose = (client: SupabaseClient, to: { customer: string; order: string }, paise: number) =>
   rpc(client, "propose_payment", { p_input_kind: "typed", p_language: "en", p_input_text: "hosted check", p_customer_id: to.customer, p_order_id: to.order, p_amount_paise: paise });
 
+/** An empty account, then one customer who ordered a blouse for 500, through the review list like in the app. */
+async function start() {
+  await rpc(demo, "reset_demo");
+  const id = crypto.randomUUID();
+  const post = { kind: "order", newCustomer: "Meena", newKey: "meena", item: "Blouse", amountPaise: 50_000, on: today() };
+  const item = { id, said: "hosted check", inputKind: "typed", post };
+  const list = await rpc(demo, "save_batch", { p_batch_id: null, p_version: null, p_language: "en", p_items: [item] });
+  expect(await rpc(demo, "confirm_batch", { p_batch_id: list.id, p_version: list.version, p_item_ids: [id] })).toMatchObject({ result: "saved" });
+}
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format();
+
 beforeAll(async () => {
   if (existsSync(".env.local")) process.loadEnvFile(".env.local");
   const url = setting("SUPABASE_URL");
@@ -57,8 +68,14 @@ beforeAll(async () => {
   );
   demo = first!;
   other = second!;
+  const kept = await demo.from("turns").select("id").limit(1);
+  const customers = await demo.from("customers").select("id").limit(1);
+  if (kept.error || customers.error) throw new Error("BLOCKED: the tables could not be read. Are all five migrations in place?");
+  if (kept.data.length + customers.data.length > 0) {
+    throw new Error("BLOCKED: the demo account has records. Empty it first in the app under Settings, if nobody needs them. Nothing was sent.");
+  }
   // The first write. It fails for anyone who is not a named demo user.
-  await rpc(demo, "reset_demo");
+  await start();
   ready = true;
 });
 afterAll(async () => {
@@ -77,8 +94,8 @@ it("shows a signed-out visitor nothing", async () => {
 
 it("shows each user only their own rows", async () => {
   const mine = (await demo.auth.getUser()).data.user!.id;
-  for (const table of ["customers", "orders", "payments", "ledger_events"]) {
-    if (table !== "ledger_events") expect((await demo.from(table).select("user_id")).data!.length, table).toBeGreaterThan(0);
+  for (const table of ["customers", "orders", "turns", "batches", "ledger_events"]) {
+    expect((await demo.from(table).select("user_id")).data!.length, table).toBeGreaterThan(0);
     const { data, error } = await other.from(table).select("user_id").eq("user_id", mine);
     expect({ error, data }, table).toEqual({ error: null, data: [] });
   }
@@ -158,7 +175,7 @@ it("does not let two payments use the same balance", async () => {
   const cards = [await propose(demo, before, before.balance), await propose(demo, before, before.balance)];
   const replies = await Promise.all(cards.map((card) => confirm(demo, card.turnId)));
   expect(replies.map((r) => r.result).toSorted()).toEqual(["confirmed", "over_balance"]);
-  await rpc(demo, "reset_demo");
+  await start();
 });
 
 it("refuses more than is owed, nothing, and parts of a paisa", async () => {
@@ -167,4 +184,30 @@ it("refuses more than is owed, nothing, and parts of a paisa", async () => {
   expect(await propose(demo, target, 0)).toEqual({ result: "bad_amount" });
   await expect(propose(demo, target, 100.5)).rejects.toThrow("22P02");
   expect((await meena()).balance).toBe(target.balance);
+});
+
+it("saves a list once, reports it, and makes one receipt, all closed to others", async () => {
+  const before = await rpc(demo, "business_report", { p_from: today(), p_to: today() });
+  const ids = [crypto.randomUUID(), crypto.randomUUID()];
+  const { customer, order } = await meena();
+  const items = [
+    { id: ids[0], said: "hosted check", inputKind: "typed", post: { kind: "payment", customerId: customer, orderId: order, amountPaise: 20_000, on: today() } },
+    { id: ids[1], said: "hosted check", inputKind: "typed", post: { kind: "expense", category: "materials", item: "thread", amountPaise: 4_000, on: today() } },
+  ];
+  const list = await rpc(demo, "save_batch", { p_batch_id: null, p_version: null, p_language: "en", p_items: items });
+  const args = { p_batch_id: list.id, p_version: list.version, p_item_ids: ids };
+  expect((await rpc(other, "confirm_batch", args)).result).toBe("not_found");
+  const replies = await Promise.all(Array.from({ length: 5 }, () => rpc(demo, "confirm_batch", args)));
+  expect(replies.filter((r) => r.result === "saved")).toHaveLength(1);
+
+  const after = await rpc(demo, "business_report", { p_from: today(), p_to: today() });
+  expect(after.receivedPaise - before.receivedPaise).toBe(20_000);
+  expect(after.expensePaise - before.expensePaise).toBe(4_000);
+  expect(await rpc(other, "business_report", { p_from: today(), p_to: today() })).toMatchObject({ receivedPaise: 0, expensePaise: 0 });
+
+  const turnId = replies.find((r) => r.result === "saved").entries[0].turnId;
+  const [first, second] = [await rpc(demo, "issue_receipt", { p_turn_id: turnId }), await rpc(demo, "issue_receipt", { p_turn_id: turnId })];
+  expect(first.number).toBe(second.number);
+  expect(await rpc(other, "issue_receipt", { p_turn_id: turnId })).toEqual({ result: "not_found" });
+  expect(await rpc(other, "entry_detail", { p_turn_id: turnId })).toBeNull();
 });

@@ -1,4 +1,4 @@
-﻿# Phase 5.5: pilot readiness
+# Phase 5.5: pilot readiness
 
 Date: 2026-12-28. No pilot has taken place, and no participant has used the app. **Do not start one without your approval and each participant's consent.** The consent text needs a legal review.
 

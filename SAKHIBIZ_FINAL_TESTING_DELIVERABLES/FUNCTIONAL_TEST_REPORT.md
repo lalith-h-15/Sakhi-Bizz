@@ -1,4 +1,4 @@
-﻿# Functional Test Report
+# Functional Test Report
 
 **Status:** **PASS** (automated functional coverage; live/hosted/physical-device checks tracked separately).
 

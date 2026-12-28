@@ -19,7 +19,6 @@ type Strings = {
   takeText: string;
   talk: string;
   today: string;
-  demoOnly: string;
   checkThis: string;
   forOrder: string;
   owesNow: string;
@@ -45,10 +44,6 @@ type Strings = {
   whoOwes: string;
   ofTotal: (amount: string) => string;
   nobodyOwes: string;
-  resetDemo: string;
-  resetWarning: string;
-  resetYes: string;
-  resetFailed: string;
   todayFailed: string;
   nothingSaved: string;
   orSayChange: string;
@@ -99,7 +94,6 @@ export const STRINGS: Record<Language, Strings> = {
     takeText: "Use this text",
     talk: "Talk",
     today: "Today",
-    demoOnly: "Demo. Use invented names only.",
     checkThis: "Is this right?",
     forOrder: "For",
     owesNow: "Owes now",
@@ -134,7 +128,7 @@ export const STRINGS: Record<Language, Strings> = {
         case "change": return "What should I change?";
         case "tap_confirm": return "To save it, tap Confirm. Saying yes does not save it.";
         case "one_payment": return "One payment at a time, please. Which one first?";
-        case "unsupported": return "Sorry, I can only note payments you received for now.";
+        case "unsupported": return "Sorry, I can only note customers, orders, money and business expenses.";
       }
     },
     turnErrors: {
@@ -151,10 +145,6 @@ export const STRINGS: Record<Language, Strings> = {
     whoOwes: "Who owes what",
     ofTotal: (amount) => `of ${amount}`,
     nobodyOwes: "Nobody owes you money.",
-    resetDemo: "Reset demo data",
-    resetWarning: "This deletes every payment and puts the demo data back.",
-    resetYes: "Yes, reset",
-    resetFailed: "Could not reset. Please try again.",
     todayFailed: "Could not load your records. Please try again.",
     nothingSaved: "Nothing was saved.",
     orSayChange: "Or say what to change",
@@ -193,6 +183,8 @@ export const STRINGS: Record<Language, Strings> = {
     errors: {
       mic_blocked: "The mic is blocked. Allow it in your browser settings.",
       mic_missing: "This phone could not open the mic.",
+      mic_busy: "Another app is using the mic, maybe a call. Close it and try again.",
+      record_failed: "The recording stopped by itself. Please record again.",
       too_short: "That was too short. Tap, speak, then tap again.",
       bad_audio: "I could not read that recording.",
       no_speech: "I could not hear any words.",
@@ -220,7 +212,6 @@ export const STRINGS: Record<Language, Strings> = {
     takeText: "यह लिखा हुआ लें",
     talk: "बोलिए",
     today: "आज",
-    demoOnly: "यह डेमो है। सिर्फ़ बनावटी नाम बोलिए।",
     checkThis: "क्या यह सही है?",
     forOrder: "किसके लिए",
     owesNow: "अभी बाकी",
@@ -255,7 +246,7 @@ export const STRINGS: Record<Language, Strings> = {
         case "change": return "क्या बदलना है?";
         case "tap_confirm": return "सेव करने के लिए 'हाँ, सही है' दबाइए। सिर्फ़ हाँ बोलने से सेव नहीं होता।";
         case "one_payment": return "एक बार में एक ही पेमेंट बताइए। पहले कौन सा?";
-        case "unsupported": return "माफ़ कीजिए, अभी मैं सिर्फ़ मिले हुए पैसे लिख सकती हूँ।";
+        case "unsupported": return "माफ़ कीजिए, मैं सिर्फ़ ग्राहक, ऑर्डर, पैसे और काम के ख़र्च लिख सकती हूँ।";
       }
     },
     turnErrors: {
@@ -272,10 +263,6 @@ export const STRINGS: Record<Language, Strings> = {
     whoOwes: "किसका कितना बाकी",
     ofTotal: (amount) => `कुल ${amount} में से`,
     nobodyOwes: "किसी का पैसा बाकी नहीं है।",
-    resetDemo: "डेमो फिर से शुरू करें",
-    resetWarning: "इससे सारे पेमेंट मिट जाएँगे और डेमो का हिसाब वापस आ जाएगा।",
-    resetYes: "हाँ, मिटाएँ",
-    resetFailed: "नहीं हो पाया। फिर से कोशिश कीजिए।",
     todayFailed: "आपका हिसाब नहीं खुला। फिर से कोशिश कीजिए।",
     nothingSaved: "कुछ भी सेव नहीं हुआ।",
     orSayChange: "या बोलिए क्या बदलना है",
@@ -314,6 +301,8 @@ export const STRINGS: Record<Language, Strings> = {
     errors: {
       mic_blocked: "माइक बंद है। ब्राउज़र की सेटिंग में माइक की अनुमति दीजिए।",
       mic_missing: "इस फ़ोन का माइक नहीं खुला।",
+      mic_busy: "कोई दूसरा ऐप माइक चला रहा है, शायद कॉल। उसे बंद करके फिर से कोशिश कीजिए।",
+      record_failed: "रिकॉर्डिंग अपने आप रुक गई। फिर से रिकॉर्ड कीजिए।",
       too_short: "बहुत छोटा था। दबाइए, बोलिए, फिर दबाइए।",
       bad_audio: "यह रिकॉर्डिंग पढ़ी नहीं गई।",
       no_speech: "कोई शब्द सुनाई नहीं दिया।",
@@ -341,7 +330,6 @@ export const STRINGS: Record<Language, Strings> = {
     takeText: "ಈ ಬರಹ ಬಳಸಿ",
     talk: "ಮಾತನಾಡಿ",
     today: "ಇಂದು",
-    demoOnly: "ಇದು ಡೆಮೊ. ಕಲ್ಪಿತ ಹೆಸರುಗಳನ್ನು ಮಾತ್ರ ಹೇಳಿ.",
     checkThis: "ಇದು ಸರಿಯೇ?",
     forOrder: "ಯಾವುದಕ್ಕೆ",
     owesNow: "ಈಗ ಬಾಕಿ",
@@ -376,7 +364,7 @@ export const STRINGS: Record<Language, Strings> = {
         case "change": return "ಏನು ಬದಲಿಸಬೇಕು?";
         case "tap_confirm": return "ಸೇವ್ ಮಾಡಲು 'ಹೌದು, ಸರಿ' ಒತ್ತಿ. ಹೌದು ಎಂದು ಹೇಳಿದರೆ ಸೇವ್ ಆಗುವುದಿಲ್ಲ.";
         case "one_payment": return "ಒಂದು ಸಲಕ್ಕೆ ಒಂದೇ ಪೇಮೆಂಟ್ ಹೇಳಿ. ಮೊದಲು ಯಾವುದು?";
-        case "unsupported": return "ಕ್ಷಮಿಸಿ, ಈಗ ನಾನು ಬಂದ ಹಣವನ್ನು ಮಾತ್ರ ಬರೆದುಕೊಳ್ಳಬಲ್ಲೆ.";
+        case "unsupported": return "ಕ್ಷಮಿಸಿ, ನಾನು ಗ್ರಾಹಕರು, ಆರ್ಡರ್, ಹಣ ಮತ್ತು ವ್ಯಾಪಾರದ ಖರ್ಚನ್ನು ಮಾತ್ರ ಬರೆದುಕೊಳ್ಳಬಲ್ಲೆ.";
       }
     },
     turnErrors: {
@@ -393,10 +381,6 @@ export const STRINGS: Record<Language, Strings> = {
     whoOwes: "ಯಾರಿಂದ ಎಷ್ಟು ಬಾಕಿ",
     ofTotal: (amount) => `ಒಟ್ಟು ${amount} ರಲ್ಲಿ`,
     nobodyOwes: "ಯಾರಿಂದಲೂ ಬಾಕಿ ಇಲ್ಲ.",
-    resetDemo: "ಡೆಮೊ ಮತ್ತೆ ಶುರು ಮಾಡಿ",
-    resetWarning: "ಇದು ಎಲ್ಲ ಪೇಮೆಂಟ್ ಅಳಿಸಿ, ಡೆಮೊ ಲೆಕ್ಕವನ್ನು ಮತ್ತೆ ಹಾಕುತ್ತದೆ.",
-    resetYes: "ಹೌದು, ಅಳಿಸಿ",
-    resetFailed: "ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     todayFailed: "ನಿಮ್ಮ ಲೆಕ್ಕ ತೆರೆಯಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     nothingSaved: "ಏನೂ ಸೇವ್ ಆಗಿಲ್ಲ.",
     orSayChange: "ಅಥವಾ ಏನು ಬದಲಿಸಬೇಕು ಹೇಳಿ",
@@ -435,6 +419,8 @@ export const STRINGS: Record<Language, Strings> = {
     errors: {
       mic_blocked: "ಮೈಕ್ ಬಂದ್ ಆಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ನಲ್ಲಿ ಅನುಮತಿ ಕೊಡಿ.",
       mic_missing: "ಈ ಫೋನಿನ ಮೈಕ್ ತೆರೆಯಲಿಲ್ಲ.",
+      mic_busy: "ಬೇರೆ ಆ್ಯಪ್ ಮೈಕ್ ಬಳಸುತ್ತಿದೆ, ಬಹುಶಃ ಕರೆ. ಅದನ್ನು ಮುಚ್ಚಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      record_failed: "ರೆಕಾರ್ಡಿಂಗ್ ತಾನಾಗಿಯೇ ನಿಂತಿತು. ಮತ್ತೆ ರೆಕಾರ್ಡ್ ಮಾಡಿ.",
       too_short: "ತುಂಬಾ ಚಿಕ್ಕದಾಯಿತು. ಒತ್ತಿ, ಮಾತನಾಡಿ, ಮತ್ತೆ ಒತ್ತಿ.",
       bad_audio: "ಈ ರೆಕಾರ್ಡಿಂಗ್ ಓದಲು ಆಗಲಿಲ್ಲ.",
       no_speech: "ಯಾವ ಮಾತೂ ಕೇಳಿಸಲಿಲ್ಲ.",

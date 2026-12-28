@@ -1,6 +1,6 @@
-﻿# Security Audit Report
+# Security Audit Report
 
-**Status:** **PASS** (demo scope â€” **0 Critical, 0 High, 0 Medium; 3 Low, 2 Informational**).
+**Status:** **PASS** (demo scope — **0 Critical, 0 High, 0 Medium; 3 Low, 2 Informational**).
 
 - **Static client bundle scan (`.next/static`):** `STATIC_BUNDLE_SECRET_HITS=0` (zero `SARVAM_API_KEY`, `GEMINI_API_KEY`, `SUPABASE_PUBLISHABLE_KEY`, `DEMO_EMAIL`, `service_role`, or direct external AI/STT endpoints).
 - **RLS & Authorization:** All 8 `public` tables have RLS enabled; direct writes blocked (`42501`); composite FKs enforce ownership; `private` schema closed; `public.reset_demo()` restricted to `private.demo_users`.

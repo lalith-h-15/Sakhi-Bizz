@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { seed } from "./helpers";
+import { FAKE } from "./ports.mjs";
 
 // Conversations and advances in a browser, with a real PostgreSQL server behind it.
 // Sarvam, Gemini and Supabase sign-in are stand-ins.
 
-const FAKE = "http://localhost:4010";
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
 const confirmCard = (page: Page) => page.locator(".confirm");
 const facts = (page: Page) => confirmCard(page).locator("dd");
@@ -37,11 +38,11 @@ async function today(page: Page) {
 test.beforeEach(async ({ page }) => {
   await control(page);
   await page.addInitScript(() => localStorage.getItem("sakhibiz-language") ?? localStorage.setItem("sakhibiz-language", "en"));
+  await seed();
   await page.goto("/");
-  await page.getByLabel("Demo password").fill("demo-pass");
-  await button(page, "Open").click();
+  await page.getByLabel("Password").fill("demo-pass");
+  await button(page, "Sign in").click();
   await expect(page.locator(".mic")).toBeVisible();
-  expect((await page.request.post("/api/demo/reset")).ok()).toBe(true);
   await page.goto("/");
 });
 
@@ -107,7 +108,7 @@ test("an error or an unrelated sentence does not lose what was waiting", async (
   await expect(page.locator(".notice")).toContainText("could not understand");
   await control(page);
   await type(page, "what is the weather");
-  await expect(page.locator(".ask")).toContainText("only note payments");
+  await expect(page.locator(".ask")).toContainText("only note customers");
   await expect(page.getByText("Still waiting for your answer:")).toBeVisible();
   await button(page, "Lakshmi, Jayanagar").click();
   await expect(confirmCard(page)).toBeVisible();
@@ -219,7 +220,7 @@ test("when the answer to Confirm is lost for an advance, it is still used once",
 
 test("questions, choices and advance cards fit a small phone in all three languages", async ({ page }) => {
   for (const name of ["ಕನ್ನಡ", "हिन्दी", "English"]) {
-    expect((await page.request.post("/api/demo/reset")).ok()).toBe(true);
+    await seed();
     await page.goto("/");
     await button(page, name).click();
     const fits = async (shot: string) => {
@@ -227,7 +228,7 @@ test("questions, choices and advance cards fit a small phone in all three langua
       await page.screenshot({ path: `test-results/${shot}-${name}.png`, fullPage: true });
     };
     const send = async (text: string) => {
-      if (!(await page.locator("#typed").isVisible())) await page.locator("main > button").click();
+      if (!(await page.locator("#typed").isVisible())) await page.locator("main > .pair button").first().click();
       await page.locator("#typed").fill(text);
       await page.locator("form button").click();
     };

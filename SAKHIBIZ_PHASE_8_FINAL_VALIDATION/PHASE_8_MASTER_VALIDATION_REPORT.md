@@ -1,9 +1,9 @@
-﻿# SakhiBiz â€” Phase 8: Master Final Validation Report
+# SakhiBiz — Phase 8: Master Final Validation Report
 
-**Timestamp:** 2026-12-28T14:33+05:30
-**Project Directory:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-final-certification\sakhibiz`
-**Branch:** `final-certification`
-**Starting Commit:** `6f2083f5988a3547fa34a68ce591b4042e1040e9`
+**Timestamp:** 2026-12-28T14:33+05:30  
+**Project Directory:** `C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-final-certification\sakhibiz`  
+**Branch:** `final-certification`  
+**Starting Commit:** `6f2083f5988a3547fa34a68ce591b4042e1040e9`  
 **Physical POCO X6 Pro Testing:** Explicitly excluded (to be performed separately).
 
 > Zero credentials, API keys, passwords, tokens, or private user data appear in this report or any file under `SAKHIBIZ_PHASE_8_FINAL_VALIDATION/`. All 10 log files scanned: `LOG_SECRET_HITS=0`.
@@ -21,8 +21,8 @@ All desktop-executable deterministic layers passed cleanly on the certified impl
 - **Production build (`npm run build`):** PASS (`Next.js 16.5.3` Turbopack, exit `0`), **`0` secret hits** across 16 client static files.
 
 Real-provider limitations prevented full live AI certification:
-- **Live Gemini (`gemini-3.5-flash`):** **PARTIAL** â€” `test:live` passed **3/8** (all 3 HTTP 200 responses passed JSON, Zod, and extraction checks across English, Hindi-English code-mix, and Kannada correction); **5/8** failed with provider HTTP `503`/`TimeoutError` (`unavailable`) or `429` (`busy`). `test:live:phase6` stopped immediately on request #1 with HTTP `429` (`0/10` completed).
-- **Live Sarvam (`saaras:v4`):** **NOT TESTED** â€” `tests/live/recordings/` contains only `README.md` (no human recordings). No synthetic audio was fabricated or labeled as human speech.
+- **Live Gemini (`gemini-3.5-flash`):** **PARTIAL** — `test:live` passed **3/8** (all 3 HTTP 200 responses passed JSON, Zod, and extraction checks across English, Hindi-English code-mix, and Kannada correction); **5/8** failed with provider HTTP `503`/`TimeoutError` (`unavailable`) or `429` (`busy`). `test:live:phase6` stopped immediately on request #1 with HTTP `429` (`0/10` completed).
+- **Live Sarvam (`saaras:v4`):** **NOT TESTED** — `tests/live/recordings/` contains only `README.md` (no human recordings). No synthetic audio was fabricated or labeled as human speech.
 
 ---
 
@@ -39,7 +39,7 @@ Real-provider limitations prevented full live AI certification:
 | Security | **PASS** *(with documented limitations)* | Auth, RLS, direct-write blocking, bounded bodies, safe error logging, 0 client secret hits; in-memory rate limiter & CSP `'unsafe-inline'` remain documented non-production limitations |
 | Playwright E2E | **PASS** | `108/108` tests logged `ok` (note: PowerShell `Tee-Object` waited on lingering webServer handle and was closed after test 108 completed) |
 | Production build | **PASS** | `next build` exit `0`, `Next.js 16.5.3` Turbopack, 16 static files scanned with `0` secret hits |
-| End-to-end integration completeness | **PARTIAL** | Individual layers verified (hosted DB + partial live Gemini); full live human-voice â†’ Sarvam â†’ Gemini â†’ Supabase journey has **not** been executed |
+| End-to-end integration completeness | **PARTIAL** | Individual layers verified (hosted DB + partial live Gemini); full live human-voice → Sarvam → Gemini → Supabase journey has **not** been executed |
 
 ---
 

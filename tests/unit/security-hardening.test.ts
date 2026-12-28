@@ -27,8 +27,9 @@ vi.mock("@/lib/ledger", () => ({
   recordTurn: vi.fn(),
   cancelConversation: vi.fn(),
 }));
+vi.mock("@/lib/book", () => ({ batchContext: vi.fn() }));
 vi.mock("@/lib/sarvam", () => ({ transcribe: vi.fn() }));
-vi.mock("@/lib/gemini", () => ({ extractPayment: vi.fn() }));
+vi.mock("@/lib/gemini", () => ({ understand: vi.fn() }));
 vi.mock("@/lib/env", () => ({ env: () => "test-key" }));
 
 import { POST as resetPost } from "@/app/api/demo/reset/route";

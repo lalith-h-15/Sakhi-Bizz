@@ -11,8 +11,8 @@ let pool: pg.Pool;
 beforeAll(() => void (pool = new pg.Pool({ connectionString: inject("databaseUrl"), max: 25 })));
 afterAll(() => pool.end());
 beforeEach(async () => {
-  await call(ALICE, "reset_demo");
-  await call(BINDU, "reset_demo");
+  await call(ALICE, "seed_test_data");
+  await call(BINDU, "seed_test_data");
 });
 
 const call = (user: string | null, name: string, args?: Record<string, unknown>) => asUser(pool, user, (client) => rpc(client, name, args));
@@ -341,7 +341,7 @@ describe("at the same moment", () => {
 
   it("resets, payments and advances in any order never deadlock", async () => {
     for (let round = 0; round < 8; round++) {
-      await call(ALICE, "reset_demo");
+      await call(ALICE, "seed_test_data");
       const meena = await find("Meena");
       const order = meena.orders[0]!.id;
       await saveAdvance(meena.id, 40_000);
@@ -351,7 +351,7 @@ describe("at the same moment", () => {
         await detach(card.turnId);
         cards.push(card.turnId);
       }
-      await Promise.all([...cards.map((turn) => confirm(turn)), call(ALICE, "reset_demo"), call(ALICE, "cancel_conversation")]);
+      await Promise.all([...cards.map((turn) => confirm(turn)), call(ALICE, "seed_test_data"), call(ALICE, "cancel_conversation")]);
     }
     expect(await money()).toMatchObject({ owed: 810_000, advance: 0 });
   });

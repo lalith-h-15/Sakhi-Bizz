@@ -73,7 +73,7 @@ export async function takeBack(params: Promise<{ id: string }>, request: Request
     if (!parsed?.success) return Response.json({ error: "bad_input" }, { status: 400 });
 
     const reply = await reverseTurn(id.data, parsed.data.reason, parsed.data.expected);
-    const status = { reversed: 200, already_reversed: 200, stale: 409, advance_in_use: 409, not_found: 404 }[reply.result];
+    const status = { reversed: 200, already_reversed: 200, stale: 409, advance_in_use: 409, blocked: 409, not_found: 404 }[reply.result];
     return Response.json(reply, { status });
   } catch (error) {
     console.error("Could not reverse a turn", { name: error instanceof Error ? error.name : "unknown" });

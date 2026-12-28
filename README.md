@@ -1,69 +1,140 @@
-﻿# SakhiBiz
+# SakhiBiz Passport
 
-Voice-first order and payment ledger for home tailors. **Phase 6: a wrong entry can be taken back.** She says that a customer paid. If something is unclear, the app asks, remembers what it already knows, and shows a card. She can correct it by voice, typing or a tap. Money without an order is kept as an advance and can be used later.
+A voice-first business book for women who run a business from home, in Kannada, Hindi and English. Made for GHCI 27, Human-Centered AI.
 
-Not built yet: adding customers and orders, own accounts, sign-out, new orders by voice, deliveries, memory, spoken replies and reminders.
+**Address:** https://sakhi-bizz.onrender.com. On 2026-12-28 an earlier version is online there. This version still has to be deployed.
 
-**This is a prototype, and none of the three phases is finished.** One English sentence reached the real Gemini and one synthetic recording reached the real Sarvam. Human Kannada and Hindi speech, a real Android phone and your own Supabase project still have to be tested. The checklist below covers all three phases, and `SAKHIBIZ_FINAL_ENGINEERING_REPORT.md` says what was checked and how.
+## The problem
+
+Many women run a tailoring, food or craft business from home and keep the figures in their head or on loose paper. Apps expect typing, English labels and accounting words. Without a record it is hard to know who still owes money, and hard to show anyone how the business is doing. This is the problem the app is designed for. No field study or pilot has been run yet, so there are no user numbers here.
+
+## The solution
+
+She talks the way she would tell a friend: "Fatima paid 500. Lakshmi paid 1000. Meena ordered a blouse for 800. I spent 200 on materials." The app turns that into separate entries, shows them, asks about anything unclear, and saves only after her tap.
+
+| Talk | Check | Ask when unsure |
+|---|---|---|
+| ![Talk screen in Kannada](docs/screenshots/18-kannada-talk.png) | ![Five entries from one recording](docs/screenshots/05-five-events-in-one-recording.png) | ![The app asks about an unclear name](docs/screenshots/08-unclear-event-asks.png) |
+
+| Report | Receipt and history | Passport |
+|---|---|---|
+| ![Report of one day](docs/screenshots/09-daily-report.png) | ![An entry with its receipt](docs/screenshots/13-entry-and-receipt.png) | ![How each entry is supported](docs/screenshots/15-business-passport.png) |
+
+The pictures come from the running app during automated tests, with invented names.
+
+## Key features
+
+- **Talk:** one recording or text, up to 40 events on the review list. Unclear events ask, clear ones can be saved without waiting. Nothing is saved without a tap.
+- **Today, Customers, History, Reports:** balances, search, filters, every day, week, month and year, with PDF and Excel (CSV) files.
+- **Business and personal apart:** an expense that sounds personal is asked about and stays out of the business figures.
+- **Receipts:** a numbered PDF for each payment. It says that the business reported the payment, never that a bank checked it.
+- **Business passport:** a summary of her own records with how each entry is supported: self-reported, document added, matched with a statement, or attested by her self-help group. It gives no score and says nothing about loans.
+- **Settings:** names for receipts, language, microphone check, sign-out.
+
+**Not built yet:** importing UPI or bank statements, so "matched with a statement" is always zero. A screen for people who attest for a group. Use without internet.
+
+## How AI is used, and where it stops
+
+| Step | Who does it |
+|---|---|
+| Speech to words, in mixed languages | Sarvam `saaras:v4` |
+| Words to a list of events: who, what, how much, which day | Gemini `gemini-3.5-flash`, once more with `gemini-3.5-flash-lite` if it is busy |
+| Which customer and order is meant, dates, warnings | Code in `lib/`, from her own records |
+| Every sum and balance | PostgreSQL, in whole paise |
+| The decision to save | She does, with a tap |
+
+Gemini's answer has no field for a balance, a total or an id. It never sees her customer list or balances. A wrong amount from the AI is visible on the card before anything is saved.
+
+## Architecture and technology
+
+```
+Phone (Chrome) --> Next.js server on Render --> Sarvam, Gemini
+                          |
+                          v
+                   Supabase: sign-in, PostgreSQL with Row Level Security
+```
+
+Next.js 16, React 19, TypeScript, Supabase, Zod, pdfkit. Vitest and Playwright for tests. Details are in `docs/SAKHIBIZ_ARCHITECTURE.md`.
+
+**Database:** `customers`, `orders`, `turns` (one row for every event, with her words), `payments` and `payment_allocations`, `cash_entries`, `refunds`, `receipts`, `evidence_records`, and `ledger_events`, which cannot be changed or deleted. What a customer owes is never stored. It is worked out from the order and the money allocated to it.
+
+## Security and privacy
+
+- Each account reads only its own rows. Nobody can write to a table directly. All changes go through database functions that take the user from the session.
+- Keys stay on the server. The app has no service-role key.
+- Phone numbers, UPI ids and long numbers are taken out before her words go to Gemini. Recordings are not stored. Logs hold no words, names, amounts or keys.
+- Known limits: request limits are kept in the memory of one server, and the content policy allows inline scripts, which Next.js needs. See `reports/SECURITY_READINESS_REPORT.md`.
+- On Gemini's free plan Google may use what is sent. Use invented data until that is decided.
+
+## Testing evidence
+
+On 2026-12-28, with this code: 524 unit, 101 database and 123 browser tests pass. The browser tests imitate Sarvam, Gemini and sign-in. **Not tested yet:** this version online, real Kannada and Hindi speech, and a real phone. It is not production-ready before that.
+
+Current reports are in `reports/`, beginning with `SAKHIBIZ_MASTER_PROJECT_STATUS.md`. The demo is in `docs/DEMO_JOURNEY.md`. Files and folders in the main folder whose names begin with `SAKHIBIZ_` or `FINAL_` are reports of earlier phases, kept as history. Their figures are older.
 
 Installing the app adds an icon and opens it full screen. It needs the internet and has no offline mode.
 
-## Put it online
+## Update the version that is online
 
-1. In Supabase, open Authentication, Users, and add one demo user with auto-confirm ticked. Turn off new sign-ups.
-2. Create the database, as described in the next section.
-3. Upload everything from inside this folder to your private GitHub repository. If you uploaded an earlier version, delete the old `components/audio-test.tsx` there. It is no longer used.
-4. In Vercel, choose Add New, Project, and import the repository. Leave the detected Next.js settings alone.
-5. Add these environment variables, then deploy. If the project already exists, add the new one and redeploy.
+The full steps, with commands for Windows, are in `docs/GO_LIVE_STEPS.md`.
 
-| Name | Value |
+**Database first, then code.** The old code keeps working on the new database. The new code does not work on the old one.
+
+1. In Supabase, open SQL Editor, start a new query, paste all of `supabase/migrations/20261229090000_business_book.sql` and run it. It is one transaction and deletes no record. If it reports an error, nothing was changed. Running it twice stops with "already exists".
+2. Start another query, paste all of `supabase/verify.sql` and run it. It only reads. All 20 lines should say PASS.
+3. Put the files of this folder in the GitHub repository that Render uses. Delete `components/top-bar.tsx` and `components/use-language.ts` there if they are still present. They are no longer used.
+4. Check the settings in Render, then deploy.
+
+| Render setting | Value |
 |---|---|
+| Runtime | Node |
+| Build command | `npm ci && npm run build` |
+| Start command | `npm start` |
+| Health check path | `/api/health` |
+| Region | Singapore |
+
+| Environment variable | Value |
+|---|---|
+| `NODE_VERSION` | `22.24.0` |
 | `SUPABASE_URL` | Project URL from Supabase |
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable key from Supabase, not the secret key |
-| `DEMO_EMAIL` | Email of the demo user |
+| `DEMO_EMAIL` | Email of the account that signs in with only a password |
 | `SARVAM_API_KEY` | API key from Sarvam |
-| `GEMINI_API_KEY` | New in phase 2. API key from Google AI Studio |
+| `GEMINI_API_KEY` | API key from Google AI Studio |
 
-6. Open the production address on your phone. Preview addresses can ask for a Vercel login.
-7. Name your demo user, as described in step 5 of the next section. Then open Today and tap Reset demo data once. The invented customers appear.
+Render sets `PORT` itself. Do not set `SAKHIBIZ_E2E_MODE`, `SARVAM_BASE_URL` or `GEMINI_BASE_URL`; they are only for tests. `/api/health` answers 503 while a setting is missing, so Render keeps the old version running.
 
-Never commit keys or `.env.local`. The app does not need Supabase's secret or service-role key.
+5. Records that are already in the account stay. For tests and the demo, use a second account with an empty book: in Supabase, Authentication, Users, add a user with auto-confirm, then tap "Use another account" in the app. "Empty this demo account" in Settings deletes everything in that account and cannot be undone, so do not use it on records that matter.
 
-If something fails, open the project's Logs in Vercel. A failed service is logged with its status, such as `403` for a wrong key or `429` for a used-up limit. Recordings, transcripts, amounts and keys are never logged.
+Never commit keys or `.env.local`. The app does not need Supabase's secret or service-role key. If something fails, open Logs in Render. A failed service is logged with its status, such as `403` for a wrong key or `429` for a used-up limit. Recordings, words, amounts and keys are never logged.
 
-## Create the database
+**Going back:** redeploy the earlier code in Render and leave the database alone. Expenses, refunds and other new entries stay in the database, but the old screens do not show them.
 
-1. In Supabase, open SQL Editor and start a new query.
-2. Paste all of `supabase/migrations/20261227120000_payment_journey.sql` and run it.
+## A new database
 
-3. Start another new query, paste all of `supabase/migrations/20261227180000_conversations_and_advances.sql` and run it.
+Run every file in `supabase/migrations` once, in the order of their names, each in a new query. Then run `supabase/verify.sql`. In Authentication, Users, add a user with auto-confirm ticked for each person, and turn off new sign-ups. The account in `DEMO_EMAIL` signs in with only a password. Others tap "Use another account" and give their email too. Each person sees only their own records.
 
-4. Start another new query, paste all of `supabase/migrations/20261228090000_demo_reset_guard.sql` and run it.
-5. Name your demo user, with the address you put in `DEMO_EMAIL`. Without this, Reset demo data is refused.
+Emptying an account is allowed only for users named as demo users:
 
 ```sql
 insert into private.demo_users (user_id)
 select id from auth.users where email = 'the address in DEMO_EMAIL';
 ```
 
-6. Start another new query, paste all of `supabase/migrations/20261228150000_reversals.sql` and run it.
-7. Paste all of `supabase/verify.sql` and run it. It only reads. All 17 lines should say PASS.
+Never name a user who keeps real records.
 
-**If you already ran some of the files, run only the missing ones, in this order, then steps 5 and 7.** They change no existing record. Run the fourth file before you deploy the phase 6 code, because Today needs it. The phase 5 code keeps working on the new database.
+## How a recording with several events is saved
 
-**If you already ran only the first file for phase 2, start with the second one.** Existing customers, orders and payments stay as they are. Run the second file before you deploy the new code, because the new code needs it. The phase 2 code keeps working on the new database.
+1. The phone records up to 30 seconds and sends the clip. If Sarvam refuses the format, the phone converts the same clip to WAV and sends it once more. If a service fails, the clip stays on the screen and "Try the same recording again" sends it again.
+2. Gemini returns a list of events in a strict schema: what kind, the name, the item, the amount as heard, the day as heard. It adds nothing up and decides nothing.
+3. The server looks up customers and orders in her own records, works out dates in India time, and prepares each event. Names that sound alike are never joined without asking. An expense that sounds personal asks first. Something that looks like it was saved already asks first.
+4. The list is kept in `batches`, so a reload or a locked phone loses nothing. It holds no money.
+5. Save sends the ids of the entries on the screen and the version of the list. `confirm_batch` checks every customer, order, amount and balance again and saves all of the chosen entries or none. Each event can be saved only once.
+6. Every saved event is one row in `turns` with her own words, plus its rows for the money.
 
-Run each file once per project. Each is one transaction, so if it reports an error, nothing was changed. Running it again stops with "already exists" and changes nothing.
+## How a single payment is saved
 
-To check it, open Table Editor. You should see `customers`, `aliases`, `orders`, `turns`, `payments`, `payment_allocations`, `conversations` and `ledger_events`, each with Row Level Security on.
-
-**Going back to phase 2:** redeploy the phase 2 code and leave the database alone. Advances saved by then stay in the database, but the phase 2 screens do not show them.
-
-**Reset demo data deletes every customer, order and payment of the signed-in user.** The database allows it only for users in `private.demo_users`. Never name a user who keeps real records, and never use a demo user for real records.
-
-## How a payment is saved
-
-1. Her words, spoken or typed, have phone numbers, UPI ids and account numbers taken out, then go to `gemini-3.5-flash`. Only the words are sent, never balances or customer lists.
+1. Her words, spoken or typed, have phone numbers, UPI ids and account numbers taken out, then go to `gemini-3.5-flash`. If it is busy or at its limit, `gemini-3.5-flash-lite` gets one try. Only the words are sent, never balances or customer lists.
 2. The answer must match a strict schema. It holds a name, an item and an amount as heard. It has no place for a balance, an id or a decision.
 3. The server looks the name up in her own records. If the customer, order or amount is missing or could mean two things, or is more than the balance, it asks one question and saves no money.
 4. The database checks everything again and stores the proposal. The card shows it.
@@ -83,7 +154,7 @@ The money a customer still owes is never stored. It is always the order total mi
 - She has one open conversation and one live card at a time. A correction ends the old card for good.
 - After a reload the open question or card is still there. After 30 minutes without activity it expires.
 - A full sentence about another customer starts over, and the screen says so.
-- If Gemini answers that it is overloaded (503), the app tries once more. It does not retry after a timeout.
+- If the first Gemini model is overloaded or at its limit, the second one gets one try. There is never a third.
 
 ## How an advance works
 
@@ -92,61 +163,21 @@ The money a customer still owes is never stored. It is always the order total mi
 - An advance is used only when she asks for it and confirms the card. The oldest is used first.
 - Using an advance is not counted as money received, because it was counted when it arrived. Today lists unused advances apart from what is owed.
 - The database refuses allocations above the payment or above the order total, whatever the code does.
-- `ledger_events` records when a card was proposed, corrected, cancelled, replaced, expired or confirmed, and every payment, advance saved and advance used. Rows cannot be edited or deleted. Only the demo reset, or deleting the user, clears them.
+- `ledger_events` records when a card was proposed, corrected, cancelled, replaced, expired or confirmed, and every payment, advance saved and advance used. Rows cannot be edited or deleted. Only emptying a demo account, or deleting the user, clears them.
 
 ## How a wrong entry is taken back
 
-- Today lists the newest 20 entries. "This is wrong" shows what taking it back would change and asks for the reason. Nothing changes until she taps "Take it back".
+- Today lists the newest entries, and History lists all of them. "This is wrong" shows what taking it back would change and asks for the reason. Nothing changes until she taps "Take it back".
 - Nothing is deleted. The entry stays in the list, crossed out with its reason, and `ledger_events` keeps when and why. It no longer counts in what is owed, received or left as an advance.
 - She then says the right payment, which needs its own Confirm.
 - An entry can be taken back once. If the figures changed since she looked, the database refuses and shows the new ones.
 - If part of an advance was used, that use has to be taken back first.
 - Taking an entry back cannot be undone, but the same payment can be entered again.
-- The demo payments that the reset creates are not in the list.
+- An entry that later entries depend on, such as an order with money on it, asks you to take those back first.
 
 ## Check on a real Android phone
 
-Automated tests cannot cover these. Use invented names, and never say phone numbers or bank details.
-
-**Phase 1, still open**
-
-- [ ] Sign in, tap the mic and allow it.
-- [ ] Kannada, Hindi and English: read both samples, then say one sentence of your own. Compare names and amounts under "I heard".
-- [ ] Play a recording back. It is clear.
-- [ ] Keep talking past 30 seconds. It stops by itself.
-- [ ] After recording, Android's green mic dot goes away.
-- [ ] Block the mic in Chrome's site settings and tap the mic. It explains and offers typing.
-- [ ] Turn on airplane mode and record. It says nothing was saved and offers typing.
-- [ ] Install it from Chrome's menu, open it from the home screen and record once.
-
-**Phase 2.** Tap Reset demo data on Today before you start.
-
-- [ ] Today shows â‚¹8,100 owed and â‚¹0 received today.
-- [ ] Say "Meena paid two hundred rupees for the blouse" in each language, and tap Cancel each time. The card shows Meena, â‚¹200, Blouse, owes â‚¹500, will owe â‚¹300. Today does not change.
-- [ ] Say it again and tap Confirm twice, quickly. Today shows â‚¹200 received and â‚¹7,900 owed, once.
-- [ ] Type "Fatima paid 1000 for the lehenga". Tap Correct, change 1000 to 100, send, and confirm. Only â‚¹100 is saved.
-- [ ] Say "Lakshmi paid 500". It asks which Lakshmi. Add "Jayanagar" and send. The card shows the churidar.
-- [ ] Say "Fatima paid 500". It asks which order.
-- [ ] Say "Meena paid 5000". It says how much she owes and shows no card. Tap Cancel.
-- [ ] Say "Meena will pay tomorrow". It politely declines.
-- [ ] Open a card, turn on airplane mode and tap Confirm. It says it could not check. Turn the internet back on and tap Confirm again. It is saved once.
-
-**Phase 3.** Tap Reset demo data on Today before you start. Try each in Kannada, Hindi and English.
-
-- [ ] Say "Lakshmi paid five hundred". Tap Gandhi Nagar. The card shows the silk blouse and â‚¹500.
-- [ ] With that card open, say "No, the other Lakshmi". The card changes to Jayanagar and the churidar, still â‚¹500.
-- [ ] Say "Make it three hundred". The card shows â‚¹300. Tap Confirm. Today shows â‚¹300 received, once.
-- [ ] Say "Lakshmi paid five hundred", lock the phone, open the app again. The question is still there. Tap Cancel.
-- [ ] Open a card and say "yes". Nothing is saved, and it tells you to tap Confirm. Tap Cancel.
-- [ ] Say "Meena gave one thousand advance" and confirm. Today shows it under unused advances, and she still owes â‚¹500.
-- [ ] Say "Use Meena's advance for the blouse", then "three hundred". The card shows â‚¹300. Confirm. She owes â‚¹200, â‚¹700 of the advance is left, and money received has not changed.
-- [ ] Say "Fatima paid one thousand for the blouse". It offers â‚¹900 for the blouse and â‚¹100 as advance. Nothing is saved until you pick that and confirm.
-
-**Phase 6.** Tap Reset demo data on Today before you start.
-
-- [ ] Pay â‚¹300 for Meena and confirm. On Today, tap "This is wrong". It shows that she will owe â‚¹500 again.
-- [ ] Tap "Keep it". Nothing changes. Open it again, choose "The amount" and tap "Take it back". Today shows â‚¹0 received, and the entry is crossed out.
-- [ ] Say the right amount and confirm. Both entries are in the list.
+Automated tests cannot cover these. The steps are in `docs/SAKHIBIZ_FINAL_USER_ACTION_CHECKLIST.md`. Use invented names, and never say phone numbers or bank details.
 
 ## Run it on a computer
 
@@ -157,7 +188,7 @@ npm install
 npm run dev
 ```
 
-Phones allow the microphone only over HTTPS, so test on the phone with the Vercel address.
+Phones allow the microphone only over HTTPS, so test on the phone with the Render address.
 
 ## Automated checks
 
@@ -166,19 +197,18 @@ Phones allow the microphone only over HTTPS, so test on the phone with the Verce
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | Oxlint |
 | `npm test` | Unit tests |
-| `npm run test:db` | Applies all four migrations to a real, temporary PostgreSQL 17 server and tests it |
+| `npm run test:db` | Applies all five migrations to a real, temporary PostgreSQL 17 server and tests them, also on top of records of the version before |
 | `npm run test:e2e` | Production build, then browser tests with Playwright's bundled Chromium (run `npx playwright install chromium` once first) |
-| `npm run test:live` | **Real Gemini.** Sends eight invented sentences with the key from `.env.local`. It uses at least eight requests of your daily limit, so it is never part of the other checks |
-
-| `npm run test:live:phase6` | **Real Gemini.** Sends the ten English sentences of phase 6 once each, and prints statuses and times |
+| `npm run test:live` | **Real Gemini.** Sends invented sentences, some with several events, in three languages with the key from `.env.local`. It uses your daily limit, so it is never part of the other checks |
+| `npm run test:live:phase6` | **Real Gemini.** Sends ten English sentences once each, and prints statuses and times |
 | `npm run test:live:speech` | **Real Sarvam.** Sends the recordings that you put in `tests/live/recordings`, one paid request each. See the README there |
-| `npm run test:hosted` | **Your Supabase development project.** Signs in as two users and checks access rules, double and simultaneous confirmation, and the reset. It saves invented payments for the demo user, takes one back, and resets the demo data at the start and the end. Do not name the second user as a demo user |
+| `npm run test:hosted` | **Your Supabase development project.** Signs in as two users and checks access rules, lists, reports, receipts, and double and simultaneous confirmation. It refuses to start unless the demo account is empty, and empties it again at the end. Do not name the second user as a demo user |
 
 `test:hosted` needs the four extra settings listed in `.env.example`. It refuses to start unless `HOSTED_DEV_PROJECT` names the project in `SUPABASE_URL`, so it cannot run on another project by mistake. Create the second user in Supabase, Authentication, Users.
 
 `test:live` prints what Gemini understood, never the key. It stores nothing and does not touch the database. A failure can mean a wrong answer or that Gemini was not available, and the message says which.
 
-To run the browser tests with an installed Chrome instead, set `PLAYWRIGHT_CHANNEL=chrome`.
+To run the browser tests with an installed Chrome instead, set `PLAYWRIGHT_CHANNEL=chrome`. To run several groups at the same time, give each its own `E2E_LANE=1`, `E2E_LANE=2` and so on after building once, with the app and the stand-ins already started and `E2E_REUSE=1`.
 
 npm downloads the PostgreSQL program as a development tool. The database and browser tests start it by themselves, and it needs no setup.
 
@@ -186,6 +216,7 @@ The browser tests use that real database, a fake microphone, and stand-ins for S
 
 ### Safety limits
 
-- The recorder fails fast if the browser supports none of the accepted audio formats (`audio/webm`, `audio/mp4`, `audio/ogg`), stops immediately if `MediaRecorder.stop()` throws, and rejects clips over 3 MiB before upload.
-- `/api/transcribe` enforces the request-size limit while streaming even when `Content-Length` is omitted (chunked transfer). On Vercel, the platform's serverless request-body limit also acts as an outer bound before the route runs.
-- In production, Sarvam and Gemini requests always go to their official addresses. `SARVAM_BASE_URL` and `GEMINI_BASE_URL` overrides are rejected in Vercel production and restricted to validated loopback origins during non-production or explicit local E2E runs (`SAKHIBIZ_E2E_MODE=1`).
+- The recorder lets the browser choose if it names none of the known formats, stops immediately if `MediaRecorder.stop()` throws, and rejects clips over 3 MiB before upload.
+- `/api/transcribe` enforces the request-size limit while streaming even when `Content-Length` is omitted (chunked transfer). 
+- In production, Sarvam and Gemini requests always go to their official addresses. `SARVAM_BASE_URL` and `GEMINI_BASE_URL` overrides are restricted to validated loopback origins during non-production or explicit local E2E runs (`SAKHIBIZ_E2E_MODE=1`).
+- Sign-in tries are limited for each password and, on Render and Vercel, for each address. Limits are kept in memory, so they start again when the app restarts and count only one server.

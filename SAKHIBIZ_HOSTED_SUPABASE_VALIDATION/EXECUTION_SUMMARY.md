@@ -1,4 +1,4 @@
-﻿# SakhiBiz â€” Phase 7 Execution Summary
+# SakhiBiz — Phase 7 Execution Summary
 
 - **Preflight:** `READY` (`SAKHIBIZ_HOSTED_SUPABASE_VALIDATION/PREFLIGHT_REPORT.md`)
 - **Command:** `npm run test:hosted`

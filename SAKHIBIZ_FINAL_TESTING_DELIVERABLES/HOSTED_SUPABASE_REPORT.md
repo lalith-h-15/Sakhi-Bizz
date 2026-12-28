@@ -1,4 +1,4 @@
-﻿# Hosted Supabase Report
+# Hosted Supabase Report
 
 **Status:** **BLOCKED**
 
