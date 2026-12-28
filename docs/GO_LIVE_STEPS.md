@@ -1,6 +1,6 @@
 # Go live: exact steps
 
-About 20 minutes. Do them in this order. Never paste a key or password in a chat.
+About 20 minutes. The Passport version is already online. If you have not done part 1 yet, do it now, because without it nothing can be saved. Never paste a key or password in a chat.
 
 The three SQL files are also in the project: `1-status.sql` is `supabase/status.sql`, `2-migration.sql` is `supabase/migrations/20261229090000_business_book.sql`, `3-verify.sql` is `supabase/verify.sql`.
 
@@ -28,50 +28,30 @@ If the project has backups (Database, Backups), check that a recent one exists. 
 
 `SAKHIBIZ_FINAL_LIVE_MIGRATION.sql` on your computer should hold the same change with the checks behind it. I have not seen that file. Use **either** that file **or** `2-migration.sql`, never both. I recommend `2-migration.sql`, because it is the one I tested.
 
-## Part 2. GitHub (Windows PowerShell, account lalith-h-15)
+## Part 2. GitHub: the repair branch (Windows PowerShell, account lalith-h-15)
 
-This compares before it changes anything, and never overwrites history.
+Put `sakhibiz-repair.bundle` in Downloads. It holds only the new commits on top of your `main`.
 
 ```
 cd ~\Downloads
-tar -xf sakhibiz-passport.zip
-git clone https://lalith-h-15@github.com/lalith-h-15/Sakhi-Bizz.git sakhi-live
+git clone https://lalith-h-15@github.com/lalith-h-15/Sakhi-Bizz.git sakhi-repair
+cd sakhi-repair
+git fetch ..\sakhibiz-repair.bundle repair/voice-and-readiness:repair/voice-and-readiness
+git log --oneline main..repair/voice-and-readiness
+git push origin repair/voice-and-readiness
 ```
 
-**Is your Antigravity folder different from my ZIP?**
+The fourth command lists the new commits. If the third or last one is refused, do not force it. Send me the message.
 
-```
-robocopy "C:\Users\lalit\.gemini\antigravity\scratch\sakhibiz-passport-work\sakhibiz-passport" antigravity-copy /E /XD node_modules .next .git test-results /XF .env.local
-git diff --no-index --stat --ignore-cr-at-eol antigravity-copy sakhibiz-passport
-```
-
-The first line makes a copy without the large folders and without your keys. The second lists every file that differs. Extra reports and the SQL file are fine. If files under `app`, `components`, `lib`, `supabase` or `tests` are listed, stop and send me the list, so that no work of yours is lost.
-
-**Then put the new version in your repository:**
-
-```
-robocopy sakhibiz-passport sakhi-live /E /XD .git node_modules .next /XF .env.local
-cd sakhi-live
-git rm --ignore-unmatch components/top-bar.tsx components/use-language.ts
-git add -A
-git status --short
-```
-
-Check the list. `.env.local` must not be in it. Then:
-
-```
-git commit -m "SakhiBiz Passport"
-git push
-```
-
-If the push is refused, do not force it. Send me the message.
+Then open https://github.com/lalith-h-15/Sakhi-Bizz/compare/main...repair/voice-and-readiness, make a pull request and merge it when you are ready. Render deploys `main`.
 
 ## Part 3. Render
 
 1. Settings: Build command `npm ci && npm run build`, Start command `npm start`, Health check path `/api/health`.
 2. Environment: `NODE_VERSION` = `22.24.0`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DEMO_EMAIL`, `SARVAM_API_KEY`, `GEMINI_API_KEY`. Remove `SAKHIBIZ_E2E_MODE`, `SARVAM_BASE_URL`, `GEMINI_BASE_URL` and `HOSTED_…` if they are there.
 3. The push starts a deploy by itself if auto-deploy is on. If not: Manual Deploy, Deploy latest commit.
-4. When it is live, write "deployed" in the thread. I then check the public address from here.
+4. Open `https://sakhi-bizz.onrender.com/api/health?full=1`. It should show `"database":"ready"`. If it shows `"old"`, part 1 is still missing.
+5. When it is live, write "deployed" in the thread. I then check the public address from here.
 
 ## Part 4. Phone
 

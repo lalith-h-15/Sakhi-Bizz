@@ -42,17 +42,19 @@ Pages read the database while they are made. Changes go through routes under `/a
 | `POST /api/receipts/[id]` | Receipt number and PDF |
 | `GET /api/reports/download` | Report, passport, history, customer statement (PDF, CSV) |
 | `POST /api/entries/[id]/document`, `GET /api/documents/[id]` | Photo or PDF of a bill |
-| `GET /api/health` | For Render |
+| `GET /api/health` | For Render. With `?full=1` also the commit and whether the database fits |
 
 ## 4. Speech
 
 `components/use-recorder.ts` records, `lib/send-recording.ts` sends, `lib/sarvam.ts` calls Sarvam.
 
-1. Ask for the microphone with noise reduction. If the phone cannot do that, ask plainly.
-2. Pick the first supported format of WebM/Opus, WebM, MP4, Ogg. If the browser names none, let it choose.
-3. Send the clip with its plain type (`audio/webm`, never `audio/webm;codecs=opus`).
-4. If the service refuses the audio, the phone converts the same clip to 16 kHz mono WAV and sends it once more.
-5. If that fails, the clip stays on the screen, can be played, and can be sent again. Typing is always there.
+1. Tap to start and tap to stop, or hold while speaking (`components/use-press.ts`). The server is woken up at the same moment, because the free plan puts it to sleep.
+2. Ask for the microphone with noise reduction. If the phone cannot do that, ask plainly.
+3. Pick the first supported format of WebM/Opus, WebM, MP4, Ogg. If the browser names none, let it choose.
+4. Send the clip with its plain type (`audio/webm`, never `audio/webm;codecs=opus`).
+5. If the service refuses the audio, the phone converts the same clip to 16 kHz mono WAV and sends it once more.
+6. If the host answers for a server that is still waking up, wait and send the same clip again (`lib/patient-fetch.ts`). A clip without any sound is not sent: she is told that the microphone gave no sound.
+7. If that fails, the clip stays on the screen, can be played, and can be sent again. Typing is always there.
 
 ## 5. AI
 

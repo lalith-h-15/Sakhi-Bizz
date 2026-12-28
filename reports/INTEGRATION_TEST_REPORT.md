@@ -2,20 +2,20 @@
 
 Date: 2026-12-28. Times are UTC unless they say otherwise.
 
-**Status: COMPLETE WITH LIMITATIONS.** Everything that can run without your accounts passes. The hosted app with real speech and real AI is BLOCKED until this version is online.
+**Status: COMPLETE WITH LIMITATIONS.** Everything that can run without your accounts passes. The hosted app with real speech and real AI is NOT TESTED, because I have no account there.
 
-## Automated checks, run again for this assignment
+## Automated checks
 
-Between 15:52 and 15:55, on the code in the ZIP:
+Between 16:52 and 17:00, on the repair branch:
 
 | Check | Result |
 |---|---|
 | `npm run typecheck` | PASS |
 | `npm run lint` | PASS, 0 warnings |
-| `npm test` | PASS, 524 tests in 17 files |
+| `npm test` | PASS, 536 tests in 19 files |
 | `npm run test:db` | PASS, 101 tests in 6 files, real PostgreSQL 17 |
-| Browser tests | PASS, 123 tests in 11 files, in eight groups |
-| `npm run build` | PASS at 15:56. 25 files go to the browser, none holds a key or a key's name |
+| Browser tests | PASS, 132 tests in 12 files, in several groups. One test left the sign-in page too early and failed twice. The test was corrected, then it passed 8 times in a row with its three sister tests |
+| `npm run build` | PASS. 25 files go to the browser, none holds a key or a key's name |
 
 **Earlier today, not repeated because the code did not change:** Supabase's own programs on this computer, `verify.sql` 20 of 20 and the hosted suite 12 of 12. That is not your hosted project.
 
@@ -28,7 +28,7 @@ In the browser tests, the pages, routes, rules and PostgreSQL are real. **The mi
 | Workflow | Local result | Hosted |
 |---|---|---|
 | Sign in, wrong password, sign out, session after reload | PASS (imitated sign-in) | NOT TESTED |
-| Closed pages and routes without a session | PASS | Earlier version only: `/api/turns` answers 401 |
+| Closed pages and routes without a session | PASS | `/api/turns` answers 401, pages lead to the sign-in |
 | Another account's records, receipts and files | PASS, not reachable | NOT TESTED |
 | New customer, order, income, expense | PASS | NOT TESTED |
 | Correct before saving, take back after saving | PASS | NOT TESTED |

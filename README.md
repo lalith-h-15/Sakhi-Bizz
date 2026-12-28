@@ -2,7 +2,7 @@
 
 A voice-first business book for women who run a business from home, in Kannada, Hindi and English. Made for GHCI 27, Human-Centered AI.
 
-**Address:** https://sakhi-bizz.onrender.com. On 2026-12-28 an earlier version is online there. This version still has to be deployed.
+**Address:** https://sakhi-bizz.onrender.com. `/api/health?full=1` shows which commit is online and whether the database fits it.
 
 ## The problem
 
@@ -24,7 +24,7 @@ The pictures come from the running app during automated tests, with invented nam
 
 ## Key features
 
-- **Talk:** one recording or text, up to 40 events on the review list. Unclear events ask, clear ones can be saved without waiting. Nothing is saved without a tap.
+- **Talk:** tap once to start and once to stop, or hold the button while speaking. One recording or text, up to 40 events on the review list. Unclear events ask, clear ones can be saved without waiting. Nothing is saved without a tap.
 - **Today, Customers, History, Reports:** balances, search, filters, every day, week, month and year, with PDF and Excel (CSV) files.
 - **Business and personal apart:** an expense that sounds personal is asked about and stays out of the business figures.
 - **Receipts:** a numbered PDF for each payment. It says that the business reported the payment, never that a bank checked it.
@@ -68,9 +68,9 @@ Next.js 16, React 19, TypeScript, Supabase, Zod, pdfkit. Vitest and Playwright f
 
 ## Testing evidence
 
-On 2026-12-28, with this code: 524 unit, 101 database and 123 browser tests pass. The browser tests imitate Sarvam, Gemini and sign-in. **Not tested yet:** this version online, real Kannada and Hindi speech, and a real phone. It is not production-ready before that.
+On 2026-12-28, with this code: 536 unit, 101 database and 132 browser tests pass. The browser tests imitate Sarvam, Gemini and sign-in. **Not tested yet:** the signed-in app online, real Kannada and Hindi speech, and a real phone. It is not production-ready before that.
 
-Current reports are in `reports/`, beginning with `SAKHIBIZ_MASTER_PROJECT_STATUS.md`. The demo is in `docs/DEMO_JOURNEY.md`. Files and folders in the main folder whose names begin with `SAKHIBIZ_` or `FINAL_` are reports of earlier phases, kept as history. Their figures are older.
+Current reports are in `reports/`, beginning with `SAKHIBIZ_PRODUCTION_READINESS_REPORT.md`. The demo is in `docs/DEMO_JOURNEY.md`. Files and folders in the main folder whose names begin with `SAKHIBIZ_` or `FINAL_` are reports of earlier phases, kept as history. Their figures are older.
 
 Installing the app adds an icon and opens it full screen. It needs the internet and has no offline mode.
 

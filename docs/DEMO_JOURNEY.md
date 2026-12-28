@@ -12,6 +12,7 @@ About four minutes. Use the empty test account and invented names. Open the addr
 | 6 | Reports, Today: received 1,800, orders 800, owed 800, spent 200 | "Fatima 500, Lakshmi 1,000 and Fatima 300 make 1,800. Meena's 800 is an order, so it is not counted as money received." |
 | 7 | History, open Fatima's 500, show her words and the receipt | "Every figure leads back to what she said." |
 | 8 | Passport, how each entry is supported | "It says honestly that these are self-reported. A bill or her group can support them. There is no score." |
+| 9 | Reload the page, open History again | "It is still there. It is in the database, not only on this screen." |
 
 ## The question about AI and arithmetic
 
@@ -21,8 +22,8 @@ About four minutes. Use the empty test account and invented names. Open the addr
 
 | Problem | Do this |
 |---|---|
-| Speech does not work | "Type instead" and paste the sentence. The rest of the journey is the same |
-| The AI does not answer | Use the form on the same page. It needs no AI |
+| Speech does not work | Say: "I am using the typed way now, not live speech." Then "Type instead" and paste the sentence. The rest of the journey is the same |
+| The AI does not answer | Say that this is the way without AI, and use the form on the same page |
 | No internet | Show the presentation and `docs/screenshots/`, and say that they are pictures from tests |
 
 ## What to say if asked

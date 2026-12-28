@@ -2,7 +2,7 @@
 
 Date: 2026-12-28. Times are UTC unless they say otherwise.
 
-**Status: COMPLETE WITH LIMITATIONS.** Everything I can reach was inspected. Your Windows folder and the private side of your GitHub account cannot be reached from here.
+**Status: COMPLETE WITH LIMITATIONS.** Everything I can reach was inspected. Your Windows folder cannot be reached from here.
 
 ## Which source is the right one
 
@@ -10,10 +10,10 @@ Date: 2026-12-28. Times are UTC unless they say otherwise.
 |---|---|---|
 | `sakhibiz-passport.zip` in this project | The newest complete source I have. Made on 2026-12-28 from the ZIP you uploaded | Yes, this is the base of all reports |
 | Windows folder `…\sakhibiz-passport-work\sakhibiz-passport` | Not readable from here. Your list matches this version: 17 test files with 524 tests, 6 with 101, `/api/health` present | **No.** The matching numbers suggest that it is this ZIP plus the SQL file. That is not proof |
-| GitHub `lalith-h-15/Sakhi-Bizz` | Not connected to this project, so I did not read it | **No** |
-| `https://sakhi-bizz.onrender.com` | `/api/health` answers 404, so an earlier version is online | Yes, from outside |
+| GitHub `lalith-h-15/Sakhi-Bizz` | `main`, commit `7cf4b26`, holds the ZIP of 15:57 exactly, apart from line ends in two CSV samples | Yes, 16:39 |
+| `https://sakhi-bizz.onrender.com` | Runs commit `7cf4b26` | Yes, from outside |
 
-Until the comparison is made, use the ZIP as the authoritative source. The commands in `docs/GO_LIVE_STEPS.md`, part 2, compare your folder with it and show every different file **before** anything is pushed.
+GitHub `main` is the authoritative source now.
 
 ## The file SAKHIBIZ_FINAL_LIVE_MIGRATION.sql
 

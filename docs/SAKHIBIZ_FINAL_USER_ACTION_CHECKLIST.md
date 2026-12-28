@@ -15,8 +15,8 @@ Follow `GO_LIVE_STEPS.md` from top to bottom. The database comes first.
 - [ ] `1-status.sql` (`supabase/status.sql`) before the change. Keep the result.
 - [ ] The migration, once. Then `supabase/verify.sql`: 20 lines say PASS.
 - [ ] `1-status.sql` again: the old counts and sums are the same.
-- [ ] Code pushed from `lalith-h-15`, without force. No `.env.local` in the list.
-- [ ] Render settings checked, deployed, `https://sakhi-bizz.onrender.com/api/health` shows `{"ok":true}`.
+- [ ] Repair branch pushed from `lalith-h-15`, without force, then merged.
+- [ ] Render settings checked, deployed, `https://sakhi-bizz.onrender.com/api/health?full=1` shows `"database":"ready"`.
 - [ ] "deployed" written in the thread, so that the public address can be checked.
 
 On the free plan the app sleeps after a while, and the first visit is slow. Open it a few minutes before a demo.
