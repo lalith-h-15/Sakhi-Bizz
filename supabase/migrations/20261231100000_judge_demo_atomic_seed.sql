@@ -32,6 +32,8 @@ declare
   v_lakshmi_pay_turn uuid;
   v_materials_turn uuid;
   v_import jsonb;
+  v_doc jsonb;
+  v_decision jsonb;
   v_row_id uuid;
   v_file_hash text := encode(sha256(convert_to('SYNTHETIC-judge-demo-upi.csv:' || v_today::text, 'UTF8')), 'hex');
   v_receipt_png text := 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -162,8 +164,12 @@ begin
   where (entry ->> 'itemId')::uuid = v_item_ids[9];
 
   -- 5. Attach synthetic demo PNG receipt to Priya Textiles ₹850 expense (document_supported).
-  if v_materials_turn is not null then
-    perform public.add_document(v_materials_turn, 'image/png', v_receipt_png);
+  if v_materials_turn is null then
+    raise exception 'demo_seed_document_target_missing';
+  end if;
+  v_doc := public.add_document(v_materials_turn, 'image/png', v_receipt_png);
+  if (v_doc ->> 'result') is distinct from 'added' then
+    raise exception 'demo_seed_document_failed:%', coalesce(v_doc ->> 'result', 'null');
   end if;
 
   -- 6. Import synthetic UPI statement (reconciled, unknown ₹2,000, personal, open expense, open hint).
@@ -189,23 +195,39 @@ begin
 
   -- 7. Link matched rows & classify unknown/personal rows.
   select id into v_row_id from public.statement_rows where user_id = v_user and reference = 'DEMO00000101';
-  if v_row_id is not null and v_lakshmi_pay_turn is not null then
-    perform public.decide_row(v_row_id, jsonb_build_object('do', 'link', 'turnId', v_lakshmi_pay_turn));
+  if v_row_id is null or v_lakshmi_pay_turn is null then
+    raise exception 'demo_seed_decision_target_missing:DEMO00000101';
+  end if;
+  v_decision := public.decide_row(v_row_id, jsonb_build_object('do', 'link', 'turnId', v_lakshmi_pay_turn));
+  if (v_decision ->> 'result') is distinct from 'done' then
+    raise exception 'demo_seed_decision_failed:DEMO00000101:%', coalesce(v_decision ->> 'result', 'null');
   end if;
 
   select id into v_row_id from public.statement_rows where user_id = v_user and reference = 'DEMO00000102';
-  if v_row_id is not null and v_materials_turn is not null then
-    perform public.decide_row(v_row_id, jsonb_build_object('do', 'link', 'turnId', v_materials_turn));
+  if v_row_id is null or v_materials_turn is null then
+    raise exception 'demo_seed_decision_target_missing:DEMO00000102';
+  end if;
+  v_decision := public.decide_row(v_row_id, jsonb_build_object('do', 'link', 'turnId', v_materials_turn));
+  if (v_decision ->> 'result') is distinct from 'done' then
+    raise exception 'demo_seed_decision_failed:DEMO00000102:%', coalesce(v_decision ->> 'result', 'null');
   end if;
 
   select id into v_row_id from public.statement_rows where user_id = v_user and reference = 'DEMO00000103';
-  if v_row_id is not null then
-    perform public.decide_row(v_row_id, jsonb_build_object('do', 'set', 'state', 'unknown'));
+  if v_row_id is null then
+    raise exception 'demo_seed_decision_target_missing:DEMO00000103';
+  end if;
+  v_decision := public.decide_row(v_row_id, jsonb_build_object('do', 'set', 'state', 'unknown'));
+  if (v_decision ->> 'result') is distinct from 'done' then
+    raise exception 'demo_seed_decision_failed:DEMO00000103:%', coalesce(v_decision ->> 'result', 'null');
   end if;
 
   select id into v_row_id from public.statement_rows where user_id = v_user and reference = 'DEMO00000104';
-  if v_row_id is not null then
-    perform public.decide_row(v_row_id, jsonb_build_object('do', 'set', 'state', 'personal'));
+  if v_row_id is null then
+    raise exception 'demo_seed_decision_target_missing:DEMO00000104';
+  end if;
+  v_decision := public.decide_row(v_row_id, jsonb_build_object('do', 'set', 'state', 'personal'));
+  if (v_decision ->> 'result') is distinct from 'done' then
+    raise exception 'demo_seed_decision_failed:DEMO00000104:%', coalesce(v_decision ->> 'result', 'null');
   end if;
 
   return jsonb_build_object('ok', true, 'seeded', 11, 'statementRows', 6);

@@ -68,3 +68,52 @@ it("atomically seeds the deterministic judge demo dataset and reconciles totals"
   // Real entrepreneur records remain untouched.
   expect(await count(CHITRA)).toEqual({ customers: 1, orders: 1, statement_rows: 0 });
 });
+
+it("rolls back completely when add_document returns a soft failure", async () => {
+  // Ensure pre-existing demo data is present before the failing run.
+  await asUser(pool, ALICE, (client) => client.query("select public.reset_and_seed_demo('2026-12-29'::date)"));
+  const before = await pool.query("select name from public.customers where user_id = $1 order by name", [ALICE]);
+  expect(before.rows.length).toBe(5);
+
+  const orig = await pool.query("select pg_get_functiondef('public.add_document(uuid, text, text)'::regprocedure) as def");
+  try {
+    await pool.query(
+      `create or replace function public.add_document(p_turn_id uuid, p_file_type text, p_file_base64 text) returns jsonb
+       language sql security definer set search_path = '' as $$ select '{"result":"bad_file"}'::jsonb $$`,
+    );
+    await expect(
+      asUser(pool, ALICE, (client) => client.query("select public.reset_and_seed_demo('2026-12-30'::date)")),
+    ).rejects.toThrow("demo_seed_document_failed:bad_file");
+  } finally {
+    await pool.query(orig.rows[0].def);
+  }
+
+  // Pre-existing demo data (including its original customer rows & statement rows) is fully preserved.
+  const after = await pool.query("select name from public.customers where user_id = $1 order by name", [ALICE]);
+  expect(after.rows).toEqual(before.rows);
+  expect(await count(ALICE)).toEqual({ customers: 5, orders: 4, statement_rows: 6 });
+});
+
+it("rolls back completely when decide_row returns a soft failure", async () => {
+  await asUser(pool, ALICE, (client) => client.query("select public.reset_and_seed_demo('2026-12-29'::date)"));
+  const before = await pool.query("select reference, state from public.statement_rows where user_id = $1 order by reference", [ALICE]);
+  expect(before.rows.length).toBe(6);
+
+  const orig = await pool.query("select pg_get_functiondef('public.decide_row(uuid, jsonb)'::regprocedure) as def");
+  try {
+    await pool.query(
+      `create or replace function public.decide_row(p_row_id uuid, p_choice jsonb) returns jsonb
+       language sql security definer set search_path = '' as $$ select '{"result":"refused"}'::jsonb $$`,
+    );
+    await expect(
+      asUser(pool, ALICE, (client) => client.query("select public.reset_and_seed_demo('2026-12-30'::date)")),
+    ).rejects.toThrow("demo_seed_decision_failed:DEMO00000101:refused");
+  } finally {
+    await pool.query(orig.rows[0].def);
+  }
+
+  // Pre-existing demo data is completely preserved with original statement states.
+  const after = await pool.query("select reference, state from public.statement_rows where user_id = $1 order by reference", [ALICE]);
+  expect(after.rows).toEqual(before.rows);
+  expect(await count(ALICE)).toEqual({ customers: 5, orders: 4, statement_rows: 6 });
+});
