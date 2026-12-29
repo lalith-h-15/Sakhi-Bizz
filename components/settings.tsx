@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/app/sign-in/actions";
 import type { Profile } from "@/lib/book";
-import { sendReset } from "@/lib/turn-client";
+import { sendDemoSeed, sendReset } from "@/lib/turn-client";
 import type { WordKey } from "@/lib/words";
 import { useLanguage } from "./language";
 import { ProfileForm } from "./profile-form";
@@ -12,8 +13,9 @@ import { Shell } from "./shell";
 
 export function Settings({ profile }: { profile: Profile | null }) {
   const { say, t } = useLanguage();
+  const router = useRouter();
   const [note, setNote] = useState<WordKey | null>(null);
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<"clear" | "seed" | null>(null);
   const [clearing, setClearing] = useState(false);
 
   async function clear() {
@@ -21,8 +23,19 @@ export function Settings({ profile }: { profile: Profile | null }) {
     setClearing(true);
     const ok = await sendReset();
     setClearing(false);
-    setAsking(false);
+    setAsking(null);
     setNote(ok ? "clearDone" : "saveFailed");
+    if (ok) router.refresh();
+  }
+
+  async function seed() {
+    if (clearing) return;
+    setClearing(true);
+    const ok = await sendDemoSeed();
+    setClearing(false);
+    setAsking(null);
+    setNote(ok ? "demoLoaded" : "saveFailed");
+    if (ok) router.refresh();
   }
 
   return (
@@ -49,22 +62,43 @@ export function Settings({ profile }: { profile: Profile | null }) {
         <button>{say("signOut")}</button>
       </form>
       {/* Only for accounts the owner of the database has named as demo accounts. */}
-      {profile?.canClear &&
-        (asking ? (
-          <section className="card">
-            <p>{say("clearWarning")}</p>
-            <div className="pair">
-              <button className="danger" disabled={clearing} onClick={clear}>
-                {clearing ? t.working : say("clearYes")}
-              </button>
-              <button disabled={clearing} onClick={() => setAsking(false)}>
-                {t.keepIt}
-              </button>
-            </div>
-          </section>
-        ) : (
-          <button onClick={() => setAsking(true)}>{say("clearTitle")}</button>
-        ))}
+      {profile?.canClear && (
+        <section className="card stack">
+          <h2>{say("demoTitle")}</h2>
+          {asking === "seed" ? (
+            <>
+              <p>{say("demoResetWarning")}</p>
+              <div className="pair">
+                <button className="primary" disabled={clearing} onClick={seed}>
+                  {clearing ? t.working : say("demoReset")}
+                </button>
+                <button disabled={clearing} onClick={() => setAsking(null)}>
+                  {t.keepIt}
+                </button>
+              </div>
+            </>
+          ) : (
+            <button className="primary" disabled={clearing} onClick={() => setAsking("seed")}>
+              {say(profile.hasEntries ? "demoReset" : "demoLoad")}
+            </button>
+          )}
+          {asking === "clear" ? (
+            <>
+              <p>{say("clearWarning")}</p>
+              <div className="pair">
+                <button className="danger" disabled={clearing} onClick={clear}>
+                  {clearing ? t.working : say("clearYes")}
+                </button>
+                <button disabled={clearing} onClick={() => setAsking(null)}>
+                  {t.keepIt}
+                </button>
+              </div>
+            </>
+          ) : (
+            <button disabled={clearing} onClick={() => setAsking("clear")}>{say("clearTitle")}</button>
+          )}
+        </section>
+      )}
     </Shell>
   );
 }

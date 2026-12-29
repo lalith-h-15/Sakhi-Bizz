@@ -13,6 +13,7 @@ export function SignInForm() {
       <p>{say("welcomeText")}</p>
       <Languages />
       <form action={action} className="stack form">
+        <p className="small">{say("demoHint")}</p>
         <details>
           <summary>{say("ownAccount")}</summary>
           <label htmlFor="email">{say("email")}</label>

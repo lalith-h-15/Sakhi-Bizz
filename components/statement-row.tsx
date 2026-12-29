@@ -114,7 +114,11 @@ export function StatementRowPage({ row, candidates, customers, orders, catalogue
         </section>
       ) : (
         <>
-          <p className="ask">{say(incoming ? "whatIn" : "whatOut", { amount: formatRupees(row.amountPaise), name: row.counterparty ?? say("someone") })}</p>
+          <p className="ask">
+            {row.counterparty
+              ? say(incoming ? "whatIn" : "whatOut", { amount: formatRupees(row.amountPaise), name: row.counterparty })
+              : say(incoming ? "whatInUnknown" : "whatOutUnknown", { amount: formatRupees(row.amountPaise) })}
+          </p>
           {candidates.length > 0 && (
             <section className="stack">
               <h2>{say("couldBe")}</h2>
