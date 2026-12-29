@@ -12,28 +12,31 @@
 - **Manual path:** `components/talk.tsx` (`submitTyped()` via **"Use this text"** → `understand(text, "typed")`).
 - **Shared endpoint:** `lib/turn-client.ts` (`sendTurn()`) → **`POST /api/turns`** (`app/api/turns/route.ts`).
 
-## 2. Root-Cause Diagnosis (Evidence-Based — Do NOT Guess Render Secrets)
+## 2. Root-Cause Diagnosis (Proven From Real Production `public.turns`)
 
-Because Render logs and `GEMINI_API_KEY` are not accessible in this environment, **the live failure cannot be pinned to one specific secret/status without reading Render logs or the `turns` row**, but our code audit narrowed the error `"The app is not set up correctly. Nothing was saved."` (`{ error: "setup" }`) to **one of three exact lines in `POST /api/turns` (`app/api/turns/route.ts`)**:
+Production `public.turns` (which uses column `reason`, not `error_code`) shows **all 5 latest failed submissions** recorded `reason = 'ai_setup'`:
 
-1. **Gemini API HTTP `400`, `401`, `403`, or `404` (`lib/gemini.ts:187–188`)** — e.g., invalid/expired `GEMINI_API_KEY`, model unavailable on this key's tier (`gemini-3.5-flash` / `gemini-3.5-flash-lite`), or rejected `GEMINI_BASE_URL` override.
-   - *Writes `error = 'ai_setup'` into `public.turns` and returns `502 { error: "setup" }`.*
-2. **Missing `GEMINI_API_KEY` (`app/api/turns/route.ts:134`)** — `/api/health?full=1` does **not** test `GEMINI_API_KEY`!
-   - *Previously fell into the generic `catch` block returning `500 { error: "setup" }` with no `public.turns` row written.*
-3. **Any Supabase RPC / runtime exception in `POST /api/turns` (`app/api/turns/route.ts:152–155`)** — previously masked as `500 { error: "setup" }` even though it was a database/runtime failure, not a configuration issue!
+| `input_kind` | `kind` | `reason` | Timestamp (UTC) |
+|---|---|---|---|
+| `typed` | `payment` | **`ai_setup`** | `13:33:29` |
+| `typed` | `payment` | **`ai_setup`** | `13:32:21` |
+| `voice` | `payment` | **`ai_setup`** | `13:31:51` |
+| `voice` | `payment` | **`ai_setup`** | `13:30:22` |
+| `voice` | `payment` | **`ai_setup`** | `13:29:38` |
 
-### 1-Second Live Proof Query (run read-only in Supabase SQL Editor on `iixqtklfzvirwhasruws`)
+### What this proves mathematically
+1. **`GEMINI_API_KEY` IS set (non-empty)** — if it were missing, `env("GEMINI_API_KEY")` would have thrown *before* `recordTurn(..., "failed", "ai_setup")` (`app/api/turns/route.ts:138`).
+2. **Auth, request validation, and Supabase reads/writes ALL succeeded.**
+3. **`understand()` (`lib/gemini.ts`) returned `{ ok: false, error: "setup" }`**, which happens **only** when:
+   - `GEMINI_BASE_URL` override was rejected by `resolveBaseUrl()`, **or**
+   - Gemini API returned HTTP **`400`** (e.g. `API_KEY_INVALID` / bad request), **`401`** (invalid key), **`403`** (API disabled / billing / key restriction), or **`404`** (model unavailable on this key).
 
-```sql
-select status, kind, error_code, created_at
-from public.turns
-where status = 'failed'
-order by created_at desc
-limit 5;
-```
-
-- If latest row shows **`ai_setup`** → check **Render Logs** for `Gemini failed { model, status }` (`401`/`403` = bad `GEMINI_API_KEY`; `404` = model unavailable on your key; `400` = request field/tier mismatch).
-- If **no new row** was added when you clicked "Use this text" → check **Render Logs** for `Turn route missing GEMINI_API_KEY` or `Turn route failed`.
+### Exact remaining external check (Render Logs — no access from this environment)
+Look at the **`Gemini failed`** line in Render → `sakhi-bizz` → **Logs** (after deploying this branch, it now includes Google's safe enum `code` and `reason` + ISO `at`, never `error.message` or user text):
+- `status: 400`, `reason: API_KEY_INVALID` or `status: 401` → replace `GEMINI_API_KEY` in Render Environment with a valid AI Studio key.
+- `status: 403` → enable the Generative Language API / check billing or key restrictions.
+- `status: 404` → model `gemini-3.5-flash` / `gemini-3.5-flash-lite` unavailable on this key.
+- `status: 400` without `API_KEY_INVALID` → unsupported parameter/schema on your key's tier (paste only the `code` / `reason` / `model` / `status` from Render Logs).
 
 ## 3. Code Fix Implemented (Minimal & Strictly Scoped)
 

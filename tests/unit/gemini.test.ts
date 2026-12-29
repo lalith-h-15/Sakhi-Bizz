@@ -65,10 +65,12 @@ describe("understand", () => {
   it.each([[400, "setup"], [403, "setup"], [404, "setup"], [429, "busy"], [500, "unavailable"], [503, "unavailable"]])(
     "maps status %i to %s and logs neither her words nor the key",
     async (status, error) => {
-      stubFetch(async () => Response.json({ error: { message: input.text } }, { status }));
+      stubFetch(async () => Response.json({ error: { status: "INVALID_ARGUMENT", message: input.text, details: [{ reason: "API_KEY_INVALID" }] } }, { status }));
       expect(await understand(input)).toEqual({ ok: false, error });
       const logged = JSON.stringify(vi.mocked(console.error).mock.calls);
       expect(logged).toContain(String(status));
+      expect(logged).toContain("INVALID_ARGUMENT");
+      expect(logged).toContain("API_KEY_INVALID");
       expect(logged).not.toMatch(/ಮೀನಾ|secret-key/);
     },
   );
