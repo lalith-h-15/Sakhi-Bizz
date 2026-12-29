@@ -247,12 +247,10 @@ describe("receipts, evidence and other accounts", () => {
     expect(await issue(payment!.turnId)).toEqual({ result: "reversed" });
   });
 
-  it("only says that a document is there when there is one, and lets only a named SHG attest", async () => {
+  it("only says that a document is there when there is one, and closes attesting without a look at the entry", async () => {
     const [entry] = await save([FIVE[0]!]);
     const turn = entry!.turnId;
     expect((await call(ALICE, "passport", { p_from: TODAY, p_to: TODAY })).evidence).toEqual({ self_reported: 1, document_supported: 0, reconciled: 0, shg_attested: 0 });
-    expect(await call(ALICE, "attest_entry", { p_turn_id: turn })).toEqual({ result: "not_found" });
-    expect(await call(BINDU, "attest_entry", { p_turn_id: turn })).toEqual({ result: "not_found" });
     expect(await call(BINDU, "add_document", { p_turn_id: turn, p_file_type: "image/png", p_file_base64: "aGk=" })).toEqual({ result: "not_found" });
     expect(await call(ALICE, "add_document", { p_turn_id: turn, p_file_type: "image/png", p_file_base64: "aGk=" })).toEqual({ result: "added" });
     const detail = await call(ALICE, "entry_detail", { p_turn_id: turn });
@@ -260,10 +258,9 @@ describe("receipts, evidence and other accounts", () => {
     expect(await call(ALICE, "document_file", { p_evidence_id: detail.proofs[0].id })).toEqual({ type: "image/png", base64: "aGk=" });
     expect(await call(BINDU, "document_file", { p_evidence_id: detail.proofs[0].id })).toBeNull();
 
-    await pool.query("insert into private.shg_attesters (member_id, attester_id) values ($1, $2) on conflict do nothing", [ALICE, BINDU]);
-    expect(await call(BINDU, "attest_entry", { p_turn_id: turn })).toEqual({ result: "attested" });
-    await pool.query("delete from private.shg_attesters");
-    expect((await call(ALICE, "passport", { p_from: TODAY, p_to: TODAY })).evidence).toEqual({ self_reported: 0, document_supported: 1, reconciled: 0, shg_attested: 1 });
+    // Attesting without having been shown the entry is closed, even to someone named. passports.test.ts covers the way it works now.
+    await expect(call(ALICE, "attest_entry", { p_turn_id: turn })).rejects.toThrow(/permission denied/);
+    await expect(call(BINDU, "attest_entry", { p_turn_id: turn })).rejects.toThrow(/permission denied/);
   });
 
   it("shows another user nothing, anywhere", async () => {

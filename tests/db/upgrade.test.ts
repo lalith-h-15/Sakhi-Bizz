@@ -1,5 +1,5 @@
 // The project that is online already has the first four migrations and real records.
-// This applies the fifth one on top of such records and checks that every figure stays the same.
+// This applies the newer ones on top of such records and checks that every figure stays the same.
 import { readdir, readFile } from "node:fs/promises";
 import pg from "pg";
 import { expect, inject, it } from "vitest";
@@ -19,7 +19,7 @@ it("adds the business book to a database in use without changing a record or a f
     // The roles belong to the whole server and are already there.
     await pool.query((await readFile(new URL("./supabase-stub.sql", import.meta.url), "utf8")).replaceAll(/^create role .*$/gm, ""));
     const files = (await readdir(new URL("../../supabase/migrations/", import.meta.url))).toSorted();
-    expect(files).toHaveLength(5);
+    expect(files).toHaveLength(6);
     for (const file of files.slice(0, 4)) await pool.query(await read(`migrations/${file}`));
     await pool.query("insert into auth.users (id) values ($1), ($2)", [ALICE, CHITRA]);
     await pool.query("insert into private.demo_users (user_id) values ($1)", [ALICE]);
@@ -59,18 +59,33 @@ it("adds the business book to a database in use without changing a record or a f
     await pay(5_000);
     expect(await call(CHITRA, "business_report", { p_from: indiaToday(), p_to: indiaToday() })).toMatchObject({ receivedPaise: 5_000, duePaise: 65_000 });
 
+    // The sixth one, on top of records the fifth one made.
+    const all = async () => ({ rows: await rows(), owed: await owed(), report: await call(CHITRA, "business_report", { p_from: "2026-01-01", p_to: indiaToday() }), history: await call(CHITRA, "entry_history"), today: await call(CHITRA, "today_summary") });
+    const then = await all();
+    await pool.query(await read(`migrations/${files[5]}`));
+    expect(await all()).toEqual(then);
+    // The code that is online now goes on working until the new code is there.
+    await pay(1_000);
+    await call(CHITRA, "save_profile", { p_owner_name: "Chitra", p_business_name: "", p_language: "kn" });
+    expect(await call(CHITRA, "my_profile")).toMatchObject({ ownerName: "Chitra", language: "kn", entryPreference: "voice", practice: false, hasEntries: true });
+    expect(await call(CHITRA, "business_analytics", { p_from: "2026-02-01", p_to: "2026-02-28" })).toMatchObject({ salesPaise: 90_000, orderCount: 1, averagePaise: 90_000 });
+
     // Emptying the demo account takes its invented records away and nothing of anyone else.
     await call(ALICE, "reset_demo");
     expect((await pool.query("select user_id, count(*) as n from public.customers group by 1")).rows).toEqual([{ user_id: CHITRA, n: 1 }]);
     await expect(call(CHITRA, "reset_demo")).rejects.toThrow("not a demo user");
 
     const checks = (await pool.query(await read("verify.sql"))).rows as { n: number; what: string; result: string }[];
-    expect(checks).toHaveLength(20);
+    expect(checks).toHaveLength(22);
     expect(checks.filter(({ result }) => result !== "PASS")).toEqual([]);
 
     // Running it twice stops at once and changes nothing.
-    await expect(pool.query(await read(`migrations/${files[4]}`))).rejects.toThrow(/already exists/);
-    await pool.query("rollback").catch(() => {});
+    for (const file of files.slice(4)) {
+      const again = await pool.connect();
+      await expect(again.query(await read(`migrations/${file}`))).rejects.toThrow(/already exists/);
+      await again.query("rollback");
+      again.release();
+    }
   } finally {
     await pool.end();
     await server.query("drop database if exists upgraded with (force)");
