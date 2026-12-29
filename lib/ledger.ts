@@ -145,12 +145,22 @@ const todaySchema = z.object({
 });
 export type TodaySummary = z.infer<typeof todaySchema>;
 
+/** Error raised when a PostgreSQL RPC fails. Preserves the SQLSTATE code without leaking record data. */
+export class DatabaseError extends Error {
+  readonly code: string;
+  constructor(name: string, code: string) {
+    super(`Database function ${name} failed (${code || "no code"})`);
+    this.name = "DatabaseError";
+    this.code = code;
+  }
+}
+
 /** Runs one database function as the signed-in user and checks the shape of its answer. */
 export async function call<T>(schema: z.ZodType<T>, name: string, args?: Record<string, unknown>): Promise<T> {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc(name, args);
   // The code alone, because the message can quote what was being saved.
-  if (error) throw new Error(`Database function ${name} failed (${error.code || "no code"})`);
+  if (error) throw new DatabaseError(name, error.code || "");
   return schema.parse(data);
 }
 

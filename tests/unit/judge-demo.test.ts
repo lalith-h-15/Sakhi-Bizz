@@ -35,6 +35,7 @@ vi.mock("@/lib/ledger", async (importOriginal) => {
 import { POST as resetPost } from "@/app/api/demo/reset/route";
 import { POST as seedPost } from "@/app/api/demo/seed/route";
 import { JUDGE_DEMO_SUMMARY } from "@/lib/demo-seed";
+import { DatabaseError } from "@/lib/ledger";
 import { WORD_TABLE } from "@/lib/words";
 
 beforeEach(() => {
@@ -51,8 +52,15 @@ describe("judge demo API isolation and reconciliation", () => {
     expect(await res.json()).toEqual({ error: "signed_out" });
   });
 
-  it("refuses non-demo real entrepreneur seed calls with 403", async () => {
-    state.seedError = Object.assign(new Error("not a demo user"), { code: "42501" });
+  it("refuses non-demo real entrepreneur seed calls with 403 for DatabaseError(42501)", async () => {
+    state.seedError = new DatabaseError("reset_and_seed_demo", "42501");
+    const res = await seedPost();
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "not_demo" });
+  });
+
+  it("refuses non-demo real entrepreneur seed calls with 403 for wrapped (42501) Error message", async () => {
+    state.seedError = new Error("Database function reset_and_seed_demo failed (42501)");
     const res = await seedPost();
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "not_demo" });
@@ -64,8 +72,22 @@ describe("judge demo API isolation and reconciliation", () => {
     expect(await res.json()).toEqual({ ok: true, seeded: 11, statementRows: 6 });
   });
 
-  it("refuses non-demo real entrepreneur reset calls with 403", async () => {
-    state.resetError = Object.assign(new Error("not a demo user"), { code: "42501" });
+  it("returns 500 on unexpected non-auth seed failures", async () => {
+    state.seedError = new DatabaseError("reset_and_seed_demo", "23505");
+    const res = await seedPost();
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "setup" });
+  });
+
+  it("refuses non-demo real entrepreneur reset calls with 403 for DatabaseError(42501)", async () => {
+    state.resetError = new DatabaseError("reset_demo", "42501");
+    const res = await resetPost();
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "not_demo" });
+  });
+
+  it("refuses non-demo real entrepreneur reset calls with 403 for wrapped (42501) Error message", async () => {
+    state.resetError = new Error("Database function reset_demo failed (42501)");
     const res = await resetPost();
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "not_demo" });
