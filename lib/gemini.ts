@@ -162,6 +162,21 @@ export async function understand(input: Input): Promise<UnderstandResult> {
   return second.ok ? second : { ok: false, error: second.error };
 }
 
+const SAFE_CODE = /^[A-Z][A-Z0-9_]{0,60}$/;
+
+/** Reads only Google's structured enum status/reason codes (never message text, which may echo input or keys). */
+async function safeErrorMeta(response: Response): Promise<{ code?: string; reason?: string }> {
+  try {
+    const body = (await response.json()) as { error?: { status?: unknown; details?: { reason?: unknown }[] } };
+    const status = typeof body?.error?.status === "string" && SAFE_CODE.test(body.error.status) ? body.error.status : undefined;
+    const rawReason = body?.error?.details?.find((d) => typeof d?.reason === "string" && SAFE_CODE.test(d.reason))?.reason;
+    const reason = typeof rawReason === "string" ? rawReason : undefined;
+    return { ...(status && { code: status }), ...(reason && { reason }) };
+  } catch {
+    return {};
+  }
+}
+
 async function attempt(baseUrl: string, index: 0 | 1, input: Input): Promise<{ ok: true; said: Said } | { ok: false; error: Failure; tryNext: boolean }> {
   const model = MODELS[index];
   try {
@@ -181,8 +196,9 @@ async function attempt(baseUrl: string, index: 0 | 1, input: Input): Promise<{ o
       signal: AbortSignal.timeout(TIMEOUT_MS[index]),
     });
     if (!response.ok) {
-      // Only the status. Google's message can quote her words.
-      console.error("Gemini failed", { model, status: response.status });
+      // Log only status and Google enum codes — never error.message, which can quote her words.
+      const meta = await safeErrorMeta(response);
+      console.error("Gemini failed", { model, status: response.status, ...meta, at: new Date().toISOString() });
       if (response.status === 429) return { ok: false, error: "busy", tryNext: true };
       if ([400, 401, 403].includes(response.status)) return { ok: false, error: "setup", tryNext: false };
       return { ok: false, error: response.status === 404 ? "setup" : "unavailable", tryNext: true };

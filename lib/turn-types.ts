@@ -76,7 +76,7 @@ export type TurnReply =
   | { state: "batch_aside"; batch: Batch | null; unclear: string[]; full: boolean }
   | { state: "batch_changed"; batch: Batch | null };
 
-export type TurnError = "ai_busy" | "ai_failed" | "setup" | "signed_out" | "bad_input" | "offline" | "changed";
+export type TurnError = "ai_busy" | "ai_failed" | "setup" | "save_failed" | "signed_out" | "bad_input" | "offline" | "changed";
 
 export const REVERSAL_REASONS = ["wrong_amount", "wrong_customer", "wrong_order", "duplicate", "mistake"] as const;
 export type ReversalReason = (typeof REVERSAL_REASONS)[number];

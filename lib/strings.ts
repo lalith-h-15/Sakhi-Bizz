@@ -1,4 +1,4 @@
-import type { Language } from "./languages";
+﻿import type { Language } from "./languages";
 import { formatRupees } from "./money";
 import type { SpeechError } from "./speech-errors";
 import type { Choice, Question, ReversalReason, TurnError } from "./turn-types";
@@ -135,6 +135,7 @@ export const STRINGS: Record<Language, Strings> = {
       ai_busy: "The AI service has reached its limit. Try again in a while.",
       ai_failed: "I could not understand that just now.",
       setup: "The app is not set up correctly.",
+      save_failed: "Could not reach your records right now. Please try again.",
       signed_out: "Please sign in again.",
       bad_input: "That text is too long or empty.",
       offline: "I could not connect. Check your internet.",
@@ -254,6 +255,7 @@ export const STRINGS: Record<Language, Strings> = {
       ai_busy: "AI सेवा की सीमा पूरी हो गई है। थोड़ी देर बाद कोशिश कीजिए।",
       ai_failed: "अभी मैं यह समझ नहीं पाई।",
       setup: "ऐप ठीक से सेट नहीं है।",
+      save_failed: "अभी आपके खाते से जुड़ नहीं पाई। फिर से कोशिश कीजिए।",
       signed_out: "फिर से साइन इन कीजिए।",
       bad_input: "लिखा हुआ बहुत लंबा या ख़ाली है।",
       offline: "कनेक्ट नहीं हुआ। इंटरनेट देखिए।",
@@ -373,6 +375,7 @@ export const STRINGS: Record<Language, Strings> = {
       ai_busy: "AI ಸೇವೆಯ ಮಿತಿ ಮುಗಿದಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.",
       ai_failed: "ಈಗ ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ.",
       setup: "ಆ್ಯಪ್ ಸರಿಯಾಗಿ ಸೆಟ್ ಆಗಿಲ್ಲ.",
+      save_failed: "ಈಗ ನಿಮ್ಮ ದಾಖಲೆಗಳಿಗೆ ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       signed_out: "ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
       bad_input: "ಬರಹ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ ಅಥವಾ ಖಾಲಿ ಇದೆ.",
       offline: "ಸಂಪರ್ಕ ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ನೋಡಿ.",

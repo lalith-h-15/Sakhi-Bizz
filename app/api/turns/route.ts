@@ -112,7 +112,10 @@ export async function POST(request: Request) {
     if (!parsed.success) return fail("bad_input", 400);
     const said = parsed.data;
 
-    let [open, book, context] = await Promise.all([openConversation(), paymentBook(), batchContext()]);
+    let [open, book, context] = await Promise.all([openConversation(), paymentBook(), batchContext()]).catch((error) => {
+      console.error("Turn route failed reading records", { name: error instanceof Error ? error.name : "unknown" });
+      throw Object.assign(new Error("records_unavailable"), { code: "save_failed" });
+    });
 
     if ("choice" in said) {
       const current = open?.id === said.step.id && open.version === said.step.version ? open : null;
@@ -128,18 +131,30 @@ export async function POST(request: Request) {
     if (context.batch) open = null;
     let heard: Extraction | null = open && readSimply(input.text, open, book);
     if (!heard) {
+      let apiKey: string;
+      try {
+        apiKey = env("GEMINI_API_KEY");
+      } catch {
+        console.error("Turn route missing GEMINI_API_KEY");
+        return fail("setup", 500);
+      }
       const ai = await understand({
         text: input.text,
         context: contextOf(open),
-        apiKey: env("GEMINI_API_KEY"),
+        apiKey,
         baseUrl: process.env.GEMINI_BASE_URL,
       });
       if (!ai.ok) {
-        await recordTurn(input, "failed", `ai_${ai.error}`);
+        await recordTurn(input, "failed", `ai_${ai.error}`).catch((error) => {
+          console.error("Could not record failed turn", { name: error instanceof Error ? error.name : "unknown" });
+        });
         return fail(ai.error === "busy" ? "ai_busy" : ai.error === "setup" ? "setup" : "ai_failed", 502);
       }
       // The AI can take seconds. Money may have moved meanwhile.
-      [book, context] = await Promise.all([paymentBook(), batchContext()]);
+      [book, context] = await Promise.all([paymentBook(), batchContext()]).catch((error) => {
+        console.error("Turn route failed refreshing records", { name: error instanceof Error ? error.name : "unknown" });
+        throw Object.assign(new Error("records_unavailable"), { code: "save_failed" });
+      });
       heard = context.batch ? null : talksAbout(ai.said, open, book);
       if (!heard) return await onList(input, ai.said, open, context, said.again === true);
     }
@@ -151,6 +166,6 @@ export async function POST(request: Request) {
     return (await take(input, open, hear(open, heard, book))) ?? fail("changed", 409, viewOf(await openConversation()));
   } catch (error) {
     console.error("Turn route failed", { name: error instanceof Error ? error.name : "unknown" });
-    return fail("setup", 500);
+    return fail("save_failed", 500);
   }
 }
