@@ -32,7 +32,7 @@ type View =
 /** Errors that happen before there is a recording to send. */
 const MIC_ERRORS = new Set<SpeechError>(["mic_blocked", "mic_missing", "mic_busy", "record_failed", "too_short", "silent"]);
 
-export function Talk({ initial, initialBatch, today, isNew }: { initial: Open | null; initialBatch: Batch | null; today: string; isNew: boolean }) {
+export function Talk({ initial, initialBatch, today, isNew, way }: { initial: Open | null; initialBatch: Batch | null; today: string; isNew: boolean; way: "voice" | "text" | "assisted" }) {
   const { language, t, say } = useLanguage();
   const [view, setView] = useState<View>({ kind: "ready" });
   const [waiting, setWaiting] = useState<Open | null>(initial);
@@ -48,7 +48,7 @@ export function Talk({ initial, initialBatch, today, isNew }: { initial: Open | 
   const [deciding, setDeciding] = useState(false);
   const [heard, setHeard] = useState<string | null>(null);
   const [clip, setClip] = useState<{ blob: Blob; url: string } | null>(null);
-  const [typing, setTyping] = useState(false);
+  const [typing, setTyping] = useState(way === "text");
   const [draft, setDraft] = useState("");
   // A ref, because two fast taps can both arrive before React re-renders.
   const working = useRef(false);
@@ -317,6 +317,11 @@ export function Talk({ initial, initialBatch, today, isNew }: { initial: Open | 
     <Shell page="talk" disabled={busy}>
       {isNew && view.kind === "ready" && !waiting && !batch && <p className="start-here">{say("emptyStart")}</p>}
 
+      {way === "assisted" && !waiting && !batch && (
+        <Link className="button primary big" href="/assist" prefetch={false}>
+          {say("assistStart")}
+        </Link>
+      )}
       {!small && mic}
 
       {view.kind === "ready" && phase === "idle" && !typing && !writing && !waiting && !batch && (
@@ -497,9 +502,16 @@ export function Talk({ initial, initialBatch, today, isNew }: { initial: Open | 
       {small && mic}
 
       {!busy && !typing && !writing && (
-        <div className="pair">
-          <button onClick={() => setTyping(true)}>{t.typeInstead}</button>
-          <button onClick={() => setWriting(true)}>{say("fillForm")}</button>
+        <div className="stack">
+          <div className="pair">
+            <button onClick={() => setTyping(true)}>{t.typeInstead}</button>
+            <button onClick={() => setWriting(true)}>{say("fillForm")}</button>
+          </div>
+          {way !== "assisted" && (
+            <Link className="button" href="/assist" prefetch={false}>
+              {say("assistStart")}
+            </Link>
+          )}
         </div>
       )}
       {writing && (

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { EntryDetail } from "@/lib/book";
+import { showQuantity } from "@/lib/catalogue";
 import { showDay, showTime } from "@/lib/dates";
 import { formatRupees } from "@/lib/money";
 import { shrinkPhoto } from "@/lib/shrink-photo";
@@ -12,6 +13,7 @@ import type { WordKey } from "@/lib/words";
 import { Download } from "./download";
 import { Entries, entryTitle } from "./entries";
 import { useLanguage } from "./language";
+import { ReviewLog } from "./share";
 import { Shell } from "./shell";
 
 const EVENT_WORDS: Record<string, WordKey> = {
@@ -65,6 +67,22 @@ export function EntryPage({ entry }: { entry: EntryDetail }) {
               <dd>{formatRupees(entry.beforePaise)}</dd>
             </>
           )}
+          {entry.quantityMilli !== null && (
+            <>
+              <dt>{say("f_quantity")}</dt>
+              <dd>
+                {showQuantity(entry.quantityMilli)} {entry.listed && say(`unit_${entry.listed.unit}`)}
+              </dd>
+            </>
+          )}
+          {entry.listed?.pricePaise != null && (
+            <>
+              <dt>{say("listPriceThen")}</dt>
+              <dd>
+                {formatRupees(entry.listed.pricePaise)} {say(`per_${entry.listed.unit}`)}
+              </dd>
+            </>
+          )}
           {entry.method && (
             <>
               <dt>{say("f_method")}</dt>
@@ -94,8 +112,17 @@ export function EntryPage({ entry }: { entry: EntryDetail }) {
       </section>
 
       <section className="card">
-        <h2>{say("youSaid")}</h2>
-        <p className="transcript">{entry.said || say("byForm")}</p>
+        <h2>{say("whereFrom")}</h2>
+        <p>{say(`from_${entry.inputKind}`)}</p>
+        {entry.said && <p className="transcript">{entry.said}</p>}
+        {entry.matched && (
+          <p>
+            <Link href={`/statements/${entry.matched.rowId}`} prefetch={false}>
+              {say("matchedRow", { file: entry.matched.fileName })}
+            </Link>
+            <span className="small line">{[entry.matched.counterparty, entry.matched.reference, showDay(entry.matched.on, language)].filter(Boolean).join(", ")}</span>
+          </p>
+        )}
       </section>
 
       {entry.kind !== "customer" && (
@@ -125,6 +152,13 @@ export function EntryPage({ entry }: { entry: EntryDetail }) {
               {say(note)}
             </p>
           )}
+        </section>
+      )}
+
+      {entry.reviews.length > 0 && (
+        <section className="card">
+          <h2>{say("whatReviewer")}</h2>
+          <ReviewLog lines={entry.reviews} />
         </section>
       )}
 

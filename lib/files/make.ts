@@ -48,6 +48,7 @@ export function reportPdf(report: Report, profile: Profile, language: Language, 
   const say = words(language);
   const pdf = new Pdf();
   pdf.header(say(reportTitle(report)), [...owner(profile), oneOrMore(report, language)]);
+  if (profile.practice) pdf.stamp(say("practiceFile"));
   if (report.entryCount === 0) pdf.text(say("r_empty"), { size: 12 });
   pdf.facts(reportRows(report, say, language).map((row) => ({ name: say(row.name), value: shown(row), help: row.help, strong: row.strong })));
   reportTables(pdf, report, say, language, true);
@@ -75,6 +76,7 @@ export function passportPdf(passport: Passport, profile: Profile, language: Lang
   const { report } = passport;
   const pdf = new Pdf();
   pdf.header(say("passport"), [...owner(profile), oneOrMore(report, language)]);
+  if (profile.practice) pdf.stamp(say("practiceFile"));
   pdf.text(say("passportNot"), { size: 11, weight: 700 });
   pdf.gap(6);
   pdf.facts([
@@ -98,6 +100,7 @@ export function receiptPdf(receipt: Receipt, language: Language, now = new Date(
   const refund = entry.kind === "refund";
   const pdf = new Pdf();
   pdf.header(say(refund ? "refundReceipt" : "receipt"), [...owner(profile), `${say("receiptNo")}: ${number}`]);
+  if (profile.practice) pdf.stamp(say("practiceFile"));
   pdf.gap(6);
   pdf.text(formatRupees(entry.amountPaise), { size: 30, weight: 700 });
   pdf.gap(10);
@@ -149,6 +152,7 @@ export function entriesPdf(entries: Entry[], cut: boolean, title: string, lines:
   const say = words(language);
   const pdf = new Pdf();
   pdf.header(title, [...owner(profile), ...lines]);
+  if (profile.practice) pdf.stamp(say("practiceFile"));
   if (cut) pdf.text(say("cut", { n: entries.length }), { weight: 700 });
   if (entries.length === 0) pdf.text(say("noHistory"), { size: 12 });
   else entryTable(pdf, entries, say, language, true);
@@ -172,6 +176,7 @@ export function customerPdf(customer: CustomerDetail, entries: Entry[], cut: boo
   const say = words(language);
   const pdf = new Pdf();
   pdf.header(say("statement"), [...owner(profile), `${say("col_customer")}: ${customer.note ? `${customer.name}, ${customer.note}` : customer.name}`]);
+  if (profile.practice) pdf.stamp(say("practiceFile"));
   pdf.facts([
     { name: say("totalOrdered"), value: formatRupees(customer.orderedPaise), strong: true },
     { name: say("r_received"), value: formatRupees(customer.receivedPaise), strong: true },

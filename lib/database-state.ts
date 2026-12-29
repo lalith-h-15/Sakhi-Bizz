@@ -20,7 +20,7 @@ export async function databaseState(now = Date.now()): Promise<DatabaseState> {
 
 async function ask(): Promise<DatabaseState> {
   try {
-    const response = await fetch(new URL("/rest/v1/batches?select=id&limit=1", env("SUPABASE_URL")), {
+    const response = await fetch(new URL("/rest/v1/statement_rows?select=id&limit=1", env("SUPABASE_URL")), {
       headers: { apikey: env("SUPABASE_PUBLISHABLE_KEY") },
       cache: "no-store",
       signal: AbortSignal.timeout(5_000),

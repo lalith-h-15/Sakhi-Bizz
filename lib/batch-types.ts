@@ -1,3 +1,4 @@
+import type { Unit } from "./catalogue";
 import type { Category, EventKind, Method } from "./events";
 
 /** One event as she can see and change it. Amounts are paise and days are Indian business days. */
@@ -6,6 +7,8 @@ export type BookEvent = {
   name: string | null;
   latin: string | null;
   item: string | null;
+  /** Thousandths. Missing or null when she did not say how many. */
+  quantityMilli?: number | null;
   amountPaise: number | null;
   isAdvance: boolean;
   /** Null when she said a day that could not be worked out. */
@@ -35,6 +38,8 @@ export type BatchChoice =
   | { leaveOut: true }
   | { business: true }
   | { paidSale: { item: string; amountPaise: number } }
+  /** From her price list, with what it costs in this quantity. */
+  | { listed: { name: string; paise: number } }
   | { refundOrder: { item: string; leftPaise: number } };
 
 export type BatchItem = {
@@ -43,6 +48,8 @@ export type BatchItem = {
   who: { label: string; isNew: boolean } | null;
   /** The order this belongs to. */
   order: string | null;
+  /** What it is on her price list, and what it costs there on that day. */
+  listed?: { name: string; unit: Unit; paise: number | null } | null;
   /** What the records will say after everything ready on this list is saved. Worked out by code. */
   balanceAfterPaise: number | null;
   /** The part of a payment that belongs to no order. */

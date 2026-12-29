@@ -19,5 +19,5 @@ export default async function Home() {
   ]);
   if (profile && !profile.language && !profile.hasEntries && !waiting && !context?.batch) return <Welcome />;
   const batch = context && openBatch(context);
-  return <Talk initial={batch ? null : waiting} initialBatch={batch} today={context?.today ?? indiaToday()} isNew={profile?.hasEntries === false} />;
+  return <Talk initial={batch ? null : waiting} initialBatch={batch} today={context?.today ?? indiaToday()} isNew={profile?.hasEntries === false} way={profile?.entryPreference ?? "voice"} />;
 }

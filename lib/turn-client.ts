@@ -54,7 +54,7 @@ export async function sendReversal(entry: Entry, reason: ReversalReason): Promis
 
 type Place = { id: string; version: number };
 /** What she filled in. The name decides the customer, unless she picked one herself. */
-export type FormEvent = Pick<BookEvent, "type" | "name" | "item" | "amountPaise" | "on" | "dueOn" | "category" | "method">;
+export type FormEvent = Pick<BookEvent, "type" | "name" | "item" | "amountPaise" | "on" | "dueOn" | "category" | "method" | "quantityMilli">;
 export type BatchWish =
   | { action: "add"; batch: Place | null; event: FormEvent; advancePaise: number | null; customerId: string | null }
   | { action: "edit"; batch: Place; id: string; event: FormEvent; customerId: string | null }

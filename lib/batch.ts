@@ -1,4 +1,5 @@
 import type { BatchChoice, BatchItem, BatchQuestion, BookEvent } from "./batch-types";
+import { findListed, linePrice, readQuantity, type Unit } from "./catalogue";
 import { comingDay, pastDay, type Day } from "./dates";
 import type { EventKind, Said, SaidEvent } from "./events";
 import { rupeesToPaise } from "./money";
@@ -10,7 +11,9 @@ import { findCustomers, findOrders, label, soundsAlike, words } from "./resolve"
 export type ContextCustomer = { id: string; name: string; note: string | null; aliases: string[]; advancePaise: number };
 export type ContextOrder = { id: string; customerId: string; item: string; totalPaise: number; paidPaise: number; balancePaise: number; status: "open" | "done" | "cancelled" };
 export type Recent = { kind: string; customerId: string | null; amountPaise: number | null; on: string; item: string | null; category: string | null; at: string };
-export type Book = { today: Day; customers: ContextCustomer[]; orders: ContextOrder[]; recent: Recent[] };
+/** One line of her price list. The newest price comes first. */
+export type ContextListed = { id: string; name: string; otherNames: string | null; unit: Unit; prices: { paise: number; from: Day }[] };
+export type Book = { today: Day; customers: ContextCustomer[]; orders: ContextOrder[]; recent: Recent[]; catalogue?: ContextListed[] };
 
 /** Her answers so far. They are kept apart from what she said, so a changed record asks again instead of guessing. */
 export type Picks = {
@@ -24,6 +27,10 @@ export type Picks = {
   most?: true;
   another?: true;
   business?: true;
+  /** Something on her price list. */
+  listedId?: string;
+  /** She took the price from the list. */
+  listPrice?: true;
 };
 type Pick = Picks | { drop: true } | { sale: true };
 
@@ -44,6 +51,8 @@ export type Post = {
   dueOn: Day | null;
   method: BookEvent["method"];
   category: BookEvent["category"];
+  catalogueItemId?: string | null;
+  quantityMilli?: number | null;
 };
 
 export type StoredItem = {
@@ -75,6 +84,7 @@ export function readEvents(events: SaidEvent[], said: string, inputKind: StoredI
       name: NEEDS_CUSTOMER(heard.type) ? clean(heard.customer_name ?? heard.customer_name_latin) : null,
       latin: NEEDS_CUSTOMER(heard.type) ? clean(heard.customer_name_latin) : null,
       item: clean(heard.item),
+      ...(heard.type === "order" && { quantityMilli: readQuantity(heard.quantity) }),
       amountPaise: heard.amount_rupees === null ? null : rupeesToPaise(heard.amount_rupees),
       isAdvance: heard.type === "payment" && heard.is_advance,
       on: pastDay(heard.day_said, today),
@@ -112,7 +122,8 @@ export function resolveBatch(items: StoredItem[], book: Book): Resolved[] {
   return items.map((item) => answers.get(item.id)!);
 
   function resolve(item: StoredItem): Resolved {
-    const { event, picks } = item;
+    const { picks } = item;
+    let { event } = item;
     let person: Person | null = null;
     const view = (more: Partial<BatchItem> = {}): BatchItem => ({
       id: item.id, event, who: person && { label: person.label, isNew: person.isNew },
@@ -132,6 +143,28 @@ export function resolveBatch(items: StoredItem[], book: Book): Resolved[] {
     }
     const name = person?.label ?? "";
     if (event.on === null) return ask({ ask: "day" });
+    // Her price list can say what it is, and offer a price. It never fills in an amount without her tap.
+    let listed: BatchItem["listed"] = null;
+    let listedId: string | null = null;
+    if (event.type === "order" && event.item) {
+      const on = event.on;
+      const milli = event.quantityMilli ?? 1000;
+      const priced = (book.catalogue ?? []).map((one) => {
+        const price = one.prices.find(({ from }) => from <= on)?.paise ?? null;
+        return { ...one, paise: price === null ? null : linePrice(price, milli) };
+      });
+      const fitting = findListed(event.item, priced);
+      const chosen = priced.find(({ id }) => id === picks.listedId) ?? (fitting.length === 1 ? fitting[0] : fitting.filter(({ paise }) => paise !== null && paise === event.amountPaise).length === 1 ? fitting.find(({ paise }) => paise === event.amountPaise) : undefined);
+      if (chosen) {
+        listed = { name: chosen.name, unit: chosen.unit, paise: chosen.paise };
+        listedId = chosen.id;
+        if (event.amountPaise === null && picks.listPrice && chosen.paise) event = { ...event, amountPaise: chosen.paise };
+      }
+      if (event.amountPaise === null) {
+        const offers = (chosen ? [chosen] : fitting).filter((one) => one.paise !== null && one.paise > 0);
+        return ask({ ask: "amount" }, offers.map((one) => ({ show: { listed: { name: one.name, paise: one.paise! } }, pick: { listedId: one.id, listPrice: true } })), { listed });
+      }
+    }
     if (NEEDS_AMOUNT(event.type) && event.amountPaise === null) return ask({ ask: "amount" });
     if ((event.type === "order" || (event.type === "expense" && event.category === "other")) && !event.item) return ask({ ask: "item" });
     if (event.type === "expense" && event.purpose !== "business" && !picks.business) {
@@ -142,17 +175,18 @@ export function resolveBatch(items: StoredItem[], book: Book): Resolved[] {
       const same = (kind: string, amount: number | null, on: string, what: string | null, category: string | null) =>
         kind === event.type && (kind !== "expense" || category === event.category) && amount === event.amountPaise && on === event.on && (!what || !event.item || words(what).join() === words(event.item).join());
       const saved = book.recent.find((entry) => same(entry.kind, entry.amountPaise, entry.on, entry.item, entry.category) && entry.customerId === (person?.id ?? null) && !person?.isNew);
-      const listed = seen.some((entry) => same(entry.event.type, entry.event.amountPaise, entry.event.on!, entry.event.item, entry.event.category) && entry.person === (person?.ref ?? null));
-      if (saved || listed) {
+      const onThisList = seen.some((entry) => same(entry.event.type, entry.event.amountPaise, entry.event.on!, entry.event.item, entry.event.category) && entry.person === (person?.ref ?? null));
+      if (saved || onThisList) {
         return ask({ ask: "duplicate", savedAt: saved?.at ?? null }, [{ show: { another: true }, pick: { another: true } }, { show: { leaveOut: true }, pick: { drop: true } }]);
       }
     }
 
     const post: Post = {
-      kind: event.type, on: event.on, amountPaise: event.amountPaise, item: event.item, customerId: person?.id ?? null,
+      kind: event.type, on: event.on!, amountPaise: event.amountPaise, item: event.item, customerId: person?.id ?? null,
       newCustomer: person?.isNew ? person.label : null, newKey: person?.newKey ?? null,
       aliases: person?.isNew && event.latin ? [event.latin] : [], remember,
       orderId: null, forItem: null, restAsAdvance: false, dueOn: event.dueOn, method: event.method, category: event.category,
+      ...(event.type === "order" && { catalogueItemId: listedId, quantityMilli: event.quantityMilli ?? null }),
     };
     const done = (more: Partial<BatchItem> = {}, options: Resolved["options"] = []): Resolved => {
       seen.push({ event, person: person?.ref ?? null });
@@ -166,7 +200,7 @@ export function resolveBatch(items: StoredItem[], book: Book): Resolved[] {
     if (event.type === "order") {
       const ref = `item:${item.id}`;
       orders.set(ref, { ref, person: person.ref, item: event.item!, total: event.amountPaise!, paid: 0, status: "open", fresh: true });
-      return done({ order: event.item, balanceAfterPaise: event.amountPaise });
+      return done({ order: event.item, balanceAfterPaise: event.amountPaise, listed });
     }
 
     const hers = [...orders.values()].filter((order) => order.person === person!.ref && order.status !== "cancelled");

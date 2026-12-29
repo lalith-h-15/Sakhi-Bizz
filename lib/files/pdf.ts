@@ -1,6 +1,7 @@
 import "server-only";
 import { join } from "node:path";
 import PDFDocument from "pdfkit";
+import { qrPath } from "../qr";
 
 // Draws A4 pages in Kannada, Hindi and English. pdfkit shapes the letters with the Noto fonts in
 // assets/fonts. No single font has all three scripts, so every text is split into parts first.
@@ -124,6 +125,28 @@ export class Pdf {
     this.y = 92;
     for (const line of lines) this.text(line, { size: 11, color: COLORS.soft });
     this.gap(8);
+  }
+
+  /** A mark that cannot be overlooked, for made-up records. */
+  stamp(text: string) {
+    this.#doc.rect(PAGE.margin, this.y, CONTENT_WIDTH, 26).fill("#fbf1d9");
+    this.textAt(text, PAGE.margin + 8, this.y + 5, CONTENT_WIDTH - 16, { size: 11, weight: 700, color: COLORS.red });
+    this.y += 34;
+  }
+
+  /** A code to scan on the left, and lines of text beside it. */
+  code(address: string, lines: string[]) {
+    const size = 132;
+    this.room(size + 12);
+    const top = this.y;
+    const { count, path } = qrPath(address);
+    this.#doc.save().translate(PAGE.margin, top).scale(size / count).path(path).fill(COLORS.ink).restore();
+    let y = top;
+    for (const line of lines) y += this.textAt(line, PAGE.margin + size + 16, y, CONTENT_WIDTH - size - 16, { size: 8.5 });
+    this.y = Math.max(top + size, y) + 8;
+  }
+  attach(name: string, text: string) {
+    this.#doc.file(Buffer.from(text, "utf8"), { name, type: "application/json" });
   }
 
   /** Name on the left, value on the right. */
