@@ -251,11 +251,12 @@ describe("receipts, evidence and other accounts", () => {
     const [entry] = await save([FIVE[0]!]);
     const turn = entry!.turnId;
     expect((await call(ALICE, "passport", { p_from: TODAY, p_to: TODAY })).evidence).toEqual({ self_reported: 1, document_supported: 0, reconciled: 0, shg_attested: 0 });
-    expect(await call(BINDU, "add_document", { p_turn_id: turn, p_file_type: "image/png", p_file_base64: "aGk=" })).toEqual({ result: "not_found" });
-    expect(await call(ALICE, "add_document", { p_turn_id: turn, p_file_type: "image/png", p_file_base64: "aGk=" })).toEqual({ result: "added" });
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]).toString("base64");
+    expect(await call(BINDU, "add_document", { p_turn_id: turn, p_file_type: "image/png", p_file_base64: png })).toEqual({ result: "not_found" });
+    expect(await call(ALICE, "add_document", { p_turn_id: turn, p_file_type: "image/png", p_file_base64: png })).toEqual({ result: "added" });
     const detail = await call(ALICE, "entry_detail", { p_turn_id: turn });
     expect(detail).toMatchObject({ said: "her words", evidence: ["document_supported"], proofs: [{ level: "document_supported", hasFile: true }] });
-    expect(await call(ALICE, "document_file", { p_evidence_id: detail.proofs[0].id })).toEqual({ type: "image/png", base64: "aGk=" });
+    expect(await call(ALICE, "document_file", { p_evidence_id: detail.proofs[0].id })).toEqual({ type: "image/png", base64: png });
     expect(await call(BINDU, "document_file", { p_evidence_id: detail.proofs[0].id })).toBeNull();
 
     // Attesting without having been shown the entry is closed, even to someone named. passports.test.ts covers the way it works now.

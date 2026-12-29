@@ -45,7 +45,8 @@ const open = (shareId: string, turn: string, user = CHITRA) => call(user, "revie
 describe("a group reviewer", () => {
   it("sees only what was shared with them, without names, words or documents unless she says so", async () => {
     const [paid, spent, hidden] = await save(ENTRIES);
-    await call(ALICE, "add_document", { p_turn_id: spent, p_file_type: "image/png", p_file_base64: "aGk=" });
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]).toString("base64");
+    await call(ALICE, "add_document", { p_turn_id: spent, p_file_type: "image/png", p_file_base64: png });
     expect(await call(ALICE, "find_reviewer", { p_code: " chitra01 " })).toEqual({ name: "Chitra", group: "Jyothi group" });
     expect(await call(ALICE, "find_reviewer", { p_code: "NOBODY" })).toBeNull();
     const closed = await share([paid!, spent!]);
@@ -60,7 +61,7 @@ describe("a group reviewer", () => {
 
     const wide = await share([spent!, paid!], { p_documents: true, p_names: true });
     expect(JSON.stringify(await call(CHITRA, "review_share", { p_share_id: wide }))).toContain("Fatima");
-    expect(await call(CHITRA, "review_document", { p_share_id: wide, p_evidence_id: proofs[0].id })).toEqual({ type: "image/png", base64: "aGk=" });
+    expect(await call(CHITRA, "review_document", { p_share_id: wide, p_evidence_id: proofs[0].id })).toEqual({ type: "image/png", base64: png });
 
     // Nothing else, by any way in.
     expect(await open(closed, hidden!)).toBeNull();

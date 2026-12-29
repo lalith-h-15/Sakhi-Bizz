@@ -1,22 +1,17 @@
 # SakhiBiz Passport — Final Deployment Checklist
 
-> **Order matters:** Database first → signing key & Render env → PR merge → verify health → accounts → POCO testing.
-> Never paste API keys, passwords, or `PASSPORT_SIGNING_KEY` in chat or GitHub.
+> **Never paste API keys, passwords, or `PASSPORT_SIGNING_KEY` in chat or GitHub.**
 
-## 1. Supabase (production project matching Render's `SUPABASE_URL`)
+## 1. Supabase (production project `iixqtklfzvirwhasruws`) — **COMPLETE**
 
-- [ ] Confirm project address under **Settings → Data API** matches `SUPABASE_URL` in Render.
-- [ ] Confirm a recent backup exists under **Database → Backups** (or export all tables to private local CSVs via Table Editor).
-- [ ] Run `supabase/status.sql` (`1-status.sql`) in SQL Editor and save the output/screenshot.
-- [ ] **Safety gate:**
-  - If `file 5, business_book` says **`applied`**, **STOP** and do not run file 5.
-  - If any of files 1–4 says **`NOT applied`**, **STOP**.
-- [ ] Only if files 1–4 are `applied` and file 5 is `NOT applied`:
-  - [ ] Run `supabase/migrations/20261229090000_business_book.sql` (`2-migration-business-book-REPAIRED.sql`) **once**.
-  - [ ] Run `supabase/migrations/20261230090000_catalogue_statements_reviews.sql` (`3-migration-statements-reviews-REPAIRED.sql`) **once**.
-  - [ ] Run `supabase/migrations/20261231090000_aud09_aud10_hardening.sql` (file 7, AUD-09 & AUD-10 hardening) **once**.
-- [ ] Run `supabase/verify.sql` (`4-verify-REPAIRED.sql`). Confirm **all 23 rows say `PASS`**.
-- [ ] Run `supabase/status.sql` again. Confirm counts/sums match step 1 and both files 5 & 6 say **`applied`**.
+- [x] Confirm project address under **Settings → Data API** matches `SUPABASE_URL` in Render (`https://iixqtklfzvirwhasruws.supabase.co`).
+- [x] Export all 6 populated tables as private local CSV backups (`customers`=4, `aliases`=25, `orders`=5, `turns`=10, `payments`=2, `payment_allocations`=2).
+- [x] Run pre-migration `supabase/status.sql` and forensic check (confirmed OLD file 5 applied).
+- [x] Run `supabase/patches/20261229120000_patch_old_business_book.sql` **once** — **SUCCESS**.
+- [x] Run `supabase/migrations/20261230090000_catalogue_statements_reviews.sql` (file 6) **once** — **SUCCESS**.
+- [x] Run `supabase/migrations/20261231090000_aud09_aud10_hardening.sql` (file 7) **once** — **SUCCESS**.
+- [x] Run `supabase/verify.sql` — **`23/23 PASS`**.
+- [x] Run post-migration `supabase/status.sql` — all **25 tables**, files **1–6 applied**, exact baseline preserved.
 
 ## 2. Render Environment (before merging PR)
 
@@ -30,14 +25,15 @@
   - `SARVAM_API_KEY`
   - `GEMINI_API_KEY`
   - `PASSPORT_SIGNING_KEY`
+- [ ] Optional: `PASSPORT_OLD_PUBLIC_KEYS`, `APP_URL`.
 - [ ] Remove any test overrides if present: `SAKHIBIZ_E2E_MODE`, `SARVAM_BASE_URL`, `GEMINI_BASE_URL`, `HOSTED_*`.
 - [ ] Confirm Build command = `npm ci && npm run build`, Start command = `npm start`, Health check path = `/api/health`.
 
-## 3. GitHub PR & Merge
+## 3. GitHub PR & Merge (requires separate approval)
 
-- [ ] Open `https://github.com/lalith-h-15/Sakhi-Bizz/compare/main...feature/passport-150`
-- [ ] Review diff (no `.env`, secrets, or unintended files).
-- [ ] Merge PR into `main` (only **after** Section 1 & 2 pass).
+- [ ] Open `https://github.com/lalith-h-15/Sakhi-Bizz/pull/new/feature/passport-150`
+- [ ] Review diff (no `.env`, secrets, backup CSVs, or unintended files).
+- [ ] Merge PR into `main`.
 
 ## 4. Verify Production Deployment
 
@@ -49,14 +45,14 @@
   - `"signedPassports":true`
 - [ ] Open `https://sakhi-bizz.onrender.com/sign-in` and confirm HTTP `200`.
 
-## 5. Accounts (do NOT empty the existing demo account)
+## 5. Accounts (do NOT empty the existing demo account — requires separate approval)
 
 - [ ] Supabase → Authentication → Users → Add user (auto-confirm ticked):
   - One empty **synthetic test account** (for POCO X6 Pro testing)
   - One **reviewer account** (separate from business accounts)
-- [ ] Update the three placeholders in `supabase/make-reviewer.sql` (`5-make-reviewer.sql`) and run it in SQL Editor. Save the returned reviewer code privately.
+- [ ] Update the three placeholders in `supabase/make-reviewer.sql` and run it **once** in SQL Editor. Save the returned reviewer code privately.
 
 ## 6. Final Manual Tests
 
-- [ ] Complete `POCO_X6_PRO_REMAINING_TESTS.md` on the physical POCO X6 Pro (Android/HyperOS + Chrome).
+- [ ] Complete [POCO_X6_PRO_REMAINING_TESTS.md](POCO_X6_PRO_REMAINING_TESTS.md) (and full P-01–P-38 in [FINAL_POCO_X6_PRO_PHYSICAL_TEST_REPORT.md](reports/FINAL_POCO_X6_PRO_PHYSICAL_TEST_REPORT.md)) on the physical POCO X6 Pro.
 - [ ] Test real microphone recognition in Kannada, Hindi, and English.

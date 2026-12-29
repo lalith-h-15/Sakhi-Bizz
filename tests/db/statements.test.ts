@@ -291,7 +291,8 @@ describe("deciding about a movement of money", () => {
 
 describe("a bill with its photo", () => {
   it("saves the expense and the document together, once", async () => {
-    const args = { p_item_id: id(), p_language: "en", p_post: { ...POST, kind: "expense", category: "materials", item: "Cloth", amountPaise: 45_050 }, p_file_type: "image/png", p_file_base64: "aGk=" };
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]).toString("base64");
+    const args = { p_item_id: id(), p_language: "en", p_post: { ...POST, kind: "expense", category: "materials", item: "Cloth", amountPaise: 45_050 }, p_file_type: "image/png", p_file_base64: png };
     const [one, two] = await Promise.all([call(ALICE, "record_expense", args), call(ALICE, "record_expense", args)]);
     expect(one).toEqual({ result: "saved", turnId: two.turnId });
     expect(await report()).toMatchObject({ expensePaise: 45_050, expenseCount: 1 });

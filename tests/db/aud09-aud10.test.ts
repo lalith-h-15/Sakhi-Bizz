@@ -25,7 +25,10 @@ describe("AUD-09 and AUD-10 hardening (fresh database)", () => {
       [CHITRA],
     );
   });
-  afterAll(async () => { await pool.end(); });
+  afterAll(async () => {
+    await pool.query("delete from private.reviewers where user_id = $1", [CHITRA]);
+    await pool.end();
+  });
 
   it("AUD-09: owner's answered reply does not clear reviewer's personal flag until reviewer clears it", async () => {
     const saved = await k.post(ALICE, [{ kind: "income", on: day, amountPaise: 50_000, category: "other", item: "scrap" }]);
