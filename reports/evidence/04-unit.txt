@@ -1,0 +1,13 @@
+
+> sakhibiz@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 .
+
+
+ Test Files  24 passed (24)
+      Tests  1148 passed (1148)
+   Start at  07:09:36
+   Duration  17.28s (tests 88%, transform 6%, import 5%)
+

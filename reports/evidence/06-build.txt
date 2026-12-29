@@ -1,0 +1,84 @@
+
+> sakhibiz@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 27ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.3s
+  Running TypeScript ...
+  Finished TypeScript in 1395ms ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/18) ...
+  Generating static pages using 3 workers (4/18) 
+  Generating static pages using 3 workers (8/18) 
+  Generating static pages using 3 workers (13/18) 
+✓ Generating static pages using 3 workers (18/18) in 149ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /activity
+├ ƒ /api/batch
+├ ƒ /api/bill
+├ ƒ /api/conversation/cancel
+├ ƒ /api/customers/[id]
+├ ƒ /api/demo/reset
+├ ƒ /api/documents/[id]
+├ ƒ /api/entries/[id]/document
+├ ƒ /api/health
+├ ƒ /api/passports
+├ ƒ /api/passports/[id]/file
+├ ƒ /api/products
+├ ƒ /api/profile
+├ ƒ /api/receipts/[id]
+├ ƒ /api/reports/download
+├ ƒ /api/reviews
+├ ƒ /api/reviews/[shareId]/document/[id]
+├ ƒ /api/shares
+├ ƒ /api/statements
+├ ƒ /api/statements/[id]
+├ ƒ /api/statements/rows/[id]
+├ ƒ /api/transcribe
+├ ƒ /api/turns
+├ ƒ /api/turns/[id]/cancel
+├ ƒ /api/turns/[id]/confirm
+├ ƒ /api/turns/[id]/correct
+├ ƒ /api/turns/[id]/reverse
+├ ƒ /api/verify
+├ ƒ /api/verify/key
+├ ƒ /assist
+├ ƒ /bill
+├ ƒ /check
+├ ƒ /customers
+├ ƒ /customers/[id]
+├ ƒ /history
+├ ƒ /history/[id]
+├ ○ /manifest.webmanifest
+├ ƒ /more
+├ ƒ /passport
+├ ƒ /products
+├ ƒ /reports
+├ ƒ /review
+├ ƒ /review/[shareId]
+├ ƒ /review/[shareId]/[turnId]
+├ ƒ /samples/[name]
+├ ƒ /settings
+├ ƒ /share
+├ ƒ /sign-in
+├ ƒ /statements
+├ ƒ /statements/[id]
+├ ƒ /statements/new
+├ ƒ /today
+├ ƒ /verify
+└ ƒ /verify/[id]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+exit 0

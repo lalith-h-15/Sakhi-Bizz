@@ -1,6 +1,6 @@
 # SakhiBiz Passport: architecture
 
-State of 2026-12-28. File names are relative to the project folder.
+State of 2026-12-29. File names are relative to the project folder.
 
 ## 1. Overview
 
@@ -24,10 +24,16 @@ The phone talks only to the app's own server. It never sees a key and never talk
 | `/customers`, `/customers/[id]` | `customers.tsx`, `customer.tsx` | Search, balance, orders, entries, statement, correct the details |
 | `/history`, `/history/[id]` | `history.tsx`, `entry-page.tsx` | Search, filters, detail with her words, receipt, document, take back |
 | `/reports` | `reports.tsx`, `period.tsx` | Any day, week, month, year or range, back and forward |
-| `/passport` | `passport.tsx` | Summary with how each entry is supported |
+| `/passport` | `passport.tsx`, `passport-view.tsx` | Choose what to show, sign, code, PDF, JSON, withdraw |
+| `/verify` | `verify.tsx` | Open to everyone: checks signature, changes, expiry and withdrawal |
+| `/products` | `products.tsx` | What she sells, prices with their days |
+| `/statements`, `/statements/new`, `/statements/[id]` | `statements.tsx`, `statement-import.tsx`, `statement-row.tsx` | Bank and UPI files, undecided lines, suggestions |
+| `/bill`, `/assist` | `bill.tsx`, `assist.tsx` | Expense from a photo, one question at a time |
+| `/share`, `/activity`, `/more` | `share.tsx`, `activity.tsx`, `more.tsx` | Entries for a reviewer, what was done, menu |
+| `/review` | `reviewer.tsx` | The reviewer's own side |
 | `/settings`, `/check` | `settings.tsx`, `mic-check.tsx` | Names, language, sign-out. Microphone check step by step |
 
-The language is kept in a cookie and in the browser, so the server writes pages and files in the same language. All texts are in `lib/words.ts`, `lib/strings.ts` and `lib/batch-words.ts`, in three languages side by side. A unit test fails if one is missing.
+The language is kept in a cookie and in the browser, so the server writes pages and files in the same language. All texts are in `lib/words.ts`, `lib/words-passport.ts`, `lib/strings.ts` and `lib/batch-words.ts`, in three languages side by side. A unit test fails if one is missing.
 
 ## 3. Server
 
@@ -93,7 +99,12 @@ Life of an entry: on the list (`batches`, no money) or shown on a card (`pending
 | `evidence_records` | Photos, PDFs and attestations |
 | `profiles` | Her name, business name and language |
 | `conversations` | The open question about a single payment |
-| `private.demo_users`, `private.shg_attesters` | Set only by the owner of the database |
+| `catalogue_items`, `catalogue_prices` | What she sells. Prices are only added, never changed |
+| `statement_imports`, `statement_rows`, `reconciliations` | Files, their lines, and which line belongs to which entry |
+| `shares`, `share_items`, `reviews` | What a reviewer may see, and what they said |
+| `passports` | Signed passports and whether they were ended |
+| `audit_events` | Who did what and when. Cannot be changed |
+| `private.demo_users`, `private.reviewers` | Set only by the owner of the database |
 
 Money is a whole number of paise (`bigint`). What a customer owes is never stored: it is the order total minus the allocations that still count.
 
@@ -107,7 +118,11 @@ Money is a whole number of paise (`bigint`). What a customer owes is never store
 
 **Confirmation.** There is no way to save without a tap. The tap sends which entries were on the screen and which version of the list, or the balance that was shown. If anything changed since then, nothing is saved and she sees the new figures.
 
-**Evidence.** Every entry starts as self-reported. A photo or PDF of a bill makes it "document added". The app does not read what is in the document. "Attested by the SHG" needs a person named in `private.shg_attesters`, signed in to their own account. She cannot do it herself. "Matched with a statement" exists as a level, but nothing can set it, because statements cannot be imported yet.
+**Evidence.** Every entry starts as self-reported. A photo or PDF of a bill makes it "document added". The app does not read what is in the document. "Attested by the SHG" needs a person named in `private.reviewers`, signed in to their own account, who opened an entry that she shared. She cannot do it herself. "Matched with a statement" is set when she links a line of an imported file. The four are shown side by side and never added up to a score.
+
+**Signature.** The server builds the passport from the database, signs it with Ed25519 (`lib/passport-sign.ts`) and stores it. The check uses the public key, the stored state and the dates. The private key is only in the setting `PASSPORT_SIGNING_KEY`. It is not a W3C Verifiable Credential.
+
+**Statements.** `lib/statement.ts` reads the file, `lib/matching.ts` compares by fixed rules, `decide_row` saves what she chose. Until then a line counts nowhere.
 
 ## 10. Security boundaries
 

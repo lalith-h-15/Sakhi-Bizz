@@ -1,0 +1,7 @@
+Copied from the console, 2026-12-29 07:03 UTC. supabase/postgres 17.6.1.054, gotrue v2.182.1, postgrest v13.0.7 in containers. Not a Supabase project online.
+> vitest run --config vitest.hosted.config.mts
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+supabase/verify.sql: lines 1 to 22, all PASS
+supabase/make-reviewer.sql: gave a reviewer code
+App against it: wrong password refused, sign-in, import of 10 lines, one expense counted (₹850), sign-out, reviewer sent to /review

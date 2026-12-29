@@ -20,18 +20,25 @@ She talks the way she would tell a friend: "Fatima paid 500. Lakshmi paid 1000. 
 |---|---|---|
 | ![Report of one day](docs/screenshots/09-daily-report.png) | ![An entry with its receipt](docs/screenshots/13-entry-and-receipt.png) | ![How each entry is supported](docs/screenshots/15-business-passport.png) |
 
+| Bank and UPI | Undecided payment | Signed passport |
+|---|---|---|
+| ![Suggestion with its reasons](docs/screenshots/27-statement-suggestion.png) | ![90 rupees from Shaker](docs/screenshots/28-shaker-90.png) | ![A passport that is valid](docs/screenshots/34-check-valid.png) |
+
 The pictures come from the running app during automated tests, with invented names.
 
 ## Key features
 
-- **Talk:** tap once to start and once to stop, or hold the button while speaking. One recording or text, up to 40 events on the review list. Unclear events ask, clear ones can be saved without waiting. Nothing is saved without a tap.
-- **Today, Customers, History, Reports:** balances, search, filters, every day, week, month and year, with PDF and Excel (CSV) files.
-- **Business and personal apart:** an expense that sounds personal is asked about and stays out of the business figures.
-- **Receipts:** a numbered PDF for each payment. It says that the business reported the payment, never that a bank checked it.
-- **Business passport:** a summary of her own records with how each entry is supported: self-reported, document added, matched with a statement, or attested by her self-help group. It gives no score and says nothing about loans.
-- **Settings:** names for receipts, language, microphone check, sign-out.
+- **Talk:** tap once to start and once to stop, or hold the button while speaking. One recording or text becomes several entries on a review list. Unclear ones ask. Nothing is saved without a tap. Typing, a form without AI and one question at a time work too.
+- **What I sell:** products and services with units, groups and prices that keep their history.
+- **Bank and UPI files:** she picks a CSV file, sees what is in it, and agrees. Lines are compared with her entries, orders and prices. The app shows reasons and asks. "₹90 came from SHAKER. What was it for?" stays open until she answers. The app is not connected to any bank.
+- **Business:** sales, received, owed, spent, groups, items, cash and digital, trend, comparison and observations for any dates. Undecided money is shown as undecided.
+- **Customers, orders, advances, refunds, taking back, receipts, history.**
+- **Bill or receipt:** a photo becomes an expense after she checked it.
+- **Ask my group:** she shares chosen entries with a named reviewer, who can attest, ask, disagree or flag them.
+- **Business passport:** a signed summary with the parts she chose, as PDF and JSON, with a code that anyone can check. It gives no score and promises no loan.
+- **Practice accounts** say on every page and file that the data is invented.
 
-**Not built yet:** importing UPI or bank statements, so "matched with a statement" is always zero. A screen for people who attest for a group. Use without internet.
+**Not built:** connection to banks or UPI apps, other file types than CSV, use without internet, W3C credentials, forecasts, credit scores.
 
 ## How AI is used, and where it stops
 
@@ -68,9 +75,9 @@ Next.js 16, React 19, TypeScript, Supabase, Zod, pdfkit. Vitest and Playwright f
 
 ## Testing evidence
 
-On 2026-12-28, with this code: 536 unit, 101 database and 132 browser tests pass. The browser tests imitate Sarvam, Gemini and sign-in. **Not tested yet:** the signed-in app online, real Kannada and Hindi speech, and a real phone. It is not production-ready before that.
+On 2026-12-29, with this code: 1,148 unit, 126 database and 145 browser tests pass, and 13 more on Supabase's own programs in a container. The browser tests imitate Sarvam, Gemini and sign-in. **Not tested yet:** this version online, real speech and AI, and a real phone. It is not ready for real users before that.
 
-Current reports are in `reports/`, beginning with `SAKHIBIZ_PRODUCTION_READINESS_REPORT.md`. The demo is in `docs/DEMO_JOURNEY.md`. Files and folders in the main folder whose names begin with `SAKHIBIZ_` or `FINAL_` are reports of earlier phases, kept as history. Their figures are older.
+Start with `reports/FINAL_RELEASE_READINESS_REPORT.md` and `reports/FINAL_150_FEATURE_ACCEPTANCE_MATRIX.md`. The demo is in `reports/FINAL_JUDGE_DEMO_GUIDE.md`. Reports without `FINAL_` in `reports/`, and files in the main folder that begin with `SAKHIBIZ_` or `FINAL_`, are from earlier rounds. Their figures are older.
 
 Installing the app adds an icon and opens it full screen. It needs the internet and has no offline mode.
 
@@ -80,8 +87,8 @@ The full steps, with commands for Windows, are in `docs/GO_LIVE_STEPS.md`.
 
 **Database first, then code.** The old code keeps working on the new database. The new code does not work on the old one.
 
-1. In Supabase, open SQL Editor, start a new query, paste all of `supabase/migrations/20261229090000_business_book.sql` and run it. It is one transaction and deletes no record. If it reports an error, nothing was changed. Running it twice stops with "already exists".
-2. Start another query, paste all of `supabase/verify.sql` and run it. It only reads. All 20 lines should say PASS.
+1. In Supabase, open SQL Editor and run `supabase/status.sql`. Then run the files of `supabase/migrations` that it calls "NOT applied", each once, in order. They delete no record. If one reports an error, nothing of it was changed.
+2. Start another query, paste all of `supabase/verify.sql` and run it. It only reads. All 22 lines should say PASS.
 3. Put the files of this folder in the GitHub repository that Render uses. Delete `components/top-bar.tsx` and `components/use-language.ts` there if they are still present. They are no longer used.
 4. Check the settings in Render, then deploy.
 
@@ -101,6 +108,8 @@ The full steps, with commands for Windows, are in `docs/GO_LIVE_STEPS.md`.
 | `DEMO_EMAIL` | Email of the account that signs in with only a password |
 | `SARVAM_API_KEY` | API key from Sarvam |
 | `GEMINI_API_KEY` | API key from Google AI Studio |
+| `PASSPORT_SIGNING_KEY` | Made with `node scripts/make-signing-key.mjs`. Without it there are no signed passports |
+| `PASSPORT_OLD_PUBLIC_KEYS` | Optional: earlier public keys, separated by commas |
 
 Render sets `PORT` itself. Do not set `SAKHIBIZ_E2E_MODE`, `SARVAM_BASE_URL` or `GEMINI_BASE_URL`; they are only for tests. `/api/health` answers 503 while a setting is missing, so Render keeps the old version running.
 
