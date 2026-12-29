@@ -19,7 +19,7 @@ it("adds the business book to a database in use without changing a record or a f
     // The roles belong to the whole server and are already there.
     await pool.query((await readFile(new URL("./supabase-stub.sql", import.meta.url), "utf8")).replaceAll(/^create role .*$/gm, ""));
     const files = (await readdir(new URL("../../supabase/migrations/", import.meta.url))).toSorted();
-    expect(files).toHaveLength(6);
+    expect(files).toHaveLength(7);
     for (const file of files.slice(0, 4)) await pool.query(await read(`migrations/${file}`));
     await pool.query("insert into auth.users (id) values ($1), ($2)", [ALICE, CHITRA]);
     await pool.query("insert into private.demo_users (user_id) values ($1)", [ALICE]);
@@ -64,6 +64,8 @@ it("adds the business book to a database in use without changing a record or a f
     const then = await all();
     await pool.query(await read(`migrations/${files[5]}`));
     expect(await all()).toEqual(then);
+    await pool.query(await read(`migrations/${files[6]}`));
+    expect(await all()).toEqual(then);
     // The code that is online now goes on working until the new code is there.
     await pay(1_000);
     await call(CHITRA, "save_profile", { p_owner_name: "Chitra", p_business_name: "", p_language: "kn" });
@@ -79,8 +81,8 @@ it("adds the business book to a database in use without changing a record or a f
     expect(checks).toHaveLength(23);
     expect(checks.filter(({ result }) => result !== "PASS")).toEqual([]);
 
-    // Running it twice stops at once and changes nothing.
-    for (const file of files.slice(4)) {
+    // Running files 5 and 6 twice stops at once and changes nothing.
+    for (const file of files.slice(4, 6)) {
       const again = await pool.connect();
       await expect(again.query(await read(`migrations/${file}`))).rejects.toThrow(/already exists/);
       await again.query("rollback");

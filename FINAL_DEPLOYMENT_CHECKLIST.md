@@ -14,6 +14,7 @@
 - [ ] Only if files 1–4 are `applied` and file 5 is `NOT applied`:
   - [ ] Run `supabase/migrations/20261229090000_business_book.sql` (`2-migration-business-book-REPAIRED.sql`) **once**.
   - [ ] Run `supabase/migrations/20261230090000_catalogue_statements_reviews.sql` (`3-migration-statements-reviews-REPAIRED.sql`) **once**.
+  - [ ] Run `supabase/migrations/20261231090000_aud09_aud10_hardening.sql` (file 7, AUD-09 & AUD-10 hardening) **once**.
 - [ ] Run `supabase/verify.sql` (`4-verify-REPAIRED.sql`). Confirm **all 23 rows say `PASS`**.
 - [ ] Run `supabase/status.sql` again. Confirm counts/sums match step 1 and both files 5 & 6 say **`applied`**.
 

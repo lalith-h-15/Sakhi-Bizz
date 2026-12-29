@@ -18,8 +18,9 @@
 - **Safety gate:** No writes were executed against production.
 - **Verified repaired SQL artifacts available:**
   - `supabase/status.sql` (`1-status.sql`, updated to check files 1–6)
-  - `supabase/migrations/20261229090000_business_book.sql` (`2-migration-business-book-REPAIRED.sql`, file 5)
-  - `supabase/migrations/20261230090000_catalogue_statements_reviews.sql` (`3-migration-statements-reviews-REPAIRED.sql`, file 6)
+  - `supabase/migrations/20261229090000_business_book.sql` (`2-migration-business-book-REPAIRED.sql`, file 5 — untouched)
+  - `supabase/migrations/20261230090000_catalogue_statements_reviews.sql` (`3-migration-statements-reviews-REPAIRED.sql`, file 6 — untouched)
+  - `supabase/migrations/20261231090000_aud09_aud10_hardening.sql` (file 7 — separate forward hardening migration for AUD-09 & AUD-10)
   - `supabase/verify.sql` (`4-verify-REPAIRED.sql`, 23 checks)
   - `supabase/make-reviewer.sql` (`5-make-reviewer.sql`)
 - **Before/after preservation evidence:** Pending execution in Supabase SQL Editor.
@@ -50,8 +51,8 @@
 - **AUD-01 to AUD-08:** Verified present in repaired commit `60ca595f` and covered by `tests/db/repairs.test.ts`, `tests/db/money-model.test.ts`, `tests/unit/statement.test.ts`, and `tests/unit/passport-sign.test.ts` (all passing).
 - **AUD-11 (Low — fixed in this pass):** `lib/redact.ts` now preserves numeric dates (`dd-mm-yyyy`, `dd.mm.yyyy`, `yyyy-mm-dd`, `yyyy.mm.dd`) followed by an amount while still redacting trailing phone/account numbers. Regression test added in `tests/unit/money-and-privacy.test.ts`.
 - **AUD-12 (Low — fixed in this pass):** `lib/files/csv.ts` now escapes spreadsheet formulas even after leading whitespace/newlines (`/^[\s]*[=+\-@\t\r]/`). Regression test added in `tests/unit/files.test.ts`.
-- **AUD-09 (Low — open, documented):** In file 6 (`answer_review` / `passport`), an owner's `'answered'` row becomes the latest review row, which clears the reviewer's `'personal'` flag from the `passport()` count before the reviewer re-reviews. Left untouched to preserve exact parity with the signed-off repaired SQL file `3-migration-statements-reviews-REPAIRED.sql`. Recommend addressing in a small forward migration after go-live.
-- **AUD-10 (Low — open, documented):** In file 5 (`add_document`), the DB checks `octet_length(file) <= 700000` and MIME allowlist but does not reject `0`-byte payloads or validate magic bytes at the SQL layer (the app API route validates magic bytes via `lib/document-type.ts`). Left untouched to preserve exact parity with `2-migration-business-book-REPAIRED.sql`. Recommend adding `octet_length(file) > 0` in a future forward migration.
+- **AUD-09 (Low — fixed via forward migration 7):** `supabase/migrations/20261231090000_aud09_aud10_hardening.sql` replaces `public.passport()` to exclude `'answered'` rows when picking the latest reviewer decision, so an unresolved `'personal'` flag continues to block `store_passport()` until a reviewer clears it. Verified on fresh DB and upgrade from migration 6 in `tests/db/aud09-aud10.test.ts` (3/3 PASS).
+- **AUD-10 (Low — fixed via forward migration 7):** `supabase/migrations/20261231090000_aud09_aud10_hardening.sql` replaces `public.add_document()` to reject invalid base64, empty/oversized files, and JPEG/PNG/PDF signature mismatches, and adds the validated `evidence_file_not_empty` constraint. Verified on fresh DB and upgrade from migration 6 in `tests/db/aud09-aud10.test.ts` (3/3 PASS). Migrations 5 and 6 remain untouched.
 - **Secrets check:** Diff of `main..feature/passport-150` contains only `.env.example` — zero `.env` files, API keys, or signing keys.
 
 ## 6. Accounts Setup
