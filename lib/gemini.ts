@@ -164,14 +164,23 @@ export async function understand(input: Input): Promise<UnderstandResult> {
 
 const SAFE_CODE = /^[A-Z][A-Z0-9_]{0,60}$/;
 
-/** Reads only Google's structured enum status/reason codes (never message text, which may echo input or keys). */
-async function safeErrorMeta(response: Response): Promise<{ code?: string; reason?: string }> {
+/** Reads only Google's structured enum status/reason codes (never echoing user input or keys). */
+function sanitizeMessage(raw: unknown, apiKey: string, userText: string): string | undefined {
+  if (typeof raw !== "string" || !raw.trim()) return undefined;
+  let msg = raw.replace(/\s+/g, " ").trim();
+  if (apiKey) msg = msg.replaceAll(apiKey, "[key]");
+  if (userText && userText.length >= 3) msg = msg.replaceAll(userText, "[text]");
+  return msg.slice(0, 160);
+}
+
+async function safeErrorMeta(response: Response, apiKey: string, userText: string): Promise<{ code?: string; reason?: string; message?: string }> {
   try {
-    const body = (await response.json()) as { error?: { status?: unknown; details?: { reason?: unknown }[] } };
+    const body = (await response.json()) as { error?: { status?: unknown; message?: unknown; details?: { reason?: unknown }[] } };
     const status = typeof body?.error?.status === "string" && SAFE_CODE.test(body.error.status) ? body.error.status : undefined;
     const rawReason = body?.error?.details?.find((d) => typeof d?.reason === "string" && SAFE_CODE.test(d.reason))?.reason;
     const reason = typeof rawReason === "string" ? rawReason : undefined;
-    return { ...(status && { code: status }), ...(reason && { reason }) };
+    const message = sanitizeMessage(body?.error?.message, apiKey, userText);
+    return { ...(status && { code: status }), ...(reason && { reason }), ...(message && { message }) };
   } catch {
     return {};
   }
@@ -191,13 +200,11 @@ async function attempt(baseUrl: string, index: 0 | 1, input: Input): Promise<{ o
           responseMimeType: "application/json",
           responseJsonSchema: RESPONSE_SCHEMA,
         },
-        store: false,
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS[index]),
     });
     if (!response.ok) {
-      // Log only status and Google enum codes — never error.message, which can quote her words.
-      const meta = await safeErrorMeta(response);
+      const meta = await safeErrorMeta(response, input.apiKey, input.text);
       console.error("Gemini failed", { model, status: response.status, ...meta, at: new Date().toISOString() });
       if (response.status === 429) return { ok: false, error: "busy", tryNext: true };
       if ([400, 401, 403].includes(response.status)) return { ok: false, error: "setup", tryNext: false };

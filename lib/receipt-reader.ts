@@ -55,7 +55,6 @@ export async function readBill(input: { base64: string; type: string; today: str
           systemInstruction: { parts: [{ text: INSTRUCTION }] },
           contents: [{ role: "user", parts: [{ inlineData: { mimeType: input.type, data: input.base64 } }, { text: "Read this bill." }] }],
           generationConfig: { thinkingConfig: { thinkingLevel: "LOW" }, responseMimeType: "application/json", responseJsonSchema: RESPONSE_SCHEMA },
-          store: false,
         }),
         signal: AbortSignal.timeout(TIMEOUT_MS[index]!),
       });
