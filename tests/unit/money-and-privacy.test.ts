@@ -27,4 +27,10 @@ describe("removePrivateNumbers", () => {
     }
     expect(removePrivateNumbers("ಮೀನಾ ೫೦೦")).toBe("ಮೀನಾ 500");
   });
+  it("keeps a numeric date followed by an amount while still removing phone numbers", () => {
+    for (const text of ["29-12-2026 500", "2026-12-29 1200", "29.12.2026 500"]) {
+      expect(removePrivateNumbers(text)).toBe(text);
+    }
+    expect(removePrivateNumbers("29-12-2026 9876543210")).toBe("29-12-2026 [removed]");
+  });
 });

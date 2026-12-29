@@ -53,6 +53,7 @@ describe("files", () => {
     expect(text.startsWith("\uFEFF")).toBe(true);
     expect(text).toContain(`"2026-12-27","Money received","'=HYPERLINK(""x"")","blouse",300.5,"UPI","Counted","Self-reported","SB-ABCDEF-0001"`);
     expect(csv([["a\"b", "+1", -5, null]])).toBe(`\uFEFF"a""b","'+1",-5,\r\n`);
+    expect(csv([[" =1+1", "\n=1+1", "\r\n+cmd"]]) ).toBe(`\uFEFF"' =1+1","'\n=1+1","'\r\n+cmd"\r\n`);
     expect(reportCsv(report, "en")).toContain(`"Money in minus money out",-299.5`);
   });
 
