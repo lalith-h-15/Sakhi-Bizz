@@ -64,11 +64,13 @@ export function makePayload({ id, passport, analytics, profile, purpose, section
       ...(has("activity") && { activity: { firstOn: passport.firstOn, activeMonths: passport.activeMonths, activeDays: passport.activeDays, customers: passport.customerCount, returningCustomers: passport.returningCount } }),
       ...(has("sales") && { sales: { salesPaise: analytics.salesPaise, orders: analytics.orderCount, averageOrderPaise: analytics.averagePaise } }),
       ...(has("received") && { received: { receivedPaise: report.receivedPaise, payments: report.paymentCount, cashPaise: paid("cash"), digitalPaise: paid("upi", "bank"), notSaidPaise: paid(null, "other") } }),
-      ...(has("spending") && { spending: { expensePaise: report.expensePaise, refundPaise: report.refundPaise, otherIncomePaise: report.incomePaise, operatingSurplusPaise: moneyLeft(report) } }),
+      ...(has("spending") && { spending: { expensePaise: report.expensePaise, refundPaise: report.refundPaise, otherIncomePaise: report.incomePaise,
+        // What is left, together with what went out, would tell what came in.
+        ...(has("received") && { operatingSurplusPaise: moneyLeft(report) }) } }),
       ...(has("outstanding") && { outstanding: { duePaise: report.duePaise } }),
       ...(has("products") && { products: analytics.items.slice(0, 10).map(({ name, orders, paise }) => ({ name, orders, salesPaise: paise })) }),
     },
-    provenance: { entries: passport.evidence, receivedPaise: passport.receivedSupport, reviews: passport.reviews },
+    provenance: { entries: passport.evidence, ...(has("received") && { receivedPaise: passport.receivedSupport }), reviews: passport.reviews },
     notice: NOTICE,
   });
 }

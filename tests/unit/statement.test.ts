@@ -138,3 +138,47 @@ it("the practice files are read as intended, and the bank repeats the payments o
   expect(bank.rows.filter(({ fingerprint }) => marks.has(fingerprint))).toHaveLength(7);
   expect(bank.rows.find(({ amountPaise }) => amountPaise === 43_050)).toMatchObject({ direction: "out" });
 });
+
+describe("the defects of the audit of 29 December 2026", () => {
+  const upiHead = "Date,Paid to,UTR,Amount,Type";
+  const rowsOf = (lines: string[], more: object = {}) => {
+    const found = readStatement(lines.join("\n"), { today, ...more });
+    if ("problem" in found) throw new Error(found.problem);
+    return found;
+  };
+  it("AUD-02 a phone number with 91 is no reference, so each payment stays", () => {
+    const { rows, skipped } = rowsOf([HEAD, "13/12/2026,Paid to 919876543210,,500.00,", "20/12/2026,Paid to 919876543210,,500.00,"]);
+    expect([rows.length, skipped, rows[0]!.reference]).toEqual([2, [], null]);
+    // In 2029 real references begin like this.
+    const real = readStatement([upiHead, "2029-07-06,Ravi,918776543210,500,CR"].join("\n"), { today: "2029-07-10" });
+    expect("problem" in real ? null : real.rows[0]!.reference).toBe("918776543210");
+  });
+  it.each(["CASH", "SI000123", "50100123456789", "501001234567", "HDFC7021234567890123"])("AUD-03 two payments with %s in the reference column stay two", (reference) => {
+    const { rows, skipped } = rowsOf([HEAD, `13/11/2026,Rent,${reference},3000.00,`, `13/12/2026,Rent,${reference},3000.00,`]);
+    expect([rows.length, new Set(rows.map(({ fingerprint }) => fingerprint)).size, skipped]).toEqual([2, 2, []]);
+  });
+  it("AUD-03 an account number in a NEFT line is no reference", () => {
+    const { rows } = rowsOf([HEAD, "13/12/2026,NEFT to A/C 501001234567 RAVI,,10.00,", "14/12/2026,Transfer A/C No 501001234567,,10.00,"]);
+    expect(rows.map(({ reference }) => reference)).toEqual([null, null]);
+    expect(JSON.stringify(rows)).not.toContain("501001234567");
+  });
+  it("AUD-04 hides phone, account and card numbers however they are written", () => {
+    for (const secret of ["919876543210", "+91 98765 43210", "+91-98765-43210", "98765 43210", "50100123456789", "4111 1111 1111 1111"]) {
+      expect(hidePrivate(`Paid to ${secret}`)).toBe(`Paid to ••••${secret.slice(-4)}`);
+      const { rows } = rowsOf([HEAD, `13/12/2026,shop ${secret},${secret},10.00,`]);
+      expect(rows).toHaveLength(1);
+      expect(JSON.stringify(rows).replace(/[ -]/g, "")).not.toContain(secret.replace(/\D/g, "").slice(-10));
+    }
+  });
+  it.each(["Unsuccessful", "Not successful", "Timed out", "In progress", "Processing", "Initiated", "Reversed", "Refunded", "FAILED", "U30"])("AUD-05 leaves out a payment that is %s, and says so", (status) => {
+    const found = rowsOf(["Date,Paid to,Amount,Type,Status", `2026-12-01,Ravi,20,DR,${status}`]);
+    expect([found.rows, found.skipped]).toEqual([[], [{ line: 2, why: "failed_payment" }]]);
+  });
+  it.each(["SUCCESS", "Success", "Completed", "Paid", "Transaction Successful", "Received", ""])("AUD-05 keeps a payment that is '%s'", (status) => {
+    expect(rowsOf(["Date,Paid to,Amount,Type,Status", `2026-12-01,Ravi,20,DR,${status}`]).rows).toHaveLength(1);
+  });
+  it.each(["0000412345678901", "UPI-412345678901", "UPI/412345678901", "TRANSFER FROM 4897"])("AUD-06 the bank may write %s, and it is still the payment of the UPI app", (reference) => {
+    const upi = rowsOf([upiHead, "2026-12-13,Ravi,412345678901,500,CR"]).rows[0]!;
+    expect(rowsOf([HEAD, `14/12/2026,UPI/CR/412345678901/RAVI/SBIN,${reference},,500.00`]).rows[0]!.fingerprint).toBe(upi.fingerprint);
+  });
+});

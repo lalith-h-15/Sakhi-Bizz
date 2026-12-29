@@ -620,16 +620,16 @@ $$;
 -- ---------------------------------------------------------------- analysis
 
 -- Every figure is a sum of whole paise over saved records.
---   sales            = price of the orders of these days that were not cancelled
+--   sales            = price of the orders of these days that were not cancelled, as it was at the end of the last day
 --   average order    = sales / number of orders, rounded down to a paisa
 --   surplus          = received + other income - expenses - given back (see report-rows.ts). It is not a profit in the sense of accounting or tax.
 create function public.business_analytics(p_from date, p_to date) returns jsonb
 language sql stable security invoker set search_path = '' as $$
   with me as (select auth.uid() as id),
   ord as (
-    select o.id, o.item, o.total_paise, o.ordered_on, coalesce(o.quantity_milli, 1000) as milli, c.id as listed, c.name, c.kind, c.unit, c.category
-    from public.orders o join me on o.user_id = me.id left join public.catalogue_items c on c.id = o.catalogue_item_id
-    where o.status <> 'cancelled' and o.ordered_on between p_from and p_to
+    select o.id, o.item, s.total_paise, s.ordered_on, coalesce(o.quantity_milli, 1000) as milli, c.id as listed, c.name, c.kind, c.unit, c.category
+    from public.orders_on(p_to) s join public.orders o on o.id = s.id left join public.catalogue_items c on c.id = o.catalogue_item_id
+    where s.ordered_on >= p_from
   ),
   pay as (select p.amount_paise, p.received_on, t.method from public.payments p join me on p.user_id = me.id join public.turns t on t.id = p.turn_id
     where p.voided_at is null and p.received_on between p_from and p_to),

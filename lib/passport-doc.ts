@@ -38,11 +38,11 @@ export const payloadSchema = z.strictObject({
     activity: z.strictObject({ firstOn: z.iso.date().nullable(), activeMonths: count, activeDays: count, customers: count, returningCustomers: count }).optional(),
     sales: z.strictObject({ salesPaise: paise, orders: count, averageOrderPaise: paise.nullable() }).optional(),
     received: z.strictObject({ receivedPaise: paise, payments: count, cashPaise: paise, digitalPaise: paise, notSaidPaise: paise }).optional(),
-    spending: z.strictObject({ expensePaise: paise, refundPaise: paise, otherIncomePaise: paise, operatingSurplusPaise: paise }).optional(),
+    spending: z.strictObject({ expensePaise: paise, refundPaise: paise, otherIncomePaise: paise, operatingSurplusPaise: paise.optional() }).optional(),
     outstanding: z.strictObject({ duePaise: paise }).optional(),
     products: z.array(z.strictObject({ name: z.string().max(80), orders: count, salesPaise: paise })).max(10).optional(),
   }),
-  provenance: z.strictObject({ entries: four, receivedPaise: four, reviews: z.strictObject({ attested: count, clarify: count, disputed: count, personal: count }) }),
+  provenance: z.strictObject({ entries: four, receivedPaise: four.optional(), reviews: z.strictObject({ attested: count, clarify: count, disputed: count, personal: count }) }),
   notice: z.string().max(600),
 });
 export type PassportPayload = z.infer<typeof payloadSchema>;

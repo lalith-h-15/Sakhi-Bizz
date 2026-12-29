@@ -34,7 +34,7 @@ export function claimRows({ claims }: PassportPayload, say: Say, language: Langu
       { name: say("r_expenses"), value: money(spending.expensePaise) },
       ...(spending.refundPaise > 0 ? [{ name: say("r_refunds"), value: money(spending.refundPaise) }] : []),
       ...(spending.otherIncomePaise > 0 ? [{ name: say("r_income"), value: money(spending.otherIncomePaise) }] : []),
-      { name: say("r_left"), value: money(spending.operatingSurplusPaise), help: say("r_leftHelp") },
+      ...(spending.operatingSurplusPaise === undefined ? [] : [{ name: say("r_left"), value: money(spending.operatingSurplusPaise), help: say("r_leftHelp") }]),
     ] : []),
     ...(outstanding ? [{ name: say("r_due"), value: money(outstanding.duePaise) }] : []),
     ...(products ?? []).map((one) => ({ name: one.name, value: money(one.salesPaise), help: say("ordersN", { n: one.orders }) })),
@@ -44,7 +44,7 @@ export function claimRows({ claims }: PassportPayload, say: Say, language: Langu
 export function provenanceRows({ provenance }: PassportPayload, say: Say): Shown[] {
   const { entries, receivedPaise, reviews } = provenance;
   return [
-    ...LEVELS.map((level) => ({ name: say(`proof_${level}`), value: say("entriesN", { n: entries[level] }), help: say("v_ofReceived", { amount: formatRupees(receivedPaise[level]) }) })),
+    ...LEVELS.map((level) => ({ name: say(`proof_${level}`), value: say("entriesN", { n: entries[level] }), ...(receivedPaise && { help: say("v_ofReceived", { amount: formatRupees(receivedPaise[level]) }) }) })),
     ...(reviews.clarify + reviews.disputed > 0 ? [{ name: say("v_questioned"), value: say("entriesN", { n: reviews.clarify + reviews.disputed }) }] : []),
   ];
 }

@@ -75,7 +75,7 @@ Next.js 16, React 19, TypeScript, Supabase, Zod, pdfkit. Vitest and Playwright f
 
 ## Testing evidence
 
-On 2026-12-29, with this code: 1,148 unit, 126 database and 145 browser tests pass, and 13 more on Supabase's own programs in a container. The browser tests imitate Sarvam, Gemini and sign-in. **Not tested yet:** this version online, real speech and AI, and a real phone. It is not ready for real users before that.
+On 2026-12-29, with this code: 1,178 unit, 149 database and 148 browser tests pass, and 13 more on Supabase's own programs in a container. The browser tests imitate Sarvam, Gemini and sign-in. **Not tested yet:** this version online, real speech and AI, and a real phone. It is not ready for real users before that.
 
 Start with `reports/FINAL_RELEASE_READINESS_REPORT.md` and `reports/FINAL_150_FEATURE_ACCEPTANCE_MATRIX.md`. The demo is in `reports/FINAL_JUDGE_DEMO_GUIDE.md`. Reports without `FINAL_` in `reports/`, and files in the main folder that begin with `SAKHIBIZ_` or `FINAL_`, are from earlier rounds. Their figures are older.
 
@@ -88,7 +88,7 @@ The full steps, with commands for Windows, are in `docs/GO_LIVE_STEPS.md`.
 **Database first, then code.** The old code keeps working on the new database. The new code does not work on the old one.
 
 1. In Supabase, open SQL Editor and run `supabase/status.sql`. Then run the files of `supabase/migrations` that it calls "NOT applied", each once, in order. They delete no record. If one reports an error, nothing of it was changed.
-2. Start another query, paste all of `supabase/verify.sql` and run it. It only reads. All 22 lines should say PASS.
+2. Start another query, paste all of `supabase/verify.sql` and run it. It only reads. All 23 lines should say PASS.
 3. Put the files of this folder in the GitHub repository that Render uses. Delete `components/top-bar.tsx` and `components/use-language.ts` there if they are still present. They are no longer used.
 4. Check the settings in Render, then deploy.
 

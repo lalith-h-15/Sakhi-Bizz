@@ -180,9 +180,18 @@ function readDirection(cell: string | undefined): "in" | "out" | null {
   return /^(dr|d|debit|debited|paid|sent|send|out|outgoing|withdrawal|money sent|pay)$/.test(word) ? "out" : null;
 }
 
-/** Hides mobile numbers and long account numbers, all but the last four digits. A UPI reference has twelve digits and stays. */
-export function hidePrivate(text: string): string {
-  return text.replace(/\d{10,}/g, (digits) => (digits.length === 12 ? digits : `${"•".repeat(4)}${digits.slice(-4)}`));
+const dots = (digits: string) => `${"•".repeat(4)}${digits.slice(-4)}`;
+/** 91 and an Indian mobile number has twelve digits, like a UPI reference. */
+const PHONE_91 = /^91[6-9]\d{9}$/;
+/**
+ * Hides mobile, account and card numbers, all but the last four digits, also when they are written with spaces.
+ * A UPI reference has twelve digits and stays. Where the reference of the line is known, only that one stays.
+ */
+export function hidePrivate(text: string, reference?: string | null): string {
+  const stays = (digits: string) => (reference === undefined ? digits.length === 12 && !PHONE_91.test(digits) : digits === reference);
+  return text
+    .replace(/(?<!\d)(?:\+?91[ -]?)?[6-9]\d{4}[ -]\d{5}(?!\d)|(?<!\d)\d{4}(?:[ -]\d{4}){2,4}(?!\d)/g, (written) => dots(written.replace(/\D/g, "")))
+    .replace(/\d{10,}/g, (digits) => (stays(digits) ? digits : dots(digits)));
 }
 
 const NOT_A_NAME = /^(upi|neft|imps|rtgs|ach|nach|pos|atm|cr|dr|p2p|p2m|p2a|inb|mob|mb|to|from|by|transfer|payment|paid|received|self|na|null|ref|utr|txn|bank|cash|deposit|withdrawal|interest|int|chrg|charges?|collect|pay|no remarks?|sent|using|phonepe|gpay|google pay|paytm)$/i;
@@ -196,10 +205,36 @@ export function nameInside(description: string): string | null {
   return name?.slice(0, 80) ?? null;
 }
 const cleanReference = (cell: string | undefined): string | null => {
-  const text = (cell ?? "").replace(/^['"`]+/, "").replace(/\s+/g, "").toUpperCase();
+  const text = (cell ?? "").replace(/^['"`+]+/, "").replace(/\s+/g, "").toUpperCase();
   // A column full of zeros or dashes means that there is none.
   return /[A-Z1-9]/.test(text) && text.length >= 4 ? text.slice(0, 60) : null;
 };
+
+/** Twelve digits that begin with 91 are a phone number, unless the first four fit the year and the day, as in real UPI references. */
+function isPhone(digits: string, on: Day): boolean {
+  if (!PHONE_91.test(digits)) return false;
+  const dayOfYear = Math.round((Date.parse(on) - Date.parse(`${on.slice(0, 4)}-01-01`)) / 86_400_000) + 1;
+  return !(on[3] === "9" && Math.abs(Number(digits.slice(1, 4)) - dayOfYear) <= 3);
+}
+/** The number that UPI and IMPS give one payment. The bank can write zeros or the way of paying in front of it. */
+function paymentNumber(cell: string | null, written: string, on: Day): string | null {
+  const told = /^(?:(?:UPI|IMPS|RRN|UTR|REF)[-:/.]*)?0*([1-9]\d{11})$/.exec(cell ?? "")?.[1];
+  if (told && !isPhone(told, on)) return told;
+  // NEFT and RTGS lines hold account numbers, but no such number.
+  if (/\b(neft|rtgs|ach|nach)\b/i.test(written) && !/\b(upi|imps)\b/i.test(written)) return null;
+  for (const { 0: digits, index } of written.matchAll(/(?<!\d)[1-9]\d{11}(?!\d)/g)) {
+    if (!isPhone(digits, on) && !/(a\/?c|acct?|account)( ?(no|number))?[ .:-]*$/i.test(written.slice(0, index))) return digits;
+  }
+  return null;
+}
+/** Accounts and phone numbers in the reference column are hidden too. Other references stay as they are. */
+const hideReference = (text: string) => {
+  const whole = text.replaceAll("-", "");
+  return /^(A\/?C|ACCT?|ACCOUNT|SB|CA)?[:/.]*\d{10,}$/.test(whole) || /^\D*(91)?[6-9]\d{9}$/.test(whole) ? dots(whole) : text;
+};
+/** Something like HDFCN52026121312345. Words such as CASH, and short or repeated numbers, tell no two payments apart. */
+const isUnique = (text: string) => text.length >= 12 && /[A-Z]/.test(text) && /\d/.test(text);
+const DONE = /^((transaction|txn|payment) )?(is )?(success|successful|successfully|succeeded|complete|completed|paid|received|credited|debited|settled|processed|done|ok)( successful(ly)?)?$/;
 
 // ---------------------------------------------------------------- the whole statement
 
@@ -246,7 +281,7 @@ export function readStatement(text: string, { mapping: chosen, dateOrder: wanted
   const result: Statement = { headers, sample: body.slice(0, 5).map(({ cells }) => cells), mapping, needs, dateOrder, rows: [], skipped: [] };
   if (needs.length > 0) return result;
 
-  const marks = new Map<string, number>();
+  const read: (Omit<StatementRow, "fingerprint" | "twin"> & { number: string | null; words: string })[] = [];
   body.forEach((line, at) => {
     const skip = (why: RowProblem) => void result.skipped.push({ line: line.line, why });
     const said = dates[at]!;
@@ -259,7 +294,9 @@ export function readStatement(text: string, { mapping: chosen, dateOrder: wanted
     const on = "day" in said ? said.day : `${said.year}-${two(month)}-${two(day)}`;
     if (!isDay(on) || on < addDays(today, -3650)) return skip("bad_date");
     if (on > today) return skip("future_date");
-    if (/fail|declin|reject|pending|cancel|expired/i.test(cell(line, "status") ?? "")) return skip("failed_payment");
+    // Only a payment that is said to be finished counts. Every other word is listed for her as not finished.
+    const status = (cell(line, "status") ?? "").trim();
+    if (status && !DONE.test(plain(status))) return skip("failed_payment");
 
     let money: ReturnType<typeof readMoney>;
     let direction: "in" | "out" | null;
@@ -283,20 +320,30 @@ export function readStatement(text: string, { mapping: chosen, dateOrder: wanted
     if (!direction) return skip("no_direction");
 
     const written = (cell(line, "description") ?? "").replace(/\s+/g, " ").trim();
-    const reference = cleanReference(cell(line, "reference")) ?? /(?<!\d)\d{12}(?!\d)/.exec(written)?.[0] ?? null;
-    const counterparty = hidePrivate((cell(line, "counterparty") ?? "").replace(/\s+/g, " ").trim() || (nameInside(written) ?? "")).slice(0, 80) || null;
-    // The bank and the UPI app give the same payment the same reference, so it is recognised across both files.
-    // Without one, two equal rows of a day are counted: the second is a second payment, not a copy.
-    const base = reference ? `ref|${reference}|${direction}|${money.paise}` : `row|${on}|${direction}|${money.paise}|${plain(`${counterparty ?? ""} ${written}`).slice(0, 100)}`;
+    const told = cleanReference(cell(line, "reference"));
+    const number = paymentNumber(told, written, on);
+    const counterparty = hidePrivate((cell(line, "counterparty") ?? "").replace(/\s+/g, " ").trim() || (nameInside(written) ?? ""), number).slice(0, 80) || null;
+    read.push({ line: line.line, on, direction, amountPaise: money.paise, reference: number ?? (told && hideReference(told)), counterparty,
+      description: hidePrivate(written, number).slice(0, 300), number, words: plain(`${counterparty ?? ""} ${written}`).slice(0, 100) });
+  });
+
+  // The bank and the UPI app give the same payment the same number, so it is recognised across both files, also when they book it on two days.
+  const days = new Map<string, Day[]>();
+  const same = (row: (typeof read)[number]) => `ref|${row.number}|${row.direction}|${row.amountPaise}`;
+  for (const row of read) if (row.number) days.set(same(row), [...(days.get(same(row)) ?? []), row.on]);
+  const marks = new Map<string, number>();
+  for (const { number, words, ...row } of read) {
+    const on = number ? days.get(same({ number, words, ...row }))!.toSorted() : [];
+    // The same number and amount in different weeks is an account or a standing order. Those are payments of their own.
+    const once = number !== null && on.at(-1)! <= addDays(on[0]!, 5);
+    const unique = number !== null || (row.reference !== null && isUnique(row.reference));
+    // Everything else is only the same on the same day. Two equal lines without a clear reference are counted: the second is a second payment, not a copy.
+    const base = once ? same({ number, words, ...row }) : `${unique ? "id" : "row"}|${row.on}|${row.direction}|${row.amountPaise}|${unique ? row.reference : `${row.reference ?? ""}|${words}`}`;
     const count = (marks.get(base) ?? 0) + 1;
     marks.set(base, count);
-    if (reference && count > 1) return skip("same_in_file");
-    result.rows.push({
-      line: line.line, on, direction, amountPaise: money.paise, reference: reference && hideLong(reference), counterparty,
-      description: hidePrivate(written).slice(0, 300), fingerprint: reference ? base.slice(0, 200) : `${base}|${count}`, twin: !reference && count > 1,
-    });
-  });
+    if (unique && count > 1) result.skipped.push({ line: row.line, why: "same_in_file" });
+    else result.rows.push({ ...row, fingerprint: unique ? base : `${base}|${count}`, twin: !unique && count > 1 });
+  }
+  result.skipped.sort((one, other) => one.line - other.line);
   return result;
 }
-/** An account number in the reference column is hidden too. Letters and twelve digits are real references. */
-const hideLong = (reference: string) => (/^\d{13,}$/.test(reference) || /^[6-9]\d{9}$/.test(reference) ? hidePrivate(reference) : reference);

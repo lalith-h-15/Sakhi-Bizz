@@ -76,7 +76,7 @@ it("adds the business book to a database in use without changing a record or a f
     await expect(call(CHITRA, "reset_demo")).rejects.toThrow("not a demo user");
 
     const checks = (await pool.query(await read("verify.sql"))).rows as { n: number; what: string; result: string }[];
-    expect(checks).toHaveLength(22);
+    expect(checks).toHaveLength(23);
     expect(checks.filter(({ result }) => result !== "PASS")).toEqual([]);
 
     // Running it twice stops at once and changes nothing.

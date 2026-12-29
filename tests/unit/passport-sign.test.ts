@@ -137,3 +137,11 @@ it.each(["en", "hi", "kn"] as const)("makes the PDF in %s with the signed file i
   expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
   expect(pdf.toString("latin1")).toContain("/EmbeddedFile");
 });
+
+it("AUD-01 what was received is nowhere in the file when she leaves it out, and cannot be worked out", () => {
+  const payload = make(SECTIONS.filter((section) => section !== "received"));
+  expect(payload.provenance).not.toHaveProperty("receivedPaise");
+  expect(payload.claims.spending).toEqual({ expensePaise: 20_000, refundPaise: 10_000, otherIncomePaise: 0 });
+  expect(JSON.stringify(payload)).not.toMatch(/18005|15005/);
+  expect(make().provenance).toHaveProperty("receivedPaise");
+});

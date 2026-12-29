@@ -481,7 +481,7 @@ export const PASSPORT_WORDS = {
   secHelp_activity: ["Months, days and number of customers, without names", "महीने, दिन और ग्राहकों की गिनती, नाम के बिना", "ತಿಂಗಳು, ದಿನ ಮತ್ತು ಗ್ರಾಹಕರ ಸಂಖ್ಯೆ, ಹೆಸರಿಲ್ಲದೆ"],
   secHelp_sales: ["Total and average of your orders", "ऑर्डर की कुल और औसत रकम", "ಆರ್ಡರ್‌ಗಳ ಒಟ್ಟು ಮತ್ತು ಸರಾಸರಿ"],
   secHelp_received: ["Total, cash and digital", "कुल, नकद और डिजिटल", "ಒಟ್ಟು, ನಗದು ಮತ್ತು ಡಿಜಿಟಲ್"],
-  secHelp_spending: ["Expenses, money given back, what is left", "ख़र्च, वापस दिए पैसे, क्या बचा", "ಖರ್ಚು, ವಾಪಸ್ ಕೊಟ್ಟದ್ದು, ಉಳಿದದ್ದು"],
+  secHelp_spending: ["Expenses and money given back. What is left is shown only if money received is ticked too", "ख़र्च और वापस दिए पैसे। क्या बचा, यह तभी दिखता है जब मिले हुए पैसे भी चुने हों", "ಖರ್ಚು ಮತ್ತು ವಾಪಸ್ ಕೊಟ್ಟದ್ದು. ಬಂದ ಹಣವನ್ನೂ ಆರಿಸಿದರೆ ಮಾತ್ರ ಉಳಿದದ್ದು ಕಾಣುತ್ತದೆ"],
   secHelp_outstanding: ["Only the total, without names", "सिर्फ़ कुल रकम, नाम के बिना", "ಒಟ್ಟು ಮಾತ್ರ, ಹೆಸರಿಲ್ಲದೆ"],
   secHelp_products: ["Your best selling products and services", "आपका सबसे ज़्यादा बिकने वाला सामान और सेवाएँ", "ಹೆಚ್ಚು ಮಾರಾಟವಾಗುವ ವಸ್ತು ಮತ್ತು ಸೇವೆ"],
   pp_always: ["It always says how well the records are supported and what you left out. Customer names, phone numbers and personal or household money are never in it.", "इसमें हमेशा लिखा होता है कि हिसाब कितना पक्का है और आपने क्या छोड़ा। ग्राहकों के नाम, फ़ोन नंबर और निजी या घर के पैसे कभी नहीं आते।", "ಲೆಕ್ಕಕ್ಕೆ ಎಷ್ಟು ಆಧಾರವಿದೆ ಮತ್ತು ನೀವು ಏನು ಬಿಟ್ಟಿದ್ದೀರಿ ಎಂದು ಯಾವಾಗಲೂ ಹೇಳುತ್ತದೆ. ಗ್ರಾಹಕರ ಹೆಸರು, ಫೋನ್ ನಂಬರ್, ಸ್ವಂತ ಅಥವಾ ಮನೆಯ ಹಣ ಎಂದೂ ಇರುವುದಿಲ್ಲ."],

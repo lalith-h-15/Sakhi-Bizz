@@ -8,7 +8,7 @@ f as (select p.* from pg_proc p where p.pronamespace in ('public'::regnamespace,
       and p.proname in ('ask_question', 'cancel_conversation', 'cancel_turn', 'confirm_turn', 'correct_turn', 'open_conversation', 'payment_book', 'propose_payment', 'propose_step', 'record_turn', 'reset_demo', 'saved_payment', 'today_summary', 'turn_card', 'saved_entry', 'recent_entries', 'reverse_turn', 'reset_demo_data', 'check_allocation', 'keep_history', 'is_expired', 'drop_card', 'close_conversation', 'start_step', 'end_card',
         'batch_context', 'save_batch', 'confirm_batch', 'entry_history', 'entry_detail', 'business_report', 'passport', 'customer_list', 'customer_detail', 'update_customer',
         'my_profile', 'save_profile', 'issue_receipt', 'add_document', 'document_file', 'attest_entry',
-        'payment_day', 'check_refund_part', 'check_order', 'release_money', 'refuse', 'post_event',
+        'payment_day', 'check_refund_part', 'check_order', 'release_money', 'put_money_back', 'orders_on', 'refuse', 'post_event',
         'my_role', 'save_business', 'price_on', 'catalogue', 'save_catalogue_item', 'record_expense', 'known_rows', 'import_statement', 'statement_row', 'statement_book',
         'match_context', 'decide_row', 'remove_import', 'business_analytics', 'find_reviewer', 'create_share', 'revoke_share', 'my_shares', 'answer_review',
         'review_queue', 'review_share', 'review_entry', 'review_document', 'submit_review', 'audit_trail', 'store_passport', 'my_passports', 'revoke_passport', 'passport_check',
@@ -21,7 +21,7 @@ checks (n, what, ok) as (
   union all select 4, 'signed-out visitors cannot read any table', (select not bool_or(has_table_privilege('anon', oid, 'select')) from t)
   union all select 5, 'nobody can write to a table directly',
     (select not bool_or(has_table_privilege(r, oid, 'insert, update, delete, truncate')) from t, unnest(array['anon', 'authenticated']) r)
-  union all select 6, 'all functions exist', (select count(*) = 83 from f)
+  union all select 6, 'all functions exist', (select count(*) = 85 from f)
   union all select 7, 'signed-out visitors can only check a passport, and call nothing else', (select bool_and(has_function_privilege('anon', oid, 'execute') = (proname = 'passport_check')) from f)
   union all select 8, 'every function pins its search path', (select bool_and(proconfig @> array['search_path=""']) from f)
   union all select 9, 'the private helpers are closed to the app',
@@ -50,5 +50,7 @@ checks (n, what, ok) as (
   union all select 20, 'the test records cannot be made here', (select to_regprocedure('public.seed_test_data()') is null)
   union all select 21, 'one movement of money and one entry can only be matched once', (select count(*) = 2 and bool_and(indisunique) from pg_index where indexrelid in (to_regclass('public.one_match_per_row'), to_regclass('public.one_match_per_entry')))
   union all select 22, 'the same movement of money cannot be imported twice', (select exists (select 1 from pg_constraint where conrelid = to_regclass('public.statement_rows') and contype = 'u' and pg_get_constraintdef(oid) = 'UNIQUE (user_id, fingerprint)'))
+  union all select 23, 'taking a cancellation back can restore the order and its money', (select count(*) = 3 from information_schema.columns
+    where table_schema = 'public' and (table_name, column_name) in (('turns', 'before_status'), ('payment_allocations', 'released_by'), ('payment_allocations', 'released_paise')))
 )
 select n, what, case when ok then 'PASS' else 'FAIL' end as result from checks order by n;

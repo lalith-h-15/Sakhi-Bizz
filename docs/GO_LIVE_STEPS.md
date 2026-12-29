@@ -5,35 +5,37 @@ About 25 minutes. **Database first, then code.** Never paste a key or password i
 | File | Same as |
 |---|---|
 | `1-status.sql` | `supabase/status.sql` |
-| `2-migration-business-book.sql` | `supabase/migrations/20261229090000_business_book.sql` (file 5) |
-| `3-migration-statements-reviews.sql` | `supabase/migrations/20261230090000_catalogue_statements_reviews.sql` (file 6, new) |
-| `4-verify.sql` | `supabase/verify.sql` |
+| `2-migration-business-book-REPAIRED.sql` | `supabase/migrations/20261229090000_business_book.sql` (file 5) |
+| `3-migration-statements-reviews-REPAIRED.sql` | `supabase/migrations/20261230090000_catalogue_statements_reviews.sql` (file 6, new) |
+| `4-verify-REPAIRED.sql` | `supabase/verify.sql` |
 | `5-make-reviewer.sql` | `supabase/make-reviewer.sql` |
-| `sakhibiz-150.bundle` | All new commits. It replaces `sakhibiz-repair.bundle` |
+| `sakhibiz-150-repaired.bundle` | All new commits. It replaces `sakhibiz-150.bundle` and `sakhibiz-repair.bundle` |
+
+Use only the files with REPAIRED or repaired in the name. The ones without it, downloaded before 29 December 2026, 16:00, hold the defects AUD-01 to AUD-08.
 
 ## Part 1. Supabase (SQL Editor, the project that the live site uses)
 
 Check that the project is the right one: Settings, Data API. Its address must equal `SUPABASE_URL` in Render. Check under Database, Backups that a recent backup exists. On a plan without backups, export the tables as CSV in the Table Editor, and keep them on your computer only.
 
 1. **Look.** New query, paste `1-status.sql`, Run. It only reads. Keep a picture of the result. On 2026-12-28 I expected customers 4, orders 5, payments 2 and 810000 still owed. Other counts are fine if you used the app since then.
-2. **File 5.** If the line "file 5, business_book" says "applied", skip this. If it says "NOT applied", paste all of `2-migration-business-book.sql` and Run **once**. Expected: "Success. No rows returned".
-3. **File 6.** Paste all of `3-migration-statements-reviews.sql` and Run **once**. Expected: the same.
-4. **Check.** Paste `4-verify.sql`, Run. All 22 lines say PASS.
+2. **File 5.** If the line "file 5, business_book" says "applied", **stop and tell me**: that was the older file, and it needs a small extra file instead. If it says "NOT applied", paste all of `2-migration-business-book-REPAIRED.sql` and Run **once**. Expected: "Success. No rows returned".
+3. **File 6.** Paste all of `3-migration-statements-reviews-REPAIRED.sql` and Run **once**. Expected: the same.
+4. **Check.** Paste `4-verify-REPAIRED.sql`, Run. All 23 lines say PASS.
 5. **Look again.** Run `1-status.sql` once more. The counts and sums of step 1 are the same. Files 5 and 6 say "applied".
 
 Supabase may warn about destructive operations, because rules and functions are replaced. No record is deleted. If a file shows an error, nothing of it was changed. Do not try again. Send me the message. If the page loses its connection, run `1-status.sql` first and look at files 5 and 6.
 
-Do not also run `SAKHIBIZ_FINAL_LIVE_MIGRATION.sql`. If you already ran it, step 1 shows file 5 as "applied".
+Do not also run `SAKHIBIZ_FINAL_LIVE_MIGRATION.sql`. If you already ran it, step 1 shows file 5 as "applied". Then stop and tell me.
 
 ## Part 2. GitHub (Windows PowerShell, account lalith-h-15)
 
-Put `sakhibiz-150.bundle` in Downloads.
+Put `sakhibiz-150-repaired.bundle` in Downloads.
 
 ```
 cd ~\Downloads
 git clone https://lalith-h-15@github.com/lalith-h-15/Sakhi-Bizz.git sakhi-150
 cd sakhi-150
-git fetch ..\sakhibiz-150.bundle feature/passport-150:feature/passport-150
+git fetch ..\sakhibiz-150-repaired.bundle feature/passport-150:feature/passport-150
 git log --oneline main..feature/passport-150
 git push origin feature/passport-150
 ```
