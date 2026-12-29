@@ -1,15 +1,40 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import type { CustomerList } from "@/lib/book";
 import { formatRupees } from "@/lib/money";
+import { sendBatch, type FormEvent } from "@/lib/turn-client";
+import { EventForm } from "./event-form";
 import { useLanguage } from "./language";
 import { Shell } from "./shell";
 
-export function Customers({ search, offset, list }: { search: string; offset: number; list: CustomerList | null }) {
-  const { say } = useLanguage();
+type Props = { search: string; offset: number; list: CustomerList | null; today: string; batch: { id: string; version: number } | null };
+
+export function Customers({ search, offset, list, today, batch }: Props) {
+  const { language, say } = useLanguage();
+  const router = useRouter();
+  const [adding, setAdding] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const next = list ? offset + list.customers.length : 0;
   const to = (skip: number) => `/customers?${new URLSearchParams({ ...(search && { q: search }), ...(skip > 0 && { skip: String(skip) }) })}`;
+
+  /** Adds to the review list on Talk so nothing is saved without explicit confirmation. */
+  async function toList(event: FormEvent, advancePaise: number | null = null) {
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    const reply = await sendBatch({ action: "add", batch, event, advancePaise, customerId: null }, language);
+    setBusy(false);
+    if ("error" in reply || reply.state !== "batch") {
+      setFailed(true);
+      return router.refresh();
+    }
+    router.push("/");
+  }
+
   return (
     <Shell page="customers" title={say("customers")}>
       <search>
@@ -18,6 +43,24 @@ export function Customers({ search, offset, list }: { search: string; offset: nu
         <button className="primary">{say("search")}</button>
         </form>
       </search>
+      {failed && (
+        <p className="notice" role="alert">
+          {say("saveFailed")}
+        </p>
+      )}
+      {adding ? (
+        <EventForm
+          today={today}
+          busy={busy}
+          event={{ type: "customer", name: null, latin: null, item: null, amountPaise: null, isAdvance: false, on: today, dueOn: null, category: null, method: null, purpose: "business", quantityMilli: null }}
+          onCancel={() => setAdding(false)}
+          onDone={toList}
+        />
+      ) : (
+        <button className="primary" onClick={() => setAdding(true)}>
+          {say("addCustomer")}
+        </button>
+      )}
       {!list && (
         <p className="notice" role="alert">
           {say("loadFailed")}

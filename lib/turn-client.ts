@@ -77,3 +77,7 @@ export async function sendCancelConversation(): Promise<boolean> {
 export async function sendReset(): Promise<boolean> {
   return (await post("/api/demo/reset"))?.ok ?? false;
 }
+
+export async function sendDemoSeed(): Promise<boolean> {
+  return (await post("/api/demo/seed"))?.ok ?? false;
+}
