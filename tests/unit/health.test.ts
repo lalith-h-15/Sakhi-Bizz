@@ -27,7 +27,7 @@ describe("GET /api/health", () => {
     vi.stubEnv("RENDER_GIT_COMMIT", "7cf4b26aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
     vi.stubGlobal("fetch", answer(401, { code: "42501", message: "permission denied for table batches" }));
     const { body } = await ask();
-    expect(body).toEqual({ ok: true, version: "7cf4b26", database: "ready" });
+    expect(body).toEqual({ ok: true, version: "7cf4b26", database: "ready", signedPassports: false });
     expect(JSON.stringify(body)).not.toContain("secret-value");
   });
 
@@ -38,7 +38,7 @@ describe("GET /api/health", () => {
     ["unreachable", 500, "oops"],
   ])("calls the database %s after %i %j, and stays healthy", async (state, status, body) => {
     vi.stubGlobal("fetch", answer(status, body));
-    expect(await ask()).toEqual({ status: 200, body: { ok: true, version: "local", database: state } });
+    expect(await ask()).toEqual({ status: 200, body: { ok: true, version: "local", database: state, signedPassports: false } });
   });
 
   it("survives a database that does not answer", async () => {
@@ -58,6 +58,6 @@ describe("GET /api/health", () => {
 
   it("answers 503 while a setting is missing", async () => {
     vi.stubEnv("SARVAM_API_KEY", "");
-    expect(await ask()).toEqual({ status: 503, body: { ok: false, version: "local", database: "unreachable" } });
+    expect(await ask()).toEqual({ status: 503, body: { ok: false, version: "local", database: "unreachable", signedPassports: false } });
   });
 });

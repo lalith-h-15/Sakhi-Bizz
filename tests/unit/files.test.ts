@@ -16,7 +16,7 @@ const report: Report = {
   customers: [{ id: "c", name: "Secret Lakshmi", note: null, orderedPaise: 80_000, receivedPaise: 180_050, refundPaise: 10_000, duePaise: 50_000 }],
   days: [{ day: "2026-12-28", receivedPaise: 180_050, expensePaise: 200_000, refundPaise: 10_000, incomePaise: 0, orderValuePaise: 80_000 }],
 };
-const profile: Profile = { ownerName: "ಸರೋಜಾ", businessName: "Saroja Tailors", language: "kn", canClear: false, hasEntries: true };
+const profile: Profile = { ownerName: "ಸರೋಜಾ", businessName: "Saroja Tailors", language: "kn", canClear: false, hasEntries: true, businessType: "tailoring", homeBased: true, entryPreference: "voice", practice: false };
 const entry: Entry = {
   turnId: "t", kind: "payment", savedAt: "2026-12-28T05:00:00Z", on: "2026-12-27", seq: 4, customerId: "c", customerName: "=HYPERLINK(\"x\")", customerNote: null, orderId: "o", item: "blouse",
   amountPaise: 30_050, orderPaise: 30_050, beforePaise: null, method: "upi", category: null, balanceBeforePaise: 50_000, balanceAfterPaise: 80_050, advanceBeforePaise: 0, advanceAfterPaise: 0,
@@ -29,7 +29,8 @@ const pages = (file: Buffer) => [...file.toString("latin1").matchAll(/\/Type \/P
 describe("files", () => {
   it.each(["kn", "hi", "en"] as const)("makes every PDF in %s", async (language) => {
     const receipt: Receipt = { result: "issued", number: "SB-ABCDEF-0001", issuedAt: "2026-12-28T05:00:00Z", entry: { ...entry, customerName: "ಮೀನಾ" }, profile };
-    const passport: Passport = { report, firstOn: "2026-12-01", activeDays: 3, activeMonths: 1, customerCount: 1, returningCount: 0, evidence: { self_reported: 6, document_supported: 0, reconciled: 0, shg_attested: 0 } };
+    const passport: Passport = { report, firstOn: "2026-12-01", activeDays: 3, activeMonths: 1, customerCount: 1, returningCount: 0, evidence: { self_reported: 6, document_supported: 0, reconciled: 0, shg_attested: 0 },
+      receivedSupport: { self_reported: 180_050, document_supported: 0, reconciled: 0, shg_attested: 0 }, reviews: { attested: 0, clarify: 0, disputed: 0, personal: 0 } };
     for (const file of [await reportPdf(report, profile, language), await receiptPdf(receipt, language), await passportPdf(passport, profile, language)]) {
       expect(isPdf(file)).toBe(true);
       expect(file.length).toBeLessThan(400_000);
