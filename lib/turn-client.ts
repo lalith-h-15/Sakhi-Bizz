@@ -3,7 +3,7 @@ import type { Language } from "./languages";
 import { patientFetch } from "./patient-fetch";
 import type { DecisionReply, Entry, ExpectedSnapshot, Open, ReversalReason, ReversalReply, Step, TurnError, TurnReply } from "./turn-types";
 
-const TURN_ERRORS: readonly TurnError[] = ["ai_busy", "ai_failed", "setup", "signed_out", "bad_input", "offline", "changed"];
+const TURN_ERRORS: readonly TurnError[] = ["ai_busy", "ai_failed", "setup", "save_failed", "signed_out", "bad_input", "offline", "changed"];
 
 /** Null means that no answer came. What was sent may still have arrived. */
 export async function post(url: string, body?: object): Promise<{ ok: boolean; body: Record<string, unknown> } | null> {
