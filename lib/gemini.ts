@@ -38,18 +38,17 @@ const answerSchema = z.strictObject({
 });
 
 const nullableText = (description: string) => ({ type: ["string", "null"], description });
+// Keep the serving schema compact so Gemini's structured-output constraint stays well under its state limit.
+// Strict checks (maxItems, enum membership for category/method, additionalProperties: false) are enforced by Zod below.
 const RESPONSE_SCHEMA = {
   type: "object",
-  additionalProperties: false,
   required: ["events", "other_one", "not_understood"],
   properties: {
     events: {
       type: "array",
-      maxItems: MAX_EVENTS,
       description: "One entry for each separate thing that happened, in the order she said them",
       items: {
         type: "object",
-        additionalProperties: false,
         required: ["type", "customer_name", "customer_name_latin", "item", "quantity", "amount_rupees", "advance_rupees", "is_advance", "day_said", "due_said", "category", "purpose", "method"],
         properties: {
           type: {
@@ -67,9 +66,9 @@ const RESPONSE_SCHEMA = {
           is_advance: { type: "boolean", description: "For payment: true if she calls the money an advance or a deposit" },
           day_said: nullableText('The day it happened, only if she said one: "0 days ago" for today, "1 days ago" for yesterday, "last monday", or a date as "12-25" or "2026-12-25". Otherwise null'),
           due_said: nullableText('Only for order: when it should be ready, if she said so: "in 3 days", "next friday", "12-31" or "2026-12-31". Otherwise null'),
-          category: { type: ["string", "null"], enum: [...CATEGORIES, null], description: "Only for expense. materials: cloth, thread, buttons. labour: helpers. Otherwise null" },
+          category: nullableText(`Only for expense. One of: ${CATEGORIES.join(", ")}. materials: cloth, thread, buttons. labour: helpers. Otherwise null`),
           purpose: { type: "string", enum: ["business", "personal", "unsure"], description: "For expense: personal if it was for her home or family, unsure if it could be either. For everything else business" },
-          method: { type: ["string", "null"], enum: [...METHODS, null], description: "How money was paid, only if she said it. PhonePe, Google Pay and Paytm are upi" },
+          method: nullableText(`How money was paid, only if she said it. One of: ${METHODS.join(", ")}. PhonePe, Google Pay and Paytm are upi`),
         },
       },
     },
@@ -78,7 +77,7 @@ const RESPONSE_SCHEMA = {
       enum: ["none", "customer", "order"],
       description: "customer if she means the other customer than the one on screen, order if she means the other order. Otherwise none.",
     },
-    not_understood: { type: "array", maxItems: MAX_EVENTS, items: { type: "string" }, description: "Her own words for any part about her business that fits no type or is too unclear. Not greetings or small talk." },
+    not_understood: { type: "array", items: { type: "string" }, description: "Her own words for any part about her business that fits no type or is too unclear. Not greetings or small talk." },
   },
 };
 
