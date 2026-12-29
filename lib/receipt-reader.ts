@@ -22,9 +22,9 @@ const answerSchema = z.strictObject({
   category: z.enum(CATEGORIES).nullable(),
 });
 const nullable = (description: string) => ({ type: ["string", "null"], description });
+// Keep the serving schema compact; strict checks (additionalProperties, enum membership) are enforced by Zod above.
 const RESPONSE_SCHEMA = {
   type: "object",
-  additionalProperties: false,
   required: ["is_bill", "total_rupees", "bill_date", "seller", "bought", "category"],
   properties: {
     is_bill: { type: "boolean", description: "True only if this shows a bill, a receipt or an invoice" },
@@ -32,7 +32,7 @@ const RESPONSE_SCHEMA = {
     bill_date: nullable("The date printed on the bill as YYYY-MM-DD. Null if there is none, or if day and month could be confused"),
     seller: nullable("The name of the shop as printed"),
     bought: nullable("What was bought, in a few English words"),
-    category: { type: ["string", "null"], enum: [...CATEGORIES, null], description: "materials: cloth, thread, ingredients. Null if unclear" },
+    category: nullable(`One of: ${CATEGORIES.join(", ")}. materials: cloth, thread, ingredients. Null if unclear`),
   },
 };
 const INSTRUCTION = `You read a photo or PDF of a bill that belongs to a woman with a small business in India. Report only what is printed or written on it.

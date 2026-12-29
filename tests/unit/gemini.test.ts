@@ -32,8 +32,15 @@ describe("understand", () => {
     expect(body.generationConfig).toMatchObject({
       thinkingConfig: { thinkingLevel: "LOW" },
       responseMimeType: "application/json",
-      responseJsonSchema: { type: "object", additionalProperties: false, required: Object.keys(answer) },
+      responseJsonSchema: { type: "object", required: Object.keys(answer) },
     });
+    const schema = body.generationConfig.responseJsonSchema;
+    expect(schema).not.toHaveProperty("additionalProperties");
+    expect(schema.properties.events).not.toHaveProperty("maxItems");
+    expect(schema.properties.events.items).not.toHaveProperty("additionalProperties");
+    expect(schema.properties.events.items.properties.category).not.toHaveProperty("enum");
+    expect(schema.properties.events.items.properties.method).not.toHaveProperty("enum");
+    expect(schema.properties.not_understood).not.toHaveProperty("maxItems");
     expect(body).not.toHaveProperty("store");
     expect(body.generationConfig).not.toHaveProperty("frequencyPenalty");
     expect(body.generationConfig).not.toHaveProperty("presencePenalty");
