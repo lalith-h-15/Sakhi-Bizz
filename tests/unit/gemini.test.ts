@@ -34,6 +34,12 @@ describe("understand", () => {
       responseMimeType: "application/json",
       responseJsonSchema: { type: "object", additionalProperties: false, required: Object.keys(answer) },
     });
+    expect(body).not.toHaveProperty("store");
+    expect(body.generationConfig).not.toHaveProperty("frequencyPenalty");
+    expect(body.generationConfig).not.toHaveProperty("presencePenalty");
+    expect(body.generationConfig).not.toHaveProperty("temperature");
+    expect(body.generationConfig).not.toHaveProperty("topP");
+    expect(body.generationConfig).not.toHaveProperty("topK");
     expect(body.generationConfig).not.toHaveProperty("responseFormat");
     expect(body.generationConfig).not.toHaveProperty("responseSchema");
   });
