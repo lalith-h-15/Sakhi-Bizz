@@ -13,6 +13,8 @@ export type SaidEvent = {
   customer_name: string | null;
   customer_name_latin: string | null;
   item: string | null;
+  /** How many or how much, as plain digits. */
+  quantity?: string | null;
   amount_rupees: string | null;
   advance_rupees: string | null;
   is_advance: boolean;

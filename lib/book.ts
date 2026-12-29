@@ -4,6 +4,8 @@ import type { Book, StoredItem } from "./batch";
 import type { Language } from "./languages";
 import { LANGUAGES } from "./languages";
 import { call, entrySchema } from "./ledger";
+import { BUSINESS_TYPES, ENTRY_WAYS, UNITS } from "./catalogue";
+import { catalogue } from "./records";
 import { CATEGORIES } from "./events";
 
 // The whole business book. Like in ledger.ts, every function runs in the database as the signed-in user.
@@ -23,7 +25,10 @@ const contextSchema = z.object({
   recent: z.array(z.object({ kind: z.string(), customerId: z.uuid().nullable(), amountPaise: paise.nullable(), on: day, item: note, category: note, at: z.string() })),
 });
 export type BatchContext = Book & { batch: { id: string; version: number; items: StoredItem[] } | null };
-export const batchContext = (): Promise<BatchContext> => call(contextSchema, "batch_context");
+export async function batchContext(): Promise<BatchContext> {
+  const [context, items] = await Promise.all([call(contextSchema, "batch_context"), catalogue()]);
+  return { ...context, catalogue: items.filter(({ active }) => active) };
+}
 
 const savedBatchSchema = z.discriminatedUnion("result", [
   z.object({ result: z.literal("saved"), id: z.uuid(), version: z.number().int() }),
@@ -55,7 +60,11 @@ export const entryHistory = (filter: HistoryFilter = {}) =>
 
 const detailSchema = entrySchema.extend({
   said: z.string(),
-  inputKind: z.enum(["voice", "typed", "tap"]),
+  inputKind: z.enum(["voice", "typed", "tap", "statement", "photo"]),
+  quantityMilli: count.nullable(),
+  listed: z.object({ name: z.string(), unit: z.enum(UNITS), pricePaise: paise.nullable() }).nullable(),
+  matched: z.object({ rowId: z.uuid(), on: day, reference: note, counterparty: note, fileName: z.string() }).nullable(),
+  reviews: z.array(z.object({ outcome: z.enum(["attested", "clarify", "disputed", "personal", "answered"]), by: z.string(), note, at: z.string() })),
   events: z.array(z.object({ at: z.string(), event: z.string(), amountPaise: paise, reason: note })),
   proofs: z.array(z.object({ id: z.uuid(), level: z.enum(["document_supported", "reconciled", "shg_attested"]), at: z.string(), hasFile: z.boolean() })),
 });
@@ -80,6 +89,8 @@ export const businessReport = (from: string, to: string) => call(reportSchema, "
 const passportSchema = z.object({
   report: reportSchema, firstOn: day.nullable(), activeDays: count, activeMonths: count, customerCount: count, returningCount: count,
   evidence: z.object({ self_reported: count, document_supported: count, reconciled: count, shg_attested: count }),
+  receivedSupport: z.object({ self_reported: paise, document_supported: paise, reconciled: paise, shg_attested: paise }),
+  reviews: z.object({ attested: count, clarify: count, disputed: count, personal: count }),
 });
 export type Passport = z.infer<typeof passportSchema>;
 export const passport = (from: string, to: string) => call(passportSchema, "passport", { p_from: from, p_to: to });
@@ -102,11 +113,11 @@ export const customerDetail = (id: string) => call(customerSchema.nullable(), "c
 export const updateCustomer = (id: string, name: string, about: string | null) =>
   call(z.object({ result: z.enum(["saved", "not_found", "bad_input"]) }), "update_customer", { p_customer_id: id, p_name: name, p_note: about });
 
-const profileSchema = z.object({ ownerName: note, businessName: note, language: z.enum(LANGUAGES).nullable(), canClear: z.boolean(), hasEntries: z.boolean() });
+const profileSchema = z.object({ ownerName: note, businessName: note, language: z.enum(LANGUAGES).nullable(), canClear: z.boolean(), hasEntries: z.boolean(),
+  businessType: z.enum(BUSINESS_TYPES).nullable(), homeBased: z.boolean().nullable(), entryPreference: z.enum(ENTRY_WAYS), practice: z.boolean(),
+});
 export type Profile = z.infer<typeof profileSchema>;
 export const myProfile = () => call(profileSchema, "my_profile");
-export const saveProfile = async (ownerName: string, businessName: string, language: Language) =>
-  void (await call(z.unknown(), "save_profile", { p_owner_name: ownerName, p_business_name: businessName, p_language: language }));
 
 const receiptSchema = z.discriminatedUnion("result", [
   z.object({ result: z.literal("issued"), number: z.string(), issuedAt: z.string(), entry: entrySchema, profile: profileSchema }),

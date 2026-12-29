@@ -5,8 +5,9 @@
 import { existsSync } from "node:fs";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { readStatement } from "../../lib/statement";
 
-const TABLES = ["customers", "aliases", "orders", "turns", "payments", "payment_allocations", "conversations", "ledger_events", "batches", "cash_entries", "refunds", "refund_parts", "receipts", "evidence_records", "profiles", "order_balances", "unused_advances"];
+const TABLES = ["customers", "aliases", "orders", "turns", "payments", "payment_allocations", "conversations", "ledger_events", "batches", "cash_entries", "refunds", "refund_parts", "receipts", "evidence_records", "profiles", "catalogue_items", "catalogue_prices", "statement_imports", "statement_rows", "reconciliations", "shares", "share_items", "reviews", "passports", "audit_events", "order_balances", "unused_advances"];
 type Book = { id: string; name: string; orders: { id: string; balancePaise: number }[] }[];
 
 let demo: SupabaseClient;
@@ -70,7 +71,7 @@ beforeAll(async () => {
   other = second!;
   const kept = await demo.from("turns").select("id").limit(1);
   const customers = await demo.from("customers").select("id").limit(1);
-  if (kept.error || customers.error) throw new Error("BLOCKED: the tables could not be read. Are all five migrations in place?");
+  if (kept.error || customers.error) throw new Error("BLOCKED: the tables could not be read. Are all six migrations in place?");
   if (kept.data.length + customers.data.length > 0) {
     throw new Error("BLOCKED: the demo account has records. Empty it first in the app under Settings, if nobody needs them. Nothing was sent.");
   }
@@ -210,4 +211,31 @@ it("saves a list once, reports it, and makes one receipt, all closed to others",
   expect(first.number).toBe(second.number);
   expect(await rpc(other, "issue_receipt", { p_turn_id: turnId })).toEqual({ result: "not_found" });
   expect(await rpc(other, "entry_detail", { p_turn_id: turnId })).toBeNull();
+});
+
+it("keeps a price list and an imported statement, counts nothing before she decides, and shows it to nobody else", async () => {
+  const listed = await rpc(demo, "save_catalogue_item", { p_id: null, p_item: { name: "Hosted check", kind: "service", unit: "piece", category: null, otherNames: null, active: true, pricePaise: 9_000, from: today() } });
+  expect(listed.result).toBe("saved");
+  const file = readStatement(`Date,Narration,Ref No,Debit,Credit\n${today()},UPI/CR/412345678901/SHAKER/YESB,412345678901,,90`, { today: today() });
+  if ("problem" in file) throw new Error(file.problem);
+  const load = () => rpc(demo, "import_statement", {
+    p_file: { source: "upi", name: "hosted.csv", hash: "a".repeat(64), mapping: {} }, p_rows: file.rows.map((row) => ({ ...row, twin: undefined })), p_skipped: [], p_agreed: true,
+  });
+  const report = () => rpc(demo, "business_report", { p_from: today(), p_to: today() });
+  const before = await report();
+  expect(await load()).toMatchObject({ result: "imported", new: 1 });
+  expect(await load()).toMatchObject({ new: 0, duplicates: 1 });
+  expect(await report()).toEqual(before);
+  const row = (await rpc(demo, "statement_book", { p_view: "todo" })).rows[0];
+  expect(row).toMatchObject({ amountPaise: 9_000, counterparty: "SHAKER", state: "open" });
+  expect((await rpc(demo, "match_context", { p_row_id: row.id })).catalogue).toMatchObject([{ id: listed.id, pricePaise: 9_000, pricedLater: false }]);
+
+  expect(await rpc(other, "match_context", { p_row_id: row.id })).toBeNull();
+  expect(await rpc(other, "decide_row", { p_row_id: row.id, p_choice: { do: "set", state: "personal", language: "en" } })).toEqual({ result: "not_found" });
+  expect((await other.from("statement_rows").select("id").eq("id", row.id)).data).toEqual([]);
+  expect(await rpc(demo, "decide_row", { p_row_id: row.id, p_choice: { do: "set", state: "personal", language: "en" } })).toEqual({ result: "done" });
+  expect(await report()).toEqual(before);
+  // Nobody is a reviewer by themselves, and a visitor learns nothing from an invented passport code.
+  expect(await rpc(other, "review_queue")).toEqual([]);
+  expect(await rpc(visitor, "passport_check", { p_id: crypto.randomUUID() })).toBeNull();
 });

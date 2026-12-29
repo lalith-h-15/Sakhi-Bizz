@@ -4,11 +4,11 @@ Date: 2026-12-28. Times are UTC unless they say otherwise.
 
 **Status: BLOCKED. No test was done on the phone.**
 
-Blockers: the phone is not connected to anything I can reach, and the new version is not online. There are no screenshots in `device-tests/`, because none were taken on the phone. Automated tests on a phone-sized desktop screen are in the integration report and do **not** count here.
+Blockers: the phone is not connected to anything I can reach, and nobody has sent results yet. There are no screenshots in `device-tests/`, because none were taken on the phone. Automated tests on a phone-sized desktop screen are in the integration report and do **not** count here.
 
 ## Before you start
 
-1. The database step and the deployment are done, and `/api/health` shows `{"ok":true}`.
+1. The repair branch is merged and deployed, and `https://sakhi-bizz.onrender.com/api/health?full=1` shows `"database":"ready"`.
 2. Use the empty test account, never the existing one. Use invented names only.
 3. Note: Android version ______, HyperOS version ______, Chrome version ______, date ______, Wi-Fi or mobile data ______.
 
@@ -46,45 +46,47 @@ Replace NOT TESTED with PASS, FAIL or BLOCKED. Write what you saw when it is not
 | 12 | Kannada: the sentence below | Five entries with the right names and amounts | NOT TESTED | |
 | 13 | Hindi: the sentence below | Five entries with the right names and amounts | NOT TESTED | |
 | 14 | English: the sentence below | Five entries with the right names and amounts | NOT TESTED | |
-| 15 | Look before saving | "Nothing is saved yet", and Today is unchanged | NOT TESTED | |
-| 16 | Save | All entries are saved once | NOT TESTED | |
-| 17 | Say "Laxmi paid 50" when Lakshmi exists | The app asks which one | NOT TESTED | |
-| 18 | Block the microphone in Chrome | The message explains it in the chosen language | NOT TESTED | |
-| 19 | After each recording | Android's green microphone dot goes away | NOT TESTED | |
+| 15 | Hold the round button while you speak, then let go | It listens while you hold it, and sends when you let go | NOT TESTED | |
+| 16 | Look before saving | "Nothing is saved yet", and Today is unchanged | NOT TESTED | |
+| 17 | Save | All entries are saved once | NOT TESTED | |
+| 18 | Say "Laxmi paid 50" when Lakshmi exists | The app asks which one | NOT TESTED | |
+| 19 | Block the microphone in Chrome | The message explains it in the chosen language | NOT TESTED | |
+| 20 | After each recording | Android's green microphone dot goes away | NOT TESTED | |
 
 ### D. Business
 
 | # | Do this | Expected | Result | What you saw |
 |---|---|---|---|---|
-| 20 | Add a customer by saying an order | The customer is in the list | NOT TESTED | |
-| 21 | Record a part payment | Balance before and after are right | NOT TESTED | |
-| 22 | Reports, Today | After one round of the sentence: received 1,800, orders 800, owed 800, spent 200 | NOT TESTED | |
-| 23 | History, open one entry | Her words, amount and date are shown | NOT TESTED | |
-| 24 | Download a receipt | The PDF opens, Kannada letters are right | NOT TESTED | |
-| 25 | Add a photo of an invented bill | The entry says "Document added" | NOT TESTED | |
-| 26 | "This is wrong" on one entry | It is crossed out and no longer counted | NOT TESTED | |
+| 21 | Add a customer by saying an order | The customer is in the list | NOT TESTED | |
+| 22 | Record a part payment | Balance before and after are right | NOT TESTED | |
+| 23 | Reports, Today | After one round of the sentence: received 1,800, orders 800, owed 800, spent 200 | NOT TESTED | |
+| 24 | History, open one entry | Her words, amount and date are shown | NOT TESTED | |
+| 25 | Download a receipt | The PDF opens, Kannada letters are right | NOT TESTED | |
+| 26 | Add a photo of an invented bill | The entry says "Document added" | NOT TESTED | |
+| 27 | "This is wrong" on one entry | It is crossed out and no longer counted | NOT TESTED | |
 
 ### E. Installed app
 
 | # | Do this | Expected | Result | What you saw |
 |---|---|---|---|---|
-| 27 | Chrome menu, Add to Home screen, Install | An icon appears | NOT TESTED | |
-| 28 | Start from the icon | Full screen, without the address bar | NOT TESTED | |
-| 29 | Record once from the icon | Works as in Chrome | NOT TESTED | |
-| 30 | Android back button | Goes to the page before, does not lose an open list | NOT TESTED | |
-| 31 | Pull to refresh with an open list | The list is still there | NOT TESTED | |
-| 32 | Airplane mode while the voice is being turned into words | The recording stays | NOT TESTED | |
-| 33 | Back online, "Try the same recording again" | The entries appear, nothing is saved twice | NOT TESTED | |
+| 28 | Chrome menu, Add to Home screen, Install | An icon appears | NOT TESTED | |
+| 29 | Start from the icon | Full screen, without the address bar | NOT TESTED | |
+| 30 | Record once from the icon | Works as in Chrome | NOT TESTED | |
+| 31 | Android back button | Goes to the page before, does not lose an open list | NOT TESTED | |
+| 32 | Pull to refresh with an open list | The list is still there | NOT TESTED | |
+| 33 | Leave the app open and unused for 20 minutes, then record | The first answer may take up to a minute, but the recording is not lost | NOT TESTED | |
+| 34 | Airplane mode while the voice is being turned into words | The recording stays | NOT TESTED | |
+| 35 | Back online, "Try the same recording again" | The entries appear, nothing is saved twice | NOT TESTED | |
 
 ### F. Stability
 
 | # | Do this | Expected | Result | What you saw |
 |---|---|---|---|---|
-| 34 | Time from the end of speech to the list, three times | Write down the seconds | NOT TESTED | |
-| 35 | Ten recordings in a row | No crash, no growing delay | NOT TESTED | |
-| 36 | Switch to another app and back | Nothing is lost | NOT TESTED | |
+| 36 | Time from the end of speech to the list, three times | Write down the seconds | NOT TESTED | |
+| 37 | Ten recordings in a row | No crash, no growing delay | NOT TESTED | |
+| 38 | Switch to another app and back | Nothing is lost | NOT TESTED | |
 
-Total: 36 tests, 0 done.
+Total: 38 tests, 0 done.
 
 ## Screenshots to send
 

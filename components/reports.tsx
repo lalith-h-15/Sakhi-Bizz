@@ -5,23 +5,25 @@ import type { Report } from "@/lib/book";
 import { showDay, type Period, type Range } from "@/lib/dates";
 import { formatRupees } from "@/lib/money";
 import { reportRows } from "@/lib/report-rows";
+import type { Analytics } from "@/lib/records";
+import { Analysis, type ComparedWith } from "./analysis";
 import { Download } from "./download";
 import { Icon } from "./icons";
 import { useLanguage } from "./language";
 import { PeriodPicker } from "./period";
 import { Shell } from "./shell";
 
-type Props = { today: string; range: Range & { period: Period | null; bad: boolean }; earlier: Range | null; later: Range | null; report: Report | null };
+type Props = { today: string; range: Range & { period: Period | null; bad: boolean }; earlier: Range | null; later: Range | null; report: Report | null; figures: Analytics | null; compared: ComparedWith };
 const TONE: Record<string, string> = { r_received: "received", r_orders: "ordered", r_due: "total", r_expenses: "spent" };
 
-export function Reports({ today, range, earlier, later, report }: Props) {
+export function Reports({ today, range, earlier, later, report, figures, compared }: Props) {
   const { language, say } = useLanguage();
   const address = (days: Range) => `/reports?from=${days.from}&to=${days.to}`;
   const rows = report ? reportRows(report, say, language) : [];
   const most = Math.max(1, ...(report?.days ?? []).flatMap((day) => [day.receivedPaise, day.expensePaise]));
 
   return (
-    <Shell page="reports" title={say("reports")}>
+    <Shell page="reports" title={say("overview")}>
       <PeriodPicker page="/reports" period={range.period} range={range} today={today} />
       {range.bad && (
         <p className="notice" role="alert">
@@ -64,6 +66,13 @@ export function Reports({ today, range, earlier, later, report }: Props) {
                 </section>
               ))}
           </div>
+          {figures && compared !== undefined ? (
+            <Analysis range={range} report={report} figures={figures} compared={compared} />
+          ) : (
+            <p className="notice" role="alert">
+              {say("loadFailed")}
+            </p>
+          )}
           {report.entryCount > 0 && (
             <Link className="button" href={`/history?from=${range.from}&to=${range.to}`} prefetch={false}>
               {say("seeEntries")}

@@ -1,0 +1,13 @@
+
+> sakhibiz@0.1.0 test:db
+> vitest run --config vitest.db.config.mts
+
+
+ RUN  v5.1.2 .
+
+
+ Test Files  8 passed (8)
+      Tests  126 passed (126)
+   Start at  07:09:53
+   Duration  12.89s (tests 95%, import 3%, transform 2%)
+

@@ -3,7 +3,7 @@ import { understand } from "@/lib/gemini";
 
 const event = {
   type: "payment", customer_name: "ಮೀನಾ", customer_name_latin: "Meena", item: "blouse", amount_rupees: "200", advance_rupees: null,
-  is_advance: false, day_said: null, due_said: null, category: null, purpose: "business", method: null,
+  is_advance: false, day_said: null, due_said: null, category: null, purpose: "business", method: null, quantity: null,
 };
 const answer = { events: [event], other_one: "none", not_understood: [] };
 const said = { events: [event], otherOne: "none", unclear: [] };

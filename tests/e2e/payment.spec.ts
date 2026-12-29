@@ -205,7 +205,7 @@ test("the screens fit a small phone in all three languages", async ({ page }) =>
     await button(page, name).click();
     const width = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(await width()).toBeLessThanOrEqual(0);
-    await page.locator("main > .pair button").first().click();
+    await page.locator("main > .stack > .pair button").first().click();
     await page.locator("#typed").fill("Fatima paid 1000 for lehenga");
     await page.locator("form button").click();
     await expect(confirmCard(page)).toBeVisible();

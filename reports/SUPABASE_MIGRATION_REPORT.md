@@ -4,14 +4,14 @@ Date: 2026-12-28. Times are UTC unless they say otherwise.
 
 **Status of the live database: BLOCKED. The migration was not run by me, and I do not know whether it was run by someone else.**
 
-Blocker: you chose to do the steps in Supabase yourself, so I have no access to the project. Everything below marked "rehearsal" happened on a temporary database on this computer, not on yours.
+Blocker: you chose to do the steps in Supabase yourself, so I have no access to the project. **The new code is online, so this matters now:** without the migration, nothing can be saved there. After the next deployment, `/api/health?full=1` answers the question from outside. Everything below marked "rehearsal" happened on a temporary database on this computer, not on yours.
 
 ## What is known about the live database
 
 | Question | Answer |
 |---|---|
 | Is the migration applied? | Not known. `supabase/status.sql` answers it in one run: line "file 5, business_book" |
-| Counts before | You reported 4 customers, 25 aliases, 5 orders, 2 turns, 2 payments, 2 allocations, 0 ledger events, 0 conversations, 5 order balances, 0 unused advances. I did not verify them |
+| Counts before | You reported 4 customers, 25 aliases, 5 orders, 2 turns, 2 payments, 2 allocations, 0 ledger events, 0 conversations, 5 order balances, 0 unused advances. I did not verify them. They are exactly the invented records that the old "reset demo" made |
 | Counts after | Open |
 | 20 checks | Open |
 | Backup | Open. The guide asks for it before the change |

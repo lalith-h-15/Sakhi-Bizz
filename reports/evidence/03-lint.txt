@@ -1,0 +1,5 @@
+
+> sakhibiz@0.1.0 lint
+> oxlint --deny-warnings
+
+exit 0

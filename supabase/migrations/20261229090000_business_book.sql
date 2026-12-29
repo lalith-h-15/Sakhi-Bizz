@@ -45,6 +45,8 @@ alter table public.turns
   add column category text check (category in ('materials', 'transport', 'rent', 'electricity', 'labour', 'other')),
   -- The order total before this event changed it.
   add column before_paise bigint check (before_paise between 1 and 1000000000),
+  -- The state of the order before this event changed it.
+  add column before_status text check (before_status in ('open', 'done')),
   add foreign key (user_id, batch_id) references public.batches (user_id, id),
   drop constraint turns_kind_check,
   add constraint turns_kind_check check (kind in
@@ -92,6 +94,14 @@ create index on public.payments (user_id, received_on);
 -- When an order gets smaller, an allocation is marked as void and a smaller one takes its place.
 alter table public.payment_allocations drop constraint payment_allocations_payment_id_order_id_turn_id_key;
 create unique index one_live_allocation on public.payment_allocations (payment_id, order_id, turn_id) where voided_at is null;
+-- Which event took how much of this money off the order. Taking that event back puts it on again, and older reports still count it.
+-- The event is written a moment after the money is freed, so this is checked at the end.
+alter table public.payment_allocations
+  add column released_by uuid,
+  add column released_paise bigint check (released_paise between 1 and amount_paise),
+  add check ((released_by is null) = (released_paise is null) and (released_by is null or voided_at is not null)),
+  add foreign key (user_id, released_by) references public.turns (user_id, id) deferrable initially deferred;
+create index on public.payment_allocations (released_by) where released_by is not null;
 
 -- Money that belongs to no customer: business expenses, and income such as scrap cloth sold.
 create table public.cash_entries (
@@ -297,15 +307,16 @@ language sql stable security invoker set search_path = '' as $$
       when b.order_id is null then null
       when t.kind in ('payment', 'use_advance') then b.balance_paise + x.on_order
       when t.kind = 'order' then 0
-      when t.kind in ('order_change', 'refund') then greatest(t.before_paise - b.paid_paise, 0)
-      when t.kind = 'order_cancel' then b.total_paise
+      when t.kind in ('order_change', 'refund') then greatest(t.before_paise - b.paid_paise, 0) - y.put_back
+      when t.kind = 'order_cancel' then b.total_paise - b.paid_paise - y.put_back
       else b.balance_paise end,
     'advanceBeforePaise', x.advance,
     'advanceAfterPaise', case t.kind
       when 'payment' then x.advance - x.unused
       when 'use_advance' then x.advance + x.on_order
-      when 'refund' then x.advance + t.amount_paise
-      when 'order_change' then x.advance + greatest(b.paid_paise - t.before_paise, 0)
+      when 'refund' then x.advance + t.amount_paise - y.put_back
+      when 'order_change' then x.advance + greatest(b.paid_paise - t.before_paise, 0) - y.put_back
+      when 'order_cancel' then x.advance - y.put_back
       else x.advance end,
     -- Part of this money was used or given back since. That has to be taken back first.
     'advanceInUse', t.kind = 'payment' and x.in_use,
@@ -345,6 +356,18 @@ language sql stable security invoker set search_path = '' as $$
           or exists (select 1 from public.refund_parts r where r.payment_id = p.id and r.voided_at is null))
       ) as in_use
   ) x
+  -- Money this event took off the order goes back on it, as far as it is still unused and the order has room for it.
+  cross join lateral (
+    select case when t.status <> 'confirmed' or b.order_id is null then 0 else least(
+      greatest(coalesce(t.before_paise, b.total_paise) - b.paid_paise, 0),
+      (select coalesce(sum(least(g.freed, coalesce(u.left_paise, 0) + coalesce(r.amount_paise, 0))), 0)
+       from (select a.payment_id, sum(a.released_paise) as freed from public.payment_allocations a
+             where a.user_id = t.user_id and a.released_by = t.id group by a.payment_id) g
+       left join public.unused_advances u on u.payment_id = g.payment_id
+       left join public.refund_parts r on r.payment_id = g.payment_id and r.voided_at is null
+         and r.refund_id = (select f.id from public.refunds f where f.turn_id = t.id))
+    ) end::bigint as put_back
+  ) y
   where t.id = p_turn_id and t.user_id = (select auth.uid()) and t.status in ('confirmed', 'reversed');
 $$;
 
@@ -400,6 +423,25 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 
 -- What happened in a period, worked out from the saved records with every correction made since.
+-- Her orders as they were at the end of a day: the price of that day, and also those that were cancelled later.
+-- An order that was itself taken back was a mistake and never counts.
+create function public.orders_on(p_day date) returns table (id uuid, customer_id uuid, total_paise bigint, ordered_on date)
+language sql stable security invoker set search_path = '' as $$
+  with changes as (
+    select t.order_id, e.id as n, t.happened_on, t.before_paise, t.kind = 'order_cancel' or (t.kind = 'refund' and t.amount_paise = t.before_paise) as cancels,
+      case when t.kind = 'order_change' then t.amount_paise when t.kind = 'refund' and t.amount_paise < t.before_paise then t.before_paise - t.amount_paise else t.before_paise end as after_paise
+    from public.turns t join public.ledger_events e on e.user_id = t.user_id and e.turn_id = t.id and e.event = 'confirmed'
+    where t.user_id = (select auth.uid()) and t.status = 'confirmed' and t.order_id is not null and t.kind in ('order_change', 'refund', 'order_cancel')
+  )
+  select o.id, o.customer_id, coalesce(
+      (select c.after_paise from changes c where c.order_id = o.id and c.before_paise is not null and c.happened_on <= p_day order by c.n desc limit 1),
+      (select c.before_paise from changes c where c.order_id = o.id and c.before_paise is not null order by c.n limit 1),
+      o.total_paise), o.ordered_on
+  from public.orders o
+  where o.user_id = (select auth.uid()) and o.ordered_on <= p_day
+    and (o.status <> 'cancelled' or exists (select 1 from changes c where c.order_id = o.id and c.cancels and c.happened_on > p_day));
+$$;
+
 create function public.business_report(p_from date, p_to date) returns jsonb
 language sql stable security invoker set search_path = '' as $$
   with me as (select auth.uid() as id),
@@ -408,16 +450,20 @@ language sql stable security invoker set search_path = '' as $$
       and exists (select 1 from public.ledger_events e where e.user_id = t.user_id and e.turn_id = t.id and e.event = 'confirmed')
   ),
   pay as (select p.* from public.payments p, me where p.user_id = me.id and p.voided_at is null and p.received_on between p_from and p_to),
-  -- Everything put on orders up to the last day of the period, in the order it came.
+  ord as (select * from public.orders_on(p_to)),
+  -- Everything that was on orders at the end of the period, in the order it came. Money that was freed only later was still on them.
   put as (
-    select a.order_id, a.turn_id, a.amount_paise, o.total_paise, w.happened_on,
+    select a.order_id, a.turn_id, a.amount_paise, ord.total_paise, w.happened_on,
       sum(a.amount_paise) over (partition by a.order_id order by w.happened_on, a.created_at, a.id) as so_far
-    from public.payment_allocations a
+    from (
+      select l.id, l.payment_id, l.order_id, l.turn_id, l.created_at, l.amount_paise from public.payment_allocations l join me on l.user_id = me.id where l.voided_at is null
+      union all
+      select f.id, f.payment_id, f.order_id, f.turn_id, f.created_at, f.released_paise from public.payment_allocations f join me on f.user_id = me.id
+      join public.turns r on r.id = f.released_by and r.status = 'confirmed' and r.happened_on > p_to
+    ) a
     join public.payments p on p.id = a.payment_id and p.voided_at is null
-    join public.orders o on o.id = a.order_id
-    join public.turns w on w.id = a.turn_id
-    join me on a.user_id = me.id
-    where a.voided_at is null and w.happened_on <= p_to
+    join ord on ord.id = a.order_id
+    join public.turns w on w.id = a.turn_id and w.status = 'confirmed' and w.happened_on <= p_to
   ),
   paid as (
     select pay.id, pay.amount_paise,
@@ -425,9 +471,8 @@ language sql stable security invoker set search_path = '' as $$
       exists (select 1 from put where put.turn_id = pay.turn_id and put.so_far >= put.total_paise) as clears
     from pay
   ),
-  ord as (select o.* from public.orders o, me where o.user_id = me.id and o.status <> 'cancelled' and o.ordered_on <= p_to),
   due as (
-    select ord.customer_id, sum(ord.total_paise - coalesce((select sum(amount_paise) from put where put.order_id = ord.id), 0))::bigint as paise
+    select ord.customer_id, sum(greatest(ord.total_paise - coalesce((select sum(amount_paise) from put where put.order_id = ord.id), 0), 0))::bigint as paise
     from ord group by ord.customer_id
   ),
   cash as (select c.* from public.cash_entries c, me where c.user_id = me.id and c.voided_at is null and c.happened_on between p_from and p_to),
@@ -646,7 +691,8 @@ $$;
 -- ---------------------------------------------------------------- saving
 
 -- Frees money from an order until only p_keep is left on it. The freed money becomes the customer's advance.
-create function private.release_money(p_user uuid, p_order_id uuid, p_keep bigint) returns void
+-- p_by is the event that does it, so that taking it back can put the money on the order again.
+create function private.release_money(p_user uuid, p_order_id uuid, p_keep bigint, p_by uuid) returns void
 language plpgsql set search_path = '' as $$
 declare
   v_extra bigint;
@@ -663,12 +709,35 @@ begin
   loop
     exit when v_extra <= 0;
     v_cut := least(v_extra, v_row.amount_paise);
-    update public.payment_allocations set voided_at = now() where id = v_row.id;
+    update public.payment_allocations set voided_at = now(), released_by = p_by, released_paise = case when p_by is not null then v_cut end where id = v_row.id;
     if v_cut < v_row.amount_paise then
       insert into public.payment_allocations (user_id, customer_id, payment_id, order_id, turn_id, created_at, amount_paise)
       values (p_user, v_row.customer_id, v_row.payment_id, v_row.order_id, v_row.turn_id, v_row.created_at, v_row.amount_paise - v_cut);
     end if;
     v_extra := v_extra - v_cut;
+  end loop;
+end;
+$$;
+
+-- Puts money back on the order that one event had taken off it: what is still unused, and no more than the order has room for.
+create function private.put_money_back(p_user uuid, p_order_id uuid, p_by uuid) returns void
+language plpgsql set search_path = '' as $$
+declare
+  v_row record;
+  v_part bigint;
+  v_live bigint;
+begin
+  for v_row in
+    select * from public.payment_allocations where user_id = p_user and order_id = p_order_id and released_by = p_by order by created_at, id
+  loop
+    select least(v_row.released_paise, u.left_paise, (select b.balance_paise from public.order_balances b where b.user_id = p_user and b.order_id = p_order_id))
+    into v_part from public.unused_advances u where u.user_id = p_user and u.payment_id = v_row.payment_id;
+    continue when coalesce(v_part, 0) < 1;
+    v_live := null;
+    update public.payment_allocations set voided_at = now()
+    where payment_id = v_row.payment_id and order_id = p_order_id and turn_id = v_row.turn_id and voided_at is null returning amount_paise into v_live;
+    insert into public.payment_allocations (user_id, customer_id, payment_id, order_id, turn_id, created_at, amount_paise)
+    values (p_user, v_row.customer_id, v_row.payment_id, p_order_id, v_row.turn_id, v_row.created_at, v_part + coalesce(v_live, 0));
   end loop;
 end;
 $$;
@@ -776,13 +845,14 @@ begin
     return v_turn;
   end if;
 
+  v_turn := gen_random_uuid();
   if v_kind = 'order_change' then
     v_before := v_order.total_paise;
-    perform private.release_money(p_user, v_order_id, v_amount);
+    perform private.release_money(p_user, v_order_id, v_amount, v_turn);
     update public.orders set total_paise = v_amount where id = v_order_id;
   elsif v_kind = 'order_cancel' then
     v_amount := v_order.total_paise;
-    perform private.release_money(p_user, v_order_id, 0);
+    perform private.release_money(p_user, v_order_id, 0, v_turn);
     update public.orders set status = 'cancelled' where id = v_order_id;
   elsif v_kind = 'order_done' then
     v_amount := v_order.total_paise;
@@ -793,19 +863,19 @@ begin
     v_before := v_order.total_paise;
     select paid_paise into v_part from public.order_balances where user_id = p_user and order_id = v_order_id;
     if v_amount > v_part then perform private.refuse(p_item, 'over_available'); end if;
-    perform private.release_money(p_user, v_order_id, v_part - v_amount);
+    perform private.release_money(p_user, v_order_id, v_part - v_amount, v_turn);
     if v_amount = v_order.total_paise then update public.orders set status = 'cancelled' where id = v_order_id;
     else update public.orders set total_paise = total_paise - v_amount where id = v_order_id; end if;
   elsif v_kind not in ('order', 'refund', 'expense', 'income', 'customer') then
     perform private.refuse(p_item, 'not_found');
   end if;
 
-  insert into public.turns (user_id, batch_id, batch_item_id, input_kind, language, input_text, status, kind, customer_id, order_id,
-    amount_paise, happened_on, description, method, category, before_paise)
-  values (p_user, p_batch.id, (p_item ->> 'id')::uuid, p_item ->> 'inputKind', p_batch.language, left(p_item ->> 'said', 1000), 'confirmed', v_kind,
+  insert into public.turns (id, user_id, batch_id, batch_item_id, input_kind, language, input_text, status, kind, customer_id, order_id,
+    amount_paise, happened_on, description, method, category, before_paise, before_status)
+  values (v_turn, p_user, p_batch.id, (p_item ->> 'id')::uuid, p_item ->> 'inputKind', p_batch.language, left(p_item ->> 'said', 1000), 'confirmed', v_kind,
     v_customer, v_order_id, v_amount, v_on, left(v_what, 200), v_post ->> 'method',
-    case when v_kind in ('expense', 'income') then coalesce(v_post ->> 'category', 'other') end, v_before)
-  returning id into v_turn;
+    case when v_kind in ('expense', 'income') then coalesce(v_post ->> 'category', 'other') end, v_before,
+    case when v_kind in ('order_change', 'order_done', 'order_cancel', 'refund') then v_order.status end);
   insert into public.ledger_events (user_id, event, turn_id, amount_paise) values (p_user, 'confirmed', v_turn, coalesce(v_amount, 0));
 
   if v_kind in ('expense', 'income') then
@@ -946,17 +1016,20 @@ begin
   elsif v_turn.kind = 'order' then
     update public.orders set status = 'cancelled' where id = v_turn.order_id and user_id = v_user;
   elsif v_turn.kind in ('order_cancel', 'order_done') then
-    update public.orders set status = 'open' where id = v_turn.order_id and user_id = v_user;
+    update public.orders set status = coalesce(v_turn.before_status, 'open') where id = v_turn.order_id and user_id = v_user;
+    perform private.put_money_back(v_user, v_turn.order_id, p_turn_id);
   elsif v_turn.kind = 'order_change' then
-    perform private.release_money(v_user, v_turn.order_id, v_turn.before_paise);
+    perform private.release_money(v_user, v_turn.order_id, v_turn.before_paise, null);
     update public.orders set total_paise = v_turn.before_paise where id = v_turn.order_id and user_id = v_user;
+    perform private.put_money_back(v_user, v_turn.order_id, p_turn_id);
   elsif v_turn.kind = 'refund' then
     update public.refund_parts set voided_at = now() where user_id = v_user
       and refund_id = (select id from public.refunds where user_id = v_user and turn_id = p_turn_id);
     update public.refunds set voided_at = now() where user_id = v_user and turn_id = p_turn_id;
     if v_turn.order_id is not null then
-      update public.orders set total_paise = v_turn.before_paise, status = case status when 'cancelled' then 'open' else status end
+      update public.orders set total_paise = v_turn.before_paise, status = coalesce(v_turn.before_status, 'open')
       where id = v_turn.order_id and user_id = v_user;
+      perform private.put_money_back(v_user, v_turn.order_id, p_turn_id);
     end if;
   end if;
 
@@ -1115,7 +1188,7 @@ declare v_function regprocedure;
 begin
   for v_function in
     select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in (
-      'entry_detail', 'entry_history', 'business_report', 'customer_list', 'customer_detail', 'my_profile', 'passport', 'batch_context',
+      'entry_detail', 'entry_history', 'orders_on', 'business_report', 'customer_list', 'customer_detail', 'my_profile', 'passport', 'batch_context',
       'save_batch', 'confirm_batch', 'update_customer', 'save_profile', 'issue_receipt', 'add_document', 'document_file', 'attest_entry')
   loop
     execute format('revoke execute on function %s from public, anon, authenticated', v_function);

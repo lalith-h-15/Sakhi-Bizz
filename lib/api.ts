@@ -1,5 +1,6 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { resolveTrustedClientIp } from "./client-ip";
 import { isLanguage, LANGUAGE_COOKIE, type Language } from "./languages";
 import { readBoundedBody } from "./bounded-body";
 import { checkRateLimit } from "./rate-limit";
@@ -31,13 +32,49 @@ export async function chosenLanguage(): Promise<Language> {
   return isLanguage(saved) ? saved : "kn";
 }
 
-export function file(body: Buffer | string, type: "pdf" | "csv", name: string): Response {
+export function documentResponse(found: { type: string; base64: string }): Response {
+  return new Response(new Uint8Array(Buffer.from(found.base64, "base64")), {
+    headers: {
+      "Content-Type": found.type,
+      // Saved, never opened inside the app, because the app did not make this file.
+      "Content-Disposition": `attachment; filename="sakhibiz-document.${found.type.split("/")[1]!.replace("jpeg", "jpg")}"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+}
+
+const TYPES = { pdf: "application/pdf", csv: "text/csv; charset=utf-8", json: "application/json; charset=utf-8" };
+export function file(body: Buffer | string, type: keyof typeof TYPES, name: string): Response {
   return new Response(typeof body === "string" ? body : new Uint8Array(body), {
     headers: {
-      "Content-Type": type === "pdf" ? "application/pdf" : "text/csv; charset=utf-8",
+      "Content-Type": TYPES[type],
       "Content-Disposition": `attachment; filename="${name}.${type}"`,
       // Her records. Nothing on the way may keep a copy.
       "Cache-Control": "private, no-store",
     },
   });
+}
+
+/** For the public pages, where nobody is signed in: a limit per address if it can be trusted, and one for everybody. */
+export async function openToAll(name: string, work: () => Promise<Response>): Promise<Response> {
+  if (await tooManyVisitors(name)) return Response.json({ error: "busy" }, { status: 429, headers: { "Retry-After": "60" } });
+  try {
+    return await work();
+  } catch (error) {
+    console.error(`Route ${name} failed`, { name: error instanceof Error ? error.name : "unknown" });
+    return fail("setup", 500);
+  }
+}
+export async function tooManyVisitors(name: string): Promise<boolean> {
+  const address = resolveTrustedClientIp(await headers());
+  return (address !== null && !checkRateLimit(`${name}:${address}`, 30, 60_000).ok) || !checkRateLimit(`${name}:all`, 300, 60_000).ok;
+}
+
+/** Where the app can be reached from outside, for the code on a passport. */
+export async function publicAddress(): Promise<string> {
+  const set = process.env.APP_URL?.trim() || process.env.RENDER_EXTERNAL_URL?.trim();
+  if (set) return new URL(set).origin;
+  const store = await headers();
+  const host = store.get("host") ?? "localhost:3000";
+  return `${/^(localhost|127\.)/.test(host) ? "http" : "https"}://${host}`;
 }

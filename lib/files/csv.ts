@@ -1,5 +1,5 @@
 /** Excel would run a text such as "=1+1" as a formula. A leading ' keeps it a text. */
-const safe = (text: string) => (/^[=+\-@\t\r]/.test(text) ? `'${text}` : text);
+const safe = (text: string) => (/^[\s]*[=+\-@\t\r]/.test(text) ? `'${text}` : text);
 
 export function csv(rows: (string | number | null)[][]): string {
   const cell = (value: string | number | null) => (typeof value === "number" ? String(value) : value === null ? "" : `"${safe(value).replaceAll('"', '""')}"`);

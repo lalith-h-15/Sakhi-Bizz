@@ -1,5 +1,6 @@
 import type { BatchReply, BookEvent } from "./batch-types";
 import type { Language } from "./languages";
+import { patientFetch } from "./patient-fetch";
 import type { DecisionReply, Entry, ExpectedSnapshot, Open, ReversalReason, ReversalReply, Step, TurnError, TurnReply } from "./turn-types";
 
 const TURN_ERRORS: readonly TurnError[] = ["ai_busy", "ai_failed", "setup", "signed_out", "bad_input", "offline", "changed"];
@@ -7,12 +8,8 @@ const TURN_ERRORS: readonly TurnError[] = ["ai_busy", "ai_failed", "setup", "sig
 /** Null means that no answer came. What was sent may still have arrived. */
 export async function post(url: string, body?: object): Promise<{ ok: boolean; body: Record<string, unknown> } | null> {
   try {
-    const response = await fetch(url, {
-      method: "POST",
-      ...(body && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
-      signal: AbortSignal.timeout(55_000),
-    });
-    const json: unknown = await response.json();
+    const init = { method: "POST", ...(body && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) };
+    const { response, body: json } = await patientFetch(url, init, 55_000);
     return json && typeof json === "object" ? { ok: response.ok, body: json as Record<string, unknown> } : null;
   } catch {
     return null;
@@ -57,7 +54,7 @@ export async function sendReversal(entry: Entry, reason: ReversalReason): Promis
 
 type Place = { id: string; version: number };
 /** What she filled in. The name decides the customer, unless she picked one herself. */
-export type FormEvent = Pick<BookEvent, "type" | "name" | "item" | "amountPaise" | "on" | "dueOn" | "category" | "method">;
+export type FormEvent = Pick<BookEvent, "type" | "name" | "item" | "amountPaise" | "on" | "dueOn" | "category" | "method" | "quantityMilli">;
 export type BatchWish =
   | { action: "add"; batch: Place | null; event: FormEvent; advancePaise: number | null; customerId: string | null }
   | { action: "edit"; batch: Place; id: string; event: FormEvent; customerId: string | null }

@@ -4,20 +4,14 @@ import { useId, useState } from "react";
 import type { BookEvent } from "@/lib/batch-types";
 import { addDays } from "@/lib/dates";
 import { CATEGORIES, METHODS, type EventKind } from "@/lib/events";
-import { rupeesToPaise } from "@/lib/money";
+import { inRupees, plainNumber, readAmount } from "@/lib/read-amount";
+import { readQuantity, showQuantity } from "@/lib/catalogue";
 import type { FormEvent } from "@/lib/turn-client";
 import { useLanguage } from "./language";
 
 const KINDS: EventKind[] = ["payment", "order", "expense", "refund", "income", "use_advance", "order_change", "order_done", "order_cancel", "customer"];
 const WITHOUT_AMOUNT = new Set<EventKind>(["customer", "order_done", "order_cancel"]);
 const WITHOUT_CUSTOMER = new Set<EventKind>(["expense", "income"]);
-
-/** "1,250", "₹1250" and "೧೨೫೦" all mean the same amount. */
-function readAmount(text: string): number | null {
-  const digits = text.replace(/[०-९೦-೯]/g, (digit) => String((digit.codePointAt(0)! - (digit >= "೦" ? 0x0ce6 : 0x0966))));
-  return rupeesToPaise(digits.replace(/[₹,\s]/g, ""));
-}
-const inRupees = (paise: number | null) => (paise === null ? "" : paise % 100 ? (paise / 100).toFixed(2) : String(paise / 100));
 
 /** Writes or corrects one entry by hand. No AI is involved, so this always works. */
 export function EventForm(props: { today: string; event?: BookEvent; name?: string; busy: boolean; onDone: (event: FormEvent, advancePaise: number | null) => void; onCancel: () => void }) {
@@ -28,12 +22,13 @@ export function EventForm(props: { today: string; event?: BookEvent; name?: stri
   const [name, setName] = useState(event?.name ?? props.name ?? "");
   const [item, setItem] = useState(event?.item ?? "");
   const [amount, setAmount] = useState(inRupees(event?.amountPaise ?? null));
+  const [quantity, setQuantity] = useState(event?.quantityMilli ? showQuantity(event.quantityMilli) : "");
   const [advance, setAdvance] = useState("");
   const [on, setOn] = useState(event ? (event.on ?? "") : today);
   const [due, setDue] = useState(event?.dueOn ?? "");
   const [category, setCategory] = useState(event?.category ?? "materials");
   const [method, setMethod] = useState(event?.method ?? "");
-  const [problem, setProblem] = useState<"f_badAmount" | "f_needName" | "q_item" | "q_day" | null>(null);
+  const [problem, setProblem] = useState<"f_badAmount" | "f_badQuantity" | "f_needName" | "q_item" | "q_day" | null>(null);
 
   const needsAmount = !WITHOUT_AMOUNT.has(type) && type !== "use_advance";
   const needsName = !WITHOUT_CUSTOMER.has(type);
@@ -42,15 +37,18 @@ export function EventForm(props: { today: string; event?: BookEvent; name?: stri
   function submit() {
     const paise = WITHOUT_AMOUNT.has(type) || !amount.trim() ? null : readAmount(amount);
     const early = type === "order" && advance.trim() ? readAmount(advance) : null;
+    const milli = type === "order" && quantity.trim() ? readQuantity(plainNumber(quantity)) : null;
+    if (type === "order" && quantity.trim() && milli === null) return setProblem("f_badQuantity");
     if (needsName && !name.trim()) return setProblem("f_needName");
     if ((type === "order" || (type === "expense" && category === "other")) && !item.trim()) return setProblem("q_item");
-    if ((paise === null && (needsAmount || amount.trim())) || (type === "order" && advance.trim() && early === null)) return setProblem("f_badAmount");
+    if ((paise === null && ((needsAmount && type !== "order") || amount.trim())) || (type === "order" && advance.trim() && early === null)) return setProblem("f_badAmount");
     if (!on) return setProblem("q_day");
     setProblem(null);
     props.onDone(
       {
         type, on, amountPaise: paise, name: needsName ? name.trim() : null, item: type === "customer" ? null : item.trim() || null,
         dueOn: type === "order" && due ? due : null, category: type === "expense" ? category : null,
+        ...(type === "order" && { quantityMilli: milli }),
         method: moneyMoved && method ? (method as (typeof METHODS)[number]) : null,
       },
       early,
@@ -96,6 +94,12 @@ export function EventForm(props: { today: string; event?: BookEvent; name?: stri
         <>
           <label htmlFor={`${id}item`}>{say("f_item")}</label>
           <input id={`${id}item`} maxLength={80} autoComplete="off" value={item} onChange={(change) => setItem(change.target.value)} />
+        </>
+      )}
+      {type === "order" && (
+        <>
+          <label htmlFor={`${id}quantity`}>{say("f_quantity")}</label>
+          <input id={`${id}quantity`} inputMode="decimal" autoComplete="off" maxLength={9} value={quantity} onChange={(change) => setQuantity(change.target.value)} />
         </>
       )}
       {!WITHOUT_AMOUNT.has(type) && (

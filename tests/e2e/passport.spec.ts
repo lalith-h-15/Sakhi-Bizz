@@ -170,7 +170,7 @@ for (const [name, code, words, title] of [
 ] as const) {
   test(`the whole way in ${name}, without one English sentence on the screen`, async ({ page }) => {
     await button(page, name).click();
-    await page.locator(".welcome form button").click();
+    await page.locator(".welcome .primary").click();
     await expect(page.locator(".mic")).toBeVisible();
     await evidence(page, `${code}-1-talk`);
     await speak(page, words);
@@ -237,7 +237,7 @@ test("the form works without any AI, for another day, and older days can be look
   await saveAll(page);
   expect((await control(page)).aiCalls).toEqual([]);
 
-  expect(await amounts(page, "/reports")).toEqual(["₹0", "₹0", "₹1,000.50", "₹0"]);
+  expect(await amounts(page, "/reports?period=today")).toEqual(["₹0", "₹0", "₹1,000.50", "₹0"]);
   await page.getByRole("link", { name: "Earlier" }).click();
   await expect(page.locator(".tiles .amount")).toHaveText(["₹250", "₹1,250.50", "₹1,000.50", "₹0"]);
   await evidence(page, "14-day-before");
@@ -266,10 +266,11 @@ test("a photo of a bill marks an entry as document added, and other files are re
   await page.goto("/passport");
   await expect(page.locator(".proofs .owes")).toHaveText(["0", "1", "0", "0"]);
   // The file is only made after she agrees.
+  await page.getByText("Summary without a signature").click();
   await expect(button(page, "Download PDF")).toBeDisabled();
   await page.getByRole("checkbox").check();
   await evidence(page, "15-passport");
-  expect((await download(page, "Download PDF")).name).toMatch(/^sakhibiz-passport-/);
+  expect((await download(page, "Download PDF")).name).toMatch(/^SYNTHETIC-sakhibiz-passport-/);
 });
 
 test("a recording is never lost: refused format, service down, then the same clip again", async ({ page }) => {
@@ -353,6 +354,8 @@ test("the microphone check names the step that fails", async ({ page }) => {
 
 for (const width of [320, 360, 412, 768]) {
   test(`every page fits a screen ${width} wide in three languages, and everything can be tapped`, async ({ page }) => {
+    // Leaving the page before the sign-in is finished would stop it.
+    await expect(page.getByRole("heading", { name: "Welcome to SakhiBiz" })).toBeVisible();
     await seed();
     await page.setViewportSize({ width, height: 740 });
     await page.goto("/");

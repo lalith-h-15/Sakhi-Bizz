@@ -22,6 +22,7 @@ const eventSchema = z.strictObject({
   type: z.enum(EVENT_KINDS),
   name: text,
   item: text,
+  quantityMilli: z.number().int().min(1).max(100_000_000).nullable().optional(),
   amountPaise: z.number().int().min(1).max(MAX_PAISE).nullable(),
   on: day,
   dueOn: day,

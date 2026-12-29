@@ -3,12 +3,14 @@
 import { createServer } from "node:http";
 import { createSign, generateKeyPairSync } from "node:crypto";
 import pg from "pg";
-import { ALICE, asUser, BINDU, rpc, startPostgres } from "../db/postgres.mjs";
+import { ALICE, asUser, BINDU, CHITRA, rpc, startPostgres } from "../db/postgres.mjs";
 import { DATABASE_PORT, FAKE_PORT } from "./ports.mjs";
 
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const kid = "test";
 const other = { id: BINDU, aud: "authenticated", role: "authenticated", email: "other@example.com" };
+/** A member of a self-help group who may review what others share. */
+const reviewer = { id: CHITRA, aud: "authenticated", role: "authenticated", email: "reviewer@example.com" };
 const user = { id: "11111111-1111-4111-8111-111111111111", aud: "authenticated", role: "authenticated", email: "demo@example.com" };
 let mode = "ok";
 let ai = "ok";
@@ -19,6 +21,7 @@ let aiCalls = [];
 const database = await startPostgres(DATABASE_PORT);
 const pool = new pg.Pool({ connectionString: database.url });
 for (const id of [ALICE, BINDU]) await asUser(pool, id, (client) => rpc(client, "seed_test_data"));
+await pool.query("insert into private.reviewers (user_id, name, group_name, code) values ($1, 'Chitra', 'Test group', 'CHITRA-1')", [CHITRA]);
 pool.on("error", () => {}); // The database closes first when the tests end.
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, async () => {
@@ -30,7 +33,7 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
 
 const EVENT = {
   type: "answer", customer_name: null, customer_name_latin: null, item: null, amount_rupees: null, advance_rupees: null,
-  is_advance: false, day_said: null, due_said: null, category: null, purpose: "business", method: null,
+  is_advance: false, day_said: null, due_said: null, category: null, purpose: "business", method: null, quantity: null,
 };
 /** Fixed sentences in Kannada and Hindi, with what a good model would report. */
 const FIXED = {
@@ -50,6 +53,8 @@ function understandOne(text) {
   const person = ({ name }) => (name && name !== "She" ? { customer_name: name, customer_name_latin: name } : {});
   const order = find(/^(?<name>.+?) ordered an? (?<item>.+?) for (?<amount>\d+)(?: and gave (?<advance>\d+))?$/i);
   if (order) return { type: "order", ...person(order), item: order.item, amount_rupees: order.amount, advance_rupees: order.advance ?? null };
+  const several = find(/^(?<name>.+?) ordered (?<quantity>\d+) (?<item>[a-z ]+)$/i);
+  if (several) return { type: "order", ...person(several), item: several.item, quantity: several.quantity };
   const spent = find(/^I spent (?<amount>\d+) on (?<item>.+?)(?<home> for home)?$/i);
   if (spent) return { type: "expense", item: spent.item, amount_rupees: spent.amount, category: /rent|electricity|transport/.exec(spent.item)?.[0] ?? "materials", purpose: spent.home ? "personal" : "business" };
   const refund = find(/^I gave (?<amount>\d+) back to (?<name>.+?)$/i);
@@ -105,9 +110,9 @@ createServer(async (req, res) => {
   if (url.pathname === "/auth/v1/logout") return send(204, undefined);
   if (url.pathname === "/auth/v1/token") {
     const { email, password } = JSON.parse(raw.toString());
-    const who = email === other.email ? other : user;
+    const who = [other, reviewer].find((one) => one.email === email) ?? user;
     if (password === "unconfirmed") return send(400, { code: "email_not_confirmed", message: "Email not confirmed" });
-    if (password !== (who === other ? "other-pass" : "demo-pass")) return send(400, { code: "invalid_credentials", message: "Invalid login credentials" });
+    if (password !== (who === user ? "demo-pass" : "other-pass")) return send(400, { code: "invalid_credentials", message: "Invalid login credentials" });
     return send(200, { access_token: token(who), token_type: "bearer", expires_in: 3600, refresh_token: "r", user: who });
   }
   if (url.pathname === "/speech-to-text") {
@@ -144,6 +149,11 @@ createServer(async (req, res) => {
     aiCalls.push({ key: req.headers["x-goog-api-key"], model, request });
     if (ai === "down") return send(503, {});
     if (ai === "busy" || (ai === "first-busy" && model === "gemini-3.5-flash")) return send(429, {});
+    // A photo or PDF: the stand-in has read this bill.
+    if (request.contents[0].parts[0].inlineData) {
+      const bill = { is_bill: true, total_rupees: "850", bill_date: null, seller: "Priya Textiles", bought: "lining cloth", category: "materials" };
+      return send(200, { candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text: JSON.stringify(ai === "no-bill" ? { ...bill, is_bill: false } : bill) }] } }] });
+    }
     const answer = pretendToUnderstand(request.contents[0].parts[0].text);
     const text = ai === "bad" ? JSON.stringify({ ...answer, balance: 0 }) : JSON.stringify(answer);
     if (ai === "empty") return send(200, { candidates: [] });
@@ -151,10 +161,16 @@ createServer(async (req, res) => {
     if (ai === "cut") return send(200, { candidates: [{ finishReason: "MAX_TOKENS", content: { role: "model", parts: [{ text }] } }] });
     return send(200, { candidates: [{ finishReason: "STOP", content: { role: "model", parts: [{ text }] } }] });
   }
+  // Like the real one, which refuses visitors who are not signed in.
+  if (url.pathname === "/rest/v1/statement_rows") return send(401, { code: "42501", message: "permission denied for table statement_rows" });
   if (url.pathname.startsWith("/rest/v1/rpc/")) {
-    const claims = JSON.parse(Buffer.from(req.headers.authorization.split(".")[1], "base64url").toString());
+    const name = url.pathname.slice(13);
+    const input = raw.length ? JSON.parse(raw.toString()) : {};
+    const signed = (req.headers.authorization ?? "").split(".")[1];
+    const claims = signed && JSON.parse(Buffer.from(signed, "base64url").toString());
     try {
-      return send(200, await asUser(pool, claims.sub, (client) => rpc(client, url.pathname.slice(13), raw.length ? JSON.parse(raw.toString()) : {})));
+      // Someone who only checks a passport is not signed in, and has the rights of a visitor.
+      return send(200, await asUser(pool, claims?.sub ?? null, (client) => rpc(client, name, input)));
     } catch (error) {
       return send(400, { code: error.code ?? "XX000", message: error.message });
     }

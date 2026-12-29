@@ -1,0 +1,155 @@
+Running 16 tests using 1 worker
+[1/16] tests/e2e/hardening.spec.ts:3:1 › serves baseline Content-Security-Policy header without blocking sign-in or app
+[2/16] tests/e2e/passport.spec.ts:30:1 › from an empty account to a receipt, a report and another account that sees nothing
+[3/16] tests/e2e/passport.spec.ts:171:3 › the whole way in ಕನ್ನಡ, without one English sentence on the screen
+[4/16] tests/e2e/passport.spec.ts:171:3 › the whole way in हिन्दी, without one English sentence on the screen
+[5/16] tests/e2e/passport.spec.ts:193:1 › an order moves from new to finished, and can be cancelled with its money kept visible
+[6/16] tests/e2e/passport.spec.ts:221:1 › the form works without any AI, for another day, and older days can be looked at
+[7/16] tests/e2e/passport.spec.ts:250:1 › a photo of a bill marks an entry as document added, and other files are refused
+[8/16] tests/e2e/passport.spec.ts:276:1 › a recording is never lost: refused format, service down, then the same clip again
+[9/16] tests/e2e/passport.spec.ts:300:1 › when the first AI model has reached its limit, the second one answers
+[10/16] tests/e2e/passport.spec.ts:308:1 › a lost answer or a second phone never saves twice
+[11/16] tests/e2e/passport.spec.ts:330:1 › a personal expense is not taken as business without asking
+[12/16] tests/e2e/passport.spec.ts:339:1 › the microphone check names the step that fails
+[13/16] tests/e2e/passport.spec.ts:356:3 › every page fits a screen 320 wide in three languages, and everything can be tapped
+[14/16] tests/e2e/passport.spec.ts:356:3 › every page fits a screen 360 wide in three languages, and everything can be tapped
+[15/16] tests/e2e/passport.spec.ts:356:3 › every page fits a screen 412 wide in three languages, and everything can be tapped
+[16/16] tests/e2e/passport.spec.ts:356:3 › every page fits a screen 768 wide in three languages, and everything can be tapped
+  16 passed (1.1m)
+Running 51 tests using 1 worker
+[1/51] tests/e2e/audio.spec.ts:23:1 › refuses a wrong password and an unsigned request
+[2/51] tests/e2e/audio.spec.ts:36:1 › records and transcribes in all three languages
+[3/51] tests/e2e/audio.spec.ts:56:1 › a very fast double tap never sends a recording
+[4/51] tests/e2e/audio.spec.ts:65:1 › stops by itself before 30 seconds
+[5/51] tests/e2e/audio.spec.ts:78:1 › says nothing was saved and offers typing when speech fails
+[6/51] tests/e2e/audio.spec.ts:91:1 › explains a blocked mic
+[7/51] tests/e2e/conversation.spec.ts:49:1 › spoken: which Lakshmi, tap, the other one, another amount, confirm
+[8/51] tests/e2e/conversation.spec.ts:73:1 › name, order and amount in three messages, two of them without the AI
+[9/51] tests/e2e/conversation.spec.ts:87:1 › a reload brings back the question, and later the card
+[10/51] tests/e2e/conversation.spec.ts:103:1 › an error or an unrelated sentence does not lose what was waiting
+[11/51] tests/e2e/conversation.spec.ts:121:1 › a new subject says that the earlier entry was dropped
+[12/51] tests/e2e/conversation.spec.ts:129:1 › an old choice on a second screen changes nothing and shows the latest
+[13/51] tests/e2e/conversation.spec.ts:141:1 › cancelling a question ends it, also after a reload
+[14/51] tests/e2e/conversation.spec.ts:151:1 › an advance: saved, shown apart, then used in two parts
+[15/51] tests/e2e/conversation.spec.ts:188:1 › more than is owed is kept as an advance only when she says so
+[16/51] tests/e2e/conversation.spec.ts:197:1 › a normal payment mentions an advance and leaves it alone
+[17/51] tests/e2e/conversation.spec.ts:206:1 › when the answer to Confirm is lost for an advance, it is still used once
+[18/51] tests/e2e/conversation.spec.ts:221:1 › questions, choices and advance cards fit a small phone in all three languages
+[19/51] tests/e2e/device.spec.ts:44:3 › records and sends audio/webm;codecs=opus
+[20/51] tests/e2e/device.spec.ts:44:3 › records and sends audio/mp4
+[21/51] tests/e2e/device.spec.ts:61:1 › the connection drops while she speaks
+[22/51] tests/e2e/device.spec.ts:76:1 › the connection drops during the upload
+[23/51] tests/e2e/device.spec.ts:88:1 › the app goes to the background while she speaks
+[24/51] tests/e2e/device.spec.ts:100:1 › the mic is taken away while she speaks
+[25/51] tests/e2e/device.spec.ts:110:1 › the session ends while she speaks
+[26/51] tests/e2e/device.spec.ts:120:1 › a slow connection shows that it is thinking, then works
+[27/51] tests/e2e/device.spec.ts:130:1 › ten recordings leave no open mic and no growing memory
+tests/e2e/device.spec.ts:130:1 › ten recordings leave no open mic and no growing memory
+Page memory after each recording, MB: 5.0, 5.1, 5.2, 5.3, 5.3, 5.3, 5.3, 5.3, 5.4, 5.4
+[28/51] tests/e2e/device.spec.ts:150:1 › leaving the page while she speaks turns the mic off and sends nothing
+[29/51] tests/e2e/device.spec.ts:158:1 › everything she taps is at least 48 pixels high, also at 320 wide
+[30/51] tests/e2e/device.spec.ts:189:1 › the whole journey works with only a keyboard
+[31/51] tests/e2e/device.spec.ts:213:1 › a tap on the mic while the app is thinking does nothing
+[32/51] tests/e2e/device.spec.ts:224:1 › she stays signed in after closing the app
+[33/51] tests/e2e/device.spec.ts:235:1 › the app can be installed: name, icons, colours and start page
+[34/51] tests/e2e/journey.spec.ts:67:1 › 1. a partial payment
+[35/51] tests/e2e/journey.spec.ts:75:1 › 2. the rest of the balance
+[36/51] tests/e2e/journey.spec.ts:85:1 › 3. two customers with the same name
+[37/51] tests/e2e/journey.spec.ts:95:1 › 4. an unclear amount
+[38/51] tests/e2e/journey.spec.ts:102:1 › 5. she corrects the card
+[39/51] tests/e2e/journey.spec.ts:111:1 › 6. she cancels the card
+[40/51] tests/e2e/journey.spec.ts:119:1 › 7. she taps Confirm twice
+[41/51] tests/e2e/journey.spec.ts:129:1 › 8. the same request arrives twice
+[42/51] tests/e2e/journey.spec.ts:146:1 › 9. more than she is owed
+[43/51] tests/e2e/journey.spec.ts:153:1 › 10. an advance
+[44/51] tests/e2e/journey.spec.ts:160:1 › 11. an advance is used for an order
+[45/51] tests/e2e/journey.spec.ts:170:1 › 12. two payments for one order at the same moment
+[46/51] tests/e2e/journey.spec.ts:179:1 › 13. the balance changes while the card is open
+[47/51] tests/e2e/journey.spec.ts:196:3 › 14. the AI fails (down)
+[48/51] tests/e2e/journey.spec.ts:196:3 › 14. the AI fails (busy)
+[49/51] tests/e2e/journey.spec.ts:196:3 › 14. the AI fails (bad)
+[50/51] tests/e2e/journey.spec.ts:204:1 › 15. the transcription fails
+[51/51] tests/e2e/journey.spec.ts:212:1 › 16. another person's records
+  51 passed (2.7m)
+Running 37 tests using 1 worker
+[1/37] tests/e2e/payment.spec.ts:45:1 › spoken payment: card, confirm, saved once, and Today changes
+[2/37] tests/e2e/payment.spec.ts:66:1 › a card alone saves nothing
+[3/37] tests/e2e/payment.spec.ts:72:1 › a double tap on Confirm saves one payment
+[4/37] tests/e2e/payment.spec.ts:82:1 › when the answer to Confirm is lost, confirming again does not pay twice
+[5/37] tests/e2e/payment.spec.ts:95:1 › Correct kills the first card, and the new one needs its own Confirm
+[6/37] tests/e2e/payment.spec.ts:120:1 › Cancel saves nothing
+[7/37] tests/e2e/payment.spec.ts:127:1 › numbers sent by the browser with Confirm are ignored
+[8/37] tests/e2e/payment.spec.ts:137:1 › anything unclear gets one question and saves nothing
+[9/37] tests/e2e/payment.spec.ts:157:1 › when the AI fails, nothing is saved and her words are kept
+[10/37] tests/e2e/payment.spec.ts:168:1 › phone numbers never reach the AI
+[11/37] tests/e2e/payment.spec.ts:178:1 › signed-out requests are refused everywhere
+[12/37] tests/e2e/payment.spec.ts:188:1 › emptying a demo account asks first, says when it failed, and leaves nothing behind
+[13/37] tests/e2e/payment.spec.ts:202:1 › the screens fit a small phone in all three languages
+[14/37] tests/e2e/reliability.spec.ts:48:1 › a permission prompt left open can be cancelled, and a late yes does not record
+[15/37] tests/e2e/reliability.spec.ts:62:1 › two taps in the same instant open the mic once, and it is released
+[16/37] tests/e2e/reliability.spec.ts:77:1 › a recorder that will not start does not cut the next recording short
+[17/37] tests/e2e/reliability.spec.ts:98:1 › a recorder that never finishes does not leave the screen stuck
+[18/37] tests/e2e/reliability.spec.ts:111:1 › a result is on screen without scrolling
+[19/37] tests/e2e/reliability.spec.ts:119:1 › the session cookie is hidden from scripts, and no key reaches the browser
+[20/37] tests/e2e/reliability.spec.ts:134:1 › a forged session is refused
+[21/37] tests/e2e/reliability.spec.ts:146:1 › the API refuses bad input without calling the speech service
+[22/37] tests/e2e/reliability.spec.ts:168:1 › Chrome finds no problem that would stop it installing the app
+[23/37] tests/e2e/reliability.spec.ts:176:1 › a browser that names no known audio format chooses one itself, and one without a recorder says so and releases the mic
+[24/37] tests/e2e/reliability.spec.ts:197:1 › rejects an oversized recording before uploading and releases the mic
+[25/37] tests/e2e/reliability.spec.ts:217:1 › recovers immediately if recorder.stop throws synchronously and releases the mic
+[26/37] tests/e2e/reversal.spec.ts:21:1 › she takes back a wrong payment, says the right one, and both stay in the list
+[27/37] tests/e2e/reversal.spec.ts:54:1 › two fast taps, and a lost answer, take it back once
+[28/37] tests/e2e/reversal.spec.ts:76:1 › figures that changed meanwhile are shown, and she decides again
+[29/37] tests/e2e/reversal.spec.ts:92:1 › a used advance has to be freed first
+[30/37] tests/e2e/reversal.spec.ts:110:1 › the server refuses a request without a reason or without the figures
+[31/37] tests/e2e/reversal.spec.ts:125:1 › it fits a small phone in all three languages, and works with a keyboard
+[32/37] tests/e2e/security.spec.ts:12:1 › text from speech, the AI and the records is shown as text, never run
+[33/37] tests/e2e/security.spec.ts:26:1 › SQL in her words is only text
+[34/37] tests/e2e/security.spec.ts:39:1 › another website cannot act for her
+[35/37] tests/e2e/security.spec.ts:71:1 › without a session nothing answers, and the screen says so
+[36/37] tests/e2e/security.spec.ts:85:1 › broken, oversized and invented requests are refused before any AI is called
+[37/37] tests/e2e/security.spec.ts:104:1 › a card that was never made, or not confirmed, cannot become money
+  37 passed (1.1m)
+Running 41 tests using 1 worker
+[1/41] tests/e2e/features.spec.ts:72:1 › A: onboarding and a price list stay after a reload, with every price kept
+[2/41] tests/e2e/features.spec.ts:103:1 › B: several things in one breath, and the price list helps when no price was said
+[3/41] tests/e2e/features.spec.ts:131:1 › C: a statement goes through preview, consent and decisions, and only business money counts
+[4/41] tests/e2e/features.spec.ts:227:1 › C2: unclear columns and wrong files are explained, and nothing is saved
+[5/41] tests/e2e/features.spec.ts:251:1 › D: ₹90 from Shaker stays undecided until she says what it was
+[6/41] tests/e2e/features.spec.ts:289:1 › E: every figure of the dashboard equals a sum worked out on its own
+[7/41] tests/e2e/features.spec.ts:315:1 › F: a bill with its photo, then a reviewer who sees only what she shares
+[8/41] tests/e2e/features.spec.ts:418:1 › G: a signed passport shows only what she chose, and a changed copy is found
+[9/41] tests/e2e/features.spec.ts:488:1 › H: signed out, every page and address is closed, and another owner finds nothing
+[10/41] tests/e2e/features.spec.ts:532:1 › one question at a time leads to the same list
+[11/41] tests/e2e/features.spec.ts:561:3 › every new page fits a phone in ಕನ್ನಡ
+[12/41] tests/e2e/features.spec.ts:561:3 › every new page fits a phone in हिन्दी
+[13/41] tests/e2e/features.spec.ts:561:3 › every new page fits a phone in English
+[14/41] tests/e2e/scenarios.spec.ts:30:1 › A. the exact amount
+[15/41] tests/e2e/scenarios.spec.ts:45:1 › B. a part of the amount
+[16/41] tests/e2e/scenarios.spec.ts:54:1 › C. two customers with the same name
+[17/41] tests/e2e/scenarios.spec.ts:69:1 › D. an unclear amount
+[18/41] tests/e2e/scenarios.spec.ts:77:1 › E. she cancels
+[19/41] tests/e2e/scenarios.spec.ts:85:1 › F. Confirm arrives many times
+[20/41] tests/e2e/scenarios.spec.ts:97:3 › G. Gemini fails (down)
+[21/41] tests/e2e/scenarios.spec.ts:97:3 › G. Gemini fails (busy)
+[22/41] tests/e2e/scenarios.spec.ts:97:3 › G. Gemini fails (bad)
+[23/41] tests/e2e/scenarios.spec.ts:97:3 › G. Gemini fails (empty)
+[24/41] tests/e2e/scenarios.spec.ts:97:3 › G. Gemini fails (garbage)
+[25/41] tests/e2e/scenarios.spec.ts:97:3 › G. Gemini fails (cut)
+[26/41] tests/e2e/scenarios.spec.ts:107:1 › H. Sarvam fails, and she types instead
+[27/41] tests/e2e/scenarios.spec.ts:119:1 › I. the balance changes while the card is open
+[28/41] tests/e2e/scenarios.spec.ts:133:1 › J. two payments for one order at the same moment
+[29/41] tests/e2e/scenarios.spec.ts:147:1 › K. another user's card and entries
+[30/41] tests/e2e/scenarios.spec.ts:181:1 › L. the network fails while the words are being understood
+[31/41] tests/e2e/scenarios.spec.ts:193:1 › L. the network fails before Confirm arrives
+[32/41] tests/e2e/scenarios.spec.ts:206:1 › L. the network fails after Confirm was carried out
+[33/41] tests/e2e/voice.spec.ts:24:1 › holding the microphone records while she speaks, and lifting the finger sends it
+[34/41] tests/e2e/voice.spec.ts:44:1 › a short tap keeps listening until the next tap
+[35/41] tests/e2e/voice.spec.ts:57:1 › a finger that only scrolls over the microphone records nothing
+[36/41] tests/e2e/voice.spec.ts:70:3 › touch ends during the permission question (up): it listens afterwards, until she taps
+[37/41] tests/e2e/voice.spec.ts:70:3 › touch ends during the permission question (interrupted): it listens afterwards, until she taps
+[38/41] tests/e2e/voice.spec.ts:90:1 › works with a keyboard
+[39/41] tests/e2e/voice.spec.ts:100:1 › waits for a sleeping server instead of losing the recording
+[40/41] tests/e2e/voice.spec.ts:112:1 › wakes the server as soon as she starts to speak
+[41/41] tests/e2e/voice.spec.ts:118:1 › says so when the microphone gives no sound at all, and sends nothing
+  41 passed (2.4m)

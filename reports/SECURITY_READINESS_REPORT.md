@@ -41,9 +41,9 @@ Date: 2026-12-28. Times are UTC unless they say otherwise.
 | "Empty this demo account" deletes everything in that account | Medium | Works only for users named in `private.demo_users`. Never name an account with real records. Do not tap it on the live account |
 | Gemini's free plan may use what is sent | Medium for real customers, none for invented data | Decide on the plan before real use |
 | How long her words are kept is not decided | Medium for real use | Decide before a pilot |
-| No Strict-Transport-Security header on the live site | Low, because HTTP already moves to HTTPS | One line in `next.config.ts`, with the next change |
+| No Strict-Transport-Security header on the live site | Low, because HTTP already moves to HTTPS | Corrected on the repair branch |
 
-I changed no code for security in this assignment, because nothing found is a defect that the demo needs corrected.
+The repair branch adds one header and a health check that names the commit and the state of the database. It reads no record and shows no key. The repository is public, so the commit is no secret.
 
 ## Not checked
 

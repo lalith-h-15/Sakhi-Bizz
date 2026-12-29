@@ -2,7 +2,7 @@
 
 Date: 2026-12-28. Times are UTC unless they say otherwise.
 
-**Status: PENDING.** The materials are ready to review. The demo is not ready until this version is online and the voice journey has worked once on the phone.
+**Status: PENDING.** The materials are ready to review. The demo is not ready until the repair branch is online and the voice journey has worked once on the phone.
 
 ## Dates
 
@@ -26,7 +26,7 @@ The page asks for generative AI at the core, and for teams of one to four people
 | Presentation | COMPLETE WITH LIMITATIONS: team name and members are missing | [SakhiBiz Passport for GHCI 27](https://claude.ai/artifact/EBxccrebV2ra9FjWqfwAWE), 11 slides with notes. Share, Export makes a PowerPoint or PDF |
 | Screenshots | COMPLETE, from automated tests | `docs/screenshots/` |
 | Test evidence | COMPLETE | `docs/evidence/all-tests.csv`, `reports/INTEGRATION_TEST_REPORT.md` |
-| Live address with this version | BLOCKED | `reports/RENDER_DEPLOYMENT_REPORT.md` |
+| Live address | COMPLETE WITH LIMITATIONS: online, repairs not yet | `reports/RENDER_DEPLOYMENT_REPORT.md` |
 | Video | Not made. Nobody has said that one is needed | |
 
 There was no presentation in the project files. If you have one on your computer, compare them before you choose.

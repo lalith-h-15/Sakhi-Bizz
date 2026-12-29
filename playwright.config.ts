@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { generateKeyPairSync } from "node:crypto";
 import { APP, APP_PORT, FAKE } from "./tests/e2e/ports.mjs";
 
 /** With E2E_REUSE=1 the stand-ins and the app may already be running, which saves the build between runs. */
@@ -43,6 +44,8 @@ export default defineConfig({
         GEMINI_API_KEY: "secret-gemini-key",
         GEMINI_BASE_URL: FAKE,
         SAKHIBIZ_E2E_MODE: "1",
+        // Made anew for each run, so there is no key in the repository.
+        PASSPORT_SIGNING_KEY: generateKeyPairSync("ed25519").privateKey.export({ type: "pkcs8", format: "der" }).toString("base64"),
       },
     },
   ],

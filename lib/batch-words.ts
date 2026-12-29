@@ -1,4 +1,5 @@
 import type { BatchChoice, BatchItem, BatchQuestion, SavedLine } from "./batch-types";
+import { showQuantity } from "./catalogue";
 import { showDay } from "./dates";
 import type { Language } from "./languages";
 import { formatRupees } from "./money";
@@ -23,6 +24,7 @@ export function choiceText(say: Say, choice: BatchChoice, question: BatchQuestio
   if ("another" in choice) return say("c_another");
   if ("business" in choice) return say("c_business");
   if ("paidSale" in choice) return say("c_paidSale", { item: choice.paidSale.item, amount: formatRupees(choice.paidSale.amountPaise) });
+  if ("listed" in choice) return say("c_listed", { item: choice.listed.name, amount: formatRupees(choice.listed.paise) });
   if ("refundOrder" in choice) return say("c_refundOrder", { item: choice.refundOrder.item, amount: formatRupees(choice.refundOrder.leftPaise) });
   return say(question?.ask === "business" ? "c_personal" : "leaveOut");
 }
@@ -34,6 +36,8 @@ export function itemFacts(say: Say, item: BatchItem, language: Language, today: 
     event.type === "expense" && event.category ? [say(`cat_${event.category}`), event.item].filter(Boolean).join(": ") : null,
     event.type === "income" ? event.item : null,
     item.order && event.type !== "order" ? say("onOrder", { item: item.order }) : event.type !== "expense" && event.type !== "income" ? event.item : null,
+    event.type === "order" && event.quantityMilli ? say("quantityFact", { n: showQuantity(event.quantityMilli), unit: item.listed ? say(`unit_${item.listed.unit}`) : "" }).trim() : null,
+    item.listed?.paise && item.listed.paise !== event.amountPaise ? say("listPriceFact", { item: item.listed.name, amount: formatRupees(item.listed.paise) }) : null,
     event.method ? say(`method_${event.method}`) : null,
     event.on && event.on !== today ? showDay(event.on, language) : null,
     event.dueOn ? say("dueWord", { day: showDay(event.dueOn, language) }) : null,

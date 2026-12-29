@@ -1,9 +1,11 @@
 import type { Language } from "./languages";
+import { PASSPORT_WORDS } from "./words-passport";
 
 // Everything the newer screens, receipts and reports say. The three languages stand side by side,
 // so a text cannot exist in one and be missing in another. {name} is filled in by code.
 // The Hindi and Kannada here still need a check by a native speaker.
 const TABLE = {
+  ...PASSPORT_WORDS,
   // Navigation
   customers: ["Customers", "ग्राहक", "ಗ್ರಾಹಕರು"],
   history: ["History", "पुराना हिसाब", "ಹಿಂದಿನ ಲೆಕ್ಕ"],
@@ -194,7 +196,7 @@ const TABLE = {
   proof_shg_attested: ["Attested by the SHG", "समूह ने पुष्टि की", "ಸಂಘ ದೃಢೀಕರಿಸಿದೆ"],
   help_self_reported: ["You said it and confirmed it. Nobody else has checked it.", "आपने बताया और हाँ कहा। किसी और ने नहीं जाँचा।", "ನೀವು ಹೇಳಿ ಒಪ್ಪಿದ್ದೀರಿ. ಬೇರೆ ಯಾರೂ ಪರಿಶೀಲಿಸಿಲ್ಲ."],
   help_document_supported: ["You added a photo or a PDF, such as a bill. SakhiBiz does not check what is in it.", "आपने फ़ोटो या PDF जोड़ा है, जैसे बिल। SakhiBiz उसमें लिखी बात नहीं जाँचता।", "ನೀವು ಫೋಟೋ ಅಥವಾ PDF ಸೇರಿಸಿದ್ದೀರಿ, ಉದಾಹರಣೆಗೆ ಬಿಲ್. ಅದರಲ್ಲಿ ಏನಿದೆ ಎಂದು SakhiBiz ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ."],
-  help_reconciled: ["Matched with an imported statement. This app cannot import statements yet, so no entry has this.", "स्टेटमेंट से मिलाया हुआ। ऐप में अभी स्टेटमेंट नहीं लाए जा सकते, इसलिए किसी एंट्री पर यह नहीं है।", "ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಜೊತೆ ಹೋಲಿಸಿದ್ದು. ಈ ಆ್ಯಪ್ ಇನ್ನೂ ಸ್ಟೇಟ್‌ಮೆಂಟ್ ತೆಗೆದುಕೊಳ್ಳುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಯಾವ ಎಂಟ್ರಿಗೂ ಇದಿಲ್ಲ."],
+  help_reconciled: ["You matched it with a line from a bank or UPI file that you added. The bank itself has not confirmed it.", "आपने इसे अपनी जोड़ी हुई बैंक या UPI फ़ाइल की लाइन से मिलाया। बैंक ने ख़ुद इसकी पुष्टि नहीं की है।", "ನೀವು ಸೇರಿಸಿದ ಬ್ಯಾಂಕ್ ಅಥವಾ UPI ಫೈಲ್‌ನ ಸಾಲಿಗೆ ಇದನ್ನು ಹೊಂದಿಸಿದ್ದೀರಿ. ಬ್ಯಾಂಕ್ ಸ್ವತಃ ದೃಢೀಕರಿಸಿಲ್ಲ."],
   help_shg_attested: ["Someone your group has named signed in and attested it. You cannot do this yourself.", "आपके समूह की चुनी हुई सदस्य ने साइन इन करके पुष्टि की। यह आप ख़ुद नहीं कर सकतीं।", "ನಿಮ್ಮ ಸಂಘ ನೇಮಿಸಿದವರು ಸೈನ್ ಇನ್ ಆಗಿ ದೃಢೀಕರಿಸಿದ್ದಾರೆ. ಇದನ್ನು ನೀವೇ ಮಾಡಲು ಆಗದು."],
   addProof: ["Add a photo or PDF of a bill", "बिल की फ़ोटो या PDF जोड़ें", "ಬಿಲ್‌ನ ಫೋಟೋ ಅಥವಾ PDF ಸೇರಿಸಿ"],
   proofAdded: ["The document was added.", "काग़ज़ जुड़ गया।", "ದಾಖಲೆ ಸೇರಿದೆ."],
@@ -230,7 +232,7 @@ const TABLE = {
   r_income: ["Other income", "दूसरी कमाई", "ಇತರ ಆದಾಯ"],
   r_reversed: ["Entries taken back", "वापस ली गई एंट्री", "ಹಿಂತೆಗೆದ ಎಂಟ್ರಿ"],
   r_left: ["Money in minus money out", "आए पैसे में से गए पैसे घटाकर", "ಬಂದ ಹಣದಿಂದ ಹೋದ ಹಣ ಕಳೆದು"],
-  r_leftHelp: ["Received and other income, less expenses and money given back", "मिले पैसे और दूसरी कमाई, ख़र्च और वापस दिए पैसे घटाकर", "ಬಂದ ಹಣ ಮತ್ತು ಇತರ ಆದಾಯ, ಖರ್ಚು ಮತ್ತು ವಾಪಸ್ ಕೊಟ್ಟದ್ದು ಕಳೆದು"],
+  r_leftHelp: ["Received and other income, less expenses and money given back. This is not a tax profit.", "मिले पैसे और दूसरी कमाई, ख़र्च और वापस दिए पैसे घटाकर। यह टैक्स वाला मुनाफ़ा नहीं है।", "ಬಂದ ಹಣ ಮತ್ತು ಇತರ ಆದಾಯ, ಖರ್ಚು ಮತ್ತು ವಾಪಸ್ ಕೊಟ್ಟದ್ದು ಕಳೆದು. ಇದು ತೆರಿಗೆ ಲೆಕ್ಕದ ಲಾಭ ಅಲ್ಲ."],
   r_full: ["Full payments", "पूरे पेमेंट", "ಪೂರ್ತಿ ಪಾವತಿ"],
   r_partial: ["Part payments", "अधूरे पेमेंट", "ಭಾಗಶಃ ಪಾವತಿ"],
   r_advance: ["Advances", "एडवांस", "ಅಡ್ವಾನ್ಸ್"],

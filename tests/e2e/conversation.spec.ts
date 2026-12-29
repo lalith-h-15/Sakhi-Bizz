@@ -228,7 +228,7 @@ test("questions, choices and advance cards fit a small phone in all three langua
       await page.screenshot({ path: `test-results/${shot}-${name}.png`, fullPage: true });
     };
     const send = async (text: string) => {
-      if (!(await page.locator("#typed").isVisible())) await page.locator("main > .pair button").first().click();
+      if (!(await page.locator("#typed").isVisible())) await page.locator("main > .stack > .pair button").first().click();
       await page.locator("#typed").fill(text);
       await page.locator("form button").click();
     };
