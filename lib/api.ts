@@ -5,15 +5,20 @@ import { isLanguage, LANGUAGE_COOKIE, type Language } from "./languages";
 import { readBoundedBody } from "./bounded-body";
 import { checkRateLimit } from "./rate-limit";
 import { currentUserId } from "./supabase/server";
+import { isVisitor } from "./public-demo";
 
 export const fail = (error: string, status: number) => Response.json({ error }, { status });
 
 /** Signed in, not too often, and an error never says more than its kind. */
-export async function guarded(name: string, perMinute: number, work: () => Promise<Response>): Promise<Response> {
+export async function guarded(name: string, perMinute: number, work: () => Promise<Response>, { visitorMayRead = false } = {}): Promise<Response> {
   try {
     const userId = await currentUserId();
-    if (!userId) return fail("signed_out", 401);
-    const limit = checkRateLimit(`${name}:${userId}`, perMinute, 60_000);
+    // A visitor of the public sample may only fetch what a route explicitly opens to them.
+    const visitor = !userId && (await isVisitor());
+    if (visitor && !visitorMayRead) return fail("demo_readonly", 403);
+    if (!userId && !visitor) return fail("signed_out", 401);
+    // All visitors share the sample account, so its limit is wider.
+    const limit = checkRateLimit(`${name}:${userId ?? "visitor"}`, visitor ? perMinute * 5 : perMinute, 60_000);
     if (!limit.ok) return Response.json({ error: "busy" }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } });
     return await work();
   } catch (error) {
@@ -29,7 +34,8 @@ export async function readJson(request: Request, limit = 4_000): Promise<unknown
 
 export async function chosenLanguage(): Promise<Language> {
   const saved = (await cookies()).get(LANGUAGE_COOKIE)?.value;
-  return isLanguage(saved) ? saved : "kn";
+  // As on the pages: a visitor of the sample who has not chosen gets English.
+  return isLanguage(saved) ? saved : (await isVisitor()) ? "en" : "kn";
 }
 
 export function documentResponse(found: { type: string; base64: string }): Response {

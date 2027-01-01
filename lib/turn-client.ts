@@ -5,8 +5,17 @@ import type { DecisionReply, Entry, ExpectedSnapshot, Open, ReversalReason, Reve
 
 const TURN_ERRORS: readonly TurnError[] = ["ai_busy", "ai_failed", "setup", "save_failed", "signed_out", "bad_input", "offline", "changed"];
 
+/** A visitor of the public sample sends nothing. The server refuses it too; this only says so in plain words. */
+export const BLOCKED_EVENT = "sakhibiz:blocked";
+let visitorMode = false;
+export const setVisitorMode = (on: boolean) => void (visitorMode = on);
+
 /** Null means that no answer came. What was sent may still have arrived. */
 export async function post(url: string, body?: object): Promise<{ ok: boolean; body: Record<string, unknown> } | null> {
+  if (visitorMode) {
+    window.dispatchEvent(new Event(BLOCKED_EVENT));
+    return { ok: false, body: { error: "demo_readonly" } };
+  }
   try {
     const init = { method: "POST", ...(body && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) };
     const { response, body: json } = await patientFetch(url, init, 55_000);

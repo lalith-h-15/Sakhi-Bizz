@@ -16,5 +16,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const name = `sakhibiz-passport-${passportNumber(id)}`;
     if (new URL(request.url).searchParams.get("as") === "json") return file(json, "json", name);
     return file(await signedPassportPdf(payload, stored.signature, json, `${await publicAddress()}/verify/${id}`, await chosenLanguage()), "pdf", name);
-  });
+  }, { visitorMayRead: true });
 }

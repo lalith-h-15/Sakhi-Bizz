@@ -1,9 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolveTrustedClientIp } from "@/lib/client-ip";
 import { env } from "@/lib/env";
+import { OWN_ACCOUNT_COOKIE, publicDemoOn } from "@/lib/public-demo";
 import { isRateLimited, recordRateLimitHit, clearRateLimit } from "@/lib/rate-limit";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -60,7 +61,13 @@ export async function signIn(_previous: SignInState, form: FormData): Promise<Si
   }
   // Reset only the caller's own trusted IP failure counter; never reset the global account bucket.
   if (ipBucket) clearRateLimit(ipBucket);
+  await rememberOwnAccount();
   redirect("/");
+}
+
+async function rememberOwnAccount() {
+  if (!publicDemoOn()) return;
+  (await cookies()).set(OWN_ACCOUNT_COOKIE, "1", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 31_536_000 });
 }
 
 /** Ends the session on this phone only. */
@@ -68,6 +75,7 @@ export async function signOut(): Promise<void> {
   try {
     const supabase = await supabaseServer();
     await supabase.auth.signOut({ scope: "local" });
+    if (publicDemoOn()) (await cookies()).delete(OWN_ACCOUNT_COOKIE);
   } catch {
     console.error("Sign-out failed");
   }
@@ -143,5 +151,6 @@ export async function verifyEmailOtp(_previous: OtpState, form: FormData): Promi
   }
   if (ipBucket) clearRateLimit(ipBucket);
   clearRateLimit(verifyBucket);
+  await rememberOwnAccount();
   redirect("/");
 }

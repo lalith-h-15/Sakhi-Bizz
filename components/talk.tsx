@@ -279,7 +279,7 @@ export function Talk({ initial, initialBatch, today, isNew, way }: { initial: Op
   const small = card !== null || batch !== null;
 
   const mic = (
-    <div className="talk" data-small={small}>
+    <div className="talk" data-small={small} data-tour="talk">
       <button
         className="mic"
         data-phase={phase}

@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { sql } from "./database";
-import { button, clear, control, evidence, seed, signIn, speak, write } from "./helpers";
+import { button, clear, control, evidence, seed, signIn, speak, write, onboard } from "./helpers";
 import { APP } from "./ports.mjs";
 
 const CAROL = "22222222-2222-4222-8222-222222222222";
@@ -32,9 +32,8 @@ test("from an empty account to a receipt, a report and another account that sees
   // 1. A new user chooses a language and gives a name. There is not one invented record.
   await expect(page.getByRole("heading", { name: "Welcome to SakhiBiz" })).toBeVisible();
   await evidence(page, "01-welcome");
-  await page.getByLabel("Your name").fill("Saroja");
-  await page.getByLabel(/^Name of your business/).fill("Saroja Tailors");
-  await button(page, "Start").click();
+  await onboard(page);
+  await page.goto("/");
   await expect(page.locator(".start-here")).toContainText("Your business journey starts here.");
   await fits(page);
   await evidence(page, "02-empty-account");
@@ -170,7 +169,10 @@ for (const [name, code, words, title] of [
 ] as const) {
   test(`the whole way in ${name}, without one English sentence on the screen`, async ({ page }) => {
     await button(page, name).click();
-    await page.locator(".welcome .primary").click();
+    // What she writes herself is in her own language too.
+    const own = code === "kn" ? "ಸರೋಜ" : "सरोज";
+    await onboard(page, { name: own, owner: own, item: own });
+    await page.goto("/");
     await expect(page.locator(".mic")).toBeVisible();
     await evidence(page, `${code}-1-talk`);
     await speak(page, words);
@@ -191,7 +193,8 @@ for (const [name, code, words, title] of [
 }
 
 test("an order moves from new to finished, and can be cancelled with its money kept visible", async ({ page }) => {
-  await button(page, "Start").click();
+  await onboard(page);
+  await page.goto("/");
   await write(page, "Meena ordered a lehenga for 2000 and gave 500");
   await expect(events(page)).toHaveCount(2);
   await saveAll(page);
@@ -219,7 +222,8 @@ test("an order moves from new to finished, and can be cancelled with its money k
 });
 
 test("the form works without any AI, for another day, and older days can be looked at", async ({ page }) => {
-  await button(page, "Start").click();
+  await onboard(page);
+  await page.goto("/");
   const day = await page.evaluate(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(Date.now() - 86_400_000));
   await control(page, { ai: "down" });
   await button(page, "Fill in a form").click();
@@ -248,7 +252,8 @@ test("the form works without any AI, for another day, and older days can be look
 });
 
 test("a photo of a bill marks an entry as document added, and other files are refused", async ({ page }) => {
-  await button(page, "Start").click();
+  await onboard(page);
+  await page.goto("/");
   await write(page, "I spent 90 on transport");
   await saveAll(page);
   await page.goto("/history");
@@ -274,7 +279,8 @@ test("a photo of a bill marks an entry as document added, and other files are re
 });
 
 test("a recording is never lost: refused format, service down, then the same clip again", async ({ page }) => {
-  await button(page, "Start").click();
+  await onboard(page);
+  await page.goto("/");
   await speak(page, "Zoya paid 100", { mode: "wav-only" });
   // The phone converted it by itself.
   await expect(events(page)).toHaveCount(1);
@@ -298,7 +304,8 @@ test("a recording is never lost: refused format, service down, then the same cli
 });
 
 test("when the first AI model has reached its limit, the second one answers", async ({ page }) => {
-  await button(page, "Start").click();
+  await onboard(page);
+  await page.goto("/");
   await control(page, { ai: "first-busy" });
   await write(page, "Zoya paid 100");
   await expect(events(page)).toHaveCount(1);
@@ -306,7 +313,8 @@ test("when the first AI model has reached its limit, the second one answers", as
 });
 
 test("a lost answer or a second phone never saves twice", async ({ page, context }) => {
-  await button(page, "Start").click();
+  await onboard(page);
+  await page.goto("/");
   await write(page, "Zoya paid 100. I spent 30 on thread");
   await expect(events(page)).toHaveCount(2);
   const second = await context.newPage();
@@ -328,7 +336,8 @@ test("a lost answer or a second phone never saves twice", async ({ page, context
 });
 
 test("a personal expense is not taken as business without asking", async ({ page }) => {
-  await button(page, "Start").click();
+  await onboard(page);
+  await page.goto("/");
   await write(page, "I spent 90 on vegetables for home");
   await expect(page.locator(".ask")).toHaveText("Was this for your business, or personal?");
   await expect(page.locator(".save-bar button")).toBeDisabled();
@@ -337,7 +346,8 @@ test("a personal expense is not taken as business without asking", async ({ page
 });
 
 test("the microphone check names the step that fails", async ({ page }) => {
-  await button(page, "Start").click();
+  await onboard(page);
+  await page.goto("/");
   await page.goto("/check");
   await control(page, { transcript: "one two three" });
   await button(page, "Start speaking").click();

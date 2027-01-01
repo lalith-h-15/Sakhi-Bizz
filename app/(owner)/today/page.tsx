@@ -1,5 +1,6 @@
 import { Today } from "@/components/today";
-import { businessReport, myProfile } from "@/lib/book";
+import { redirect } from "next/navigation";
+import { businessReport, myProfile, needsOnboarding } from "@/lib/book";
 import { indiaToday } from "@/lib/dates";
 import { recentEntries, todaySummary } from "@/lib/ledger";
 import { mustBeSignedIn, orNull } from "@/lib/page";
@@ -17,11 +18,11 @@ export default async function TodayPage() {
     orNull("profile", myProfile()),
     orNull("undecided statements", statementBook("todo")),
   ]);
+  if (needsOnboarding(profile)) redirect("/onboarding");
   const incomingTodo = todo ? todo.rows.filter((row) => row.direction === "in") : [];
   const undecided = incomingTodo.length > 0
     ? { count: incomingTodo.length, amountPaise: incomingTodo.reduce((sum, row) => sum + row.amountPaise, 0) }
     : undefined;
-  const needsOnboarding = !!profile && !profile.onboardingCompleted && !profile.hasEntries;
   return (
     <Today
       summary={summary}
@@ -29,7 +30,6 @@ export default async function TodayPage() {
       spentPaise={report?.expensePaise ?? null}
       canDemoSeed={profile?.canClear ?? false}
       undecided={undecided}
-      needsOnboarding={needsOnboarding}
       businessName={profile?.businessName ?? null}
     />
   );

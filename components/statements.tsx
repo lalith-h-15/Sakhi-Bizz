@@ -18,7 +18,7 @@ export function Statements({ view, offset, book }: { view: View; offset: number;
   return (
     <Shell page="statements" title={say("statements")}>
       <p>{say("statementsIntro")}</p>
-      <Link className="button primary" href="/statements/new" prefetch={false}>
+      <Link className="button primary" href="/statements/new" prefetch={false} data-tour="add-statement">
         {say("addStatement")}
       </Link>
       {!book && (

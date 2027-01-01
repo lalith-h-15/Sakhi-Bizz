@@ -76,7 +76,7 @@ export function Products({ items, today }: { items: CatalogueItem[] | null; toda
       {items && (open === "new" ? (
         <ItemForm item={null} today={today} categories={categories} onDone={done} onCancel={() => setOpen(null)} />
       ) : (
-        <button className="primary big" onClick={() => { setSaved(false); setOpen("new"); }}>
+        <button className="primary big" data-tour="add-product" onClick={() => { setSaved(false); setOpen("new"); }}>
           {say("addProduct")}
         </button>
       ))}

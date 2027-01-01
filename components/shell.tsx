@@ -7,6 +7,8 @@ import { LANGUAGE_NAME, LANGUAGES } from "@/lib/languages";
 import { Icon, type IconName } from "./icons";
 import { useLanguage } from "./language";
 import { PracticeBanner } from "./practice";
+import { Tour } from "./tour";
+import { useVisitor, VisitorBanner } from "./visitor";
 
 const MORE = ["more", "talk", "products", "bill", "reports", "passport", "share", "activity", "settings"] as const;
 export type Page = "today" | "customers" | "history" | "statements" | (typeof MORE)[number];
@@ -14,6 +16,7 @@ export type Page = "today" | "customers" | "history" | "statements" | (typeof MO
 /** The frame of every signed-in page. Workflow-first bottom navigation keeps core actions under her thumb. */
 export function Shell({ page, title, disabled, children }: { page: Page; title?: string; disabled?: boolean; children: ReactNode }) {
   const { t, say } = useLanguage();
+  const visitor = useVisitor();
   const tabs: { page: Page; href: string; icon: IconName; label: string }[] = [
     { page: "today", href: "/today", icon: "sun", label: say("navHome") },
     { page: "customers", href: "/customers", icon: "people", label: say("customers") },
@@ -26,10 +29,10 @@ export function Shell({ page, title, disabled, children }: { page: Page; title?:
     <>
       <header className="top">
         <div className="top-row">
-          <Link href="/" prefetch={false} className="brand">
+          <Link href={visitor ? "/today" : "/"} prefetch={false} className="brand">
             SakhiBiz
           </Link>
-          <Link href="/" prefetch={false} className="top-link" aria-label={t.talk} aria-current={page === "talk" ? "page" : undefined}>
+          <Link href={visitor ? "/?talk=1" : "/"} prefetch={false} className="top-link" aria-label={t.talk} aria-current={page === "talk" ? "page" : undefined}>
             <Icon name="mic" />
           </Link>
           <Link href="/passport" prefetch={false} className="top-link" aria-label={say("passport")} aria-current={page === "passport" ? "page" : undefined}>
@@ -42,7 +45,8 @@ export function Shell({ page, title, disabled, children }: { page: Page; title?:
         <Languages disabled={disabled} />
       </header>
       <main className="screen">
-        <PracticeBanner />
+        {visitor ? <VisitorBanner /> : <PracticeBanner />}
+        <Tour />
         {title && <h1>{title}</h1>}
         {children}
       </main>

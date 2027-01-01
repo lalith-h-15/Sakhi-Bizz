@@ -1,11 +1,13 @@
 import type { Language } from "./languages";
 import { PASSPORT_WORDS } from "./words-passport";
+import { TOUR_WORDS } from "./words-tour";
 
 // Everything the newer screens, receipts and reports say. The three languages stand side by side,
 // so a text cannot exist in one and be missing in another. {name} is filled in by code.
 // The Hindi and Kannada here still need a check by a native speaker.
 const TABLE = {
   ...PASSPORT_WORDS,
+  ...TOUR_WORDS,
   // Navigation
   customers: ["Customers", "ग्राहक", "ಗ್ರಾಹಕರು"],
   history: ["History", "पुराना हिसाब", "ಹಿಂದಿನ ಲೆಕ್ಕ"],

@@ -21,7 +21,9 @@ steps (n, name, value) as (values
   (42, 'file 3, demo_reset_guard', to_regclass('private.demo_users') is not null),
   (43, 'file 4, reversals', to_regprocedure('public.reverse_turn(uuid, text, bigint, bigint)') is not null),
   (44, 'file 5, business_book', to_regclass('public.batches') is not null and to_regprocedure('public.confirm_batch(uuid, integer, uuid[])') is not null),
-  (45, 'file 6, catalogue_statements_reviews', to_regclass('public.statement_rows') is not null and to_regprocedure('public.passport_check(uuid)') is not null)
+  (45, 'file 6, catalogue_statements_reviews', to_regclass('public.statement_rows') is not null and to_regprocedure('public.passport_check(uuid)') is not null),
+  (46, 'onboarding_completed (20270101150000)', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'onboarding_completed_at')),
+  (47, 'business_details (20270102090000)', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'business_place'))
 )
 select n, name as what, value from counts
 union all select n, name, value from sums

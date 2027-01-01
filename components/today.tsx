@@ -11,6 +11,7 @@ import type { Entry } from "@/lib/turn-types";
 import { Entries } from "./entries";
 import { useLanguage } from "./language";
 import { Shell } from "./shell";
+import { useVisitor } from "./visitor";
 
 export function Today({
   summary,
@@ -18,7 +19,6 @@ export function Today({
   spentPaise,
   canDemoSeed = false,
   undecided,
-  needsOnboarding = false,
   businessName = null,
 }: {
   summary: TodaySummary | null;
@@ -26,11 +26,11 @@ export function Today({
   spentPaise: number | null;
   canDemoSeed?: boolean;
   undecided?: { count: number; amountPaise: number };
-  needsOnboarding?: boolean;
   businessName?: string | null;
 }) {
   const { language, t, say } = useLanguage();
   const router = useRouter();
+  const visitor = useVisitor();
   const [seeding, setSeeding] = useState(false);
   const [seedFailed, setSeedFailed] = useState(false);
   const empty = summary && entries?.length === 0 && summary.orders.length === 0;
@@ -49,18 +49,10 @@ export function Today({
     <Shell page="today" title={businessName ?? undefined}>
       {summary ? (
         <>
-          {needsOnboarding && (
-            <div className="start-here stack">
-              <p>{say("ob_intro")}</p>
-              <Link className="button primary" href="/onboarding" prefetch={false}>
-                {say("setupBusiness")}
-              </Link>
-            </div>
-          )}
           {empty && (
             <div className="start-here stack">
               <p>{say("emptyStart")}</p>
-              <Link className="button primary" href="/" prefetch={false}>
+              <Link className="button primary" href="/" prefetch={false} data-tour="talk">
                 {t.talk}
               </Link>
               {canDemoSeed && (
@@ -120,8 +112,8 @@ export function Today({
               <p className="amount">{formatRupees(spentPaise)}</p>
             </section>
           )}
-          <Link className="button" href="/reports?period=today" prefetch={false}>
-            {say("todayReport")}
+          <Link className="button" href={visitor ? "/reports" : "/reports?period=today"} prefetch={false}>
+            {say(visitor ? "vs_charts" : "todayReport")}
           </Link>
           {summary.dueSoon.length > 0 && (
             <section className="stack">

@@ -22,6 +22,7 @@ export function ProfileForm({ profile, label, onSaved }: { profile: Profile | nu
         const reply = await post("/api/profile", {
           ownerName: String(form.get("ownerName")), businessName: String(form.get("businessName")), language, businessType: form.get("businessType") || null,
           homeBased: form.get("homeBased") === "on", entryPreference: way, practice: profile?.practice === true || form.get("practice") === "on",
+          place: String(form.get("place")), contact: String(form.get("contact")),
         });
         setState(reply?.ok ? "idle" : "failed");
         if (reply?.ok) onSaved();
@@ -41,6 +42,10 @@ export function ProfileForm({ profile, label, onSaved }: { profile: Profile | nu
           </option>
         ))}
       </select>
+      <label htmlFor="business-place">{say("ob_place")}</label>
+      <input id="business-place" name="place" maxLength={80} defaultValue={profile?.place ?? ""} />
+      <label htmlFor="business-contact">{say("ob_contact")}</label>
+      <input id="business-contact" name="contact" type="tel" maxLength={80} autoComplete="tel" defaultValue={profile?.contact ?? ""} />
       <label className="agree">
         <input type="checkbox" name="homeBased" defaultChecked={profile?.homeBased ?? false} />
         {say("homeBasedAsk")}

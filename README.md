@@ -42,8 +42,13 @@ The pictures come from the running app during automated tests, with invented nam
 - **Business passport:** a signed summary with the parts she chose, as PDF and JSON, with a code that anyone can check. New passports include an explicit undecided-transactions count and amount excluded from confirmed totals while keeping older `sakhibiz-passport/1` signatures backward-compatible. Evidence labels distinguish **Self-reported**, **Document-supported**, **Statement matched**, and **Reviewer attested (SHG)**. Linking a payment to an order does not make it statement matched. It gives no score and promises no loan.
 - **Reversal evidence transparency:** reversing a statement-matched payment releases the statement line for future reconciliation while preserving the original match as an immutable historical record (`Previously matched — now undone`).
 - **Why this number?:** read-only expandable explanations on the Today dashboard powered strictly by authoritative database totals.
+- **First setup:** a new account goes through welcome, business, price list and a check before the dashboard. It is done only when she confirms, with at least one item on the list.
+- **Guided tour:** ten steps on the real screens, in three languages, under Business. Skip, close, continue and start again. The place in the tour is kept on the phone, not on the server.
+- **Public sample:** with `DEMO_PASSWORD` set, a visitor lands on Meena Tailoring Studio without signing in and can only read. The server keeps that session; no token of the sample account reaches a browser. People sign in at `/sign-in`.
 - **Sign-in:** supports existing password sign-in and a rate-limited passwordless email OTP option via Supabase Auth (requires SMTP/email auth configuration in Supabase).
 - **Practice accounts** say on every page and file that the data is invented.
+
+**Accounts:** there is no self sign-up. The owner of the database creates each account (email and password) in Supabase. A public sign-up would need working email (SMTP) for one-time codes.
 
 **Not built:** connection to banks or UPI apps, other file types than CSV, use without internet, W3C credentials, forecasts, credit scores.
 
@@ -82,7 +87,7 @@ Next.js 16, React 19, TypeScript, Supabase, Zod, pdfkit. Vitest and Playwright f
 
 ## Testing evidence
 
-On 2027-01-01, with this code: **1,220 unit tests** (`26/26` files) and **158 database tests** (`13/13` files, real PostgreSQL 17, all 23/23 `verify.sql` checks passing) pass. Typecheck (`tsc --noEmit`), lint (`oxlint --deny-warnings`), and `next build` pass with zero errors. **Not run in this pass:** Playwright browser E2E suite, live Sarvam/Gemini requests, hosted Supabase verification, and real Android device voice testing. Do not treat this as field-validated or production-ready until live deployment and real-device voice testing are completed.
+On 2027-01-01, with this code: **1,355 unit tests** and **165 database tests** (real PostgreSQL 17) pass. Typecheck, lint and `next build` pass. The **150 browser tests** and the **2 public-sample tests** (`E2E_PUBLIC=1`) pass in Chromium, with Sarvam, Gemini and sign-in imitated (147 passed in one full run; the other 3 passed after their tests were brought up to date). **Not run:** live Sarvam/Gemini requests, hosted Supabase verification, the live site and a real Android phone. Do not treat this as field-validated or production-ready until those are done.
 
 Start with `reports/FINAL_RELEASE_READINESS_REPORT.md` and `reports/FINAL_150_FEATURE_ACCEPTANCE_MATRIX.md`. The demo is in `reports/FINAL_JUDGE_DEMO_GUIDE.md`. Reports without `FINAL_` in `reports/`, and files in the main folder that begin with `SAKHIBIZ_` or `FINAL_`, are from earlier rounds. Their figures are older.
 
@@ -113,6 +118,7 @@ The full steps, with commands for Windows, are in `docs/GO_LIVE_STEPS.md`.
 | `SUPABASE_URL` | Project URL from Supabase |
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable key from Supabase, not the secret key |
 | `DEMO_EMAIL` | Email of the account that signs in with only a password |
+| `DEMO_PASSWORD` | Optional. Setting it opens the public sample: anyone who opens the address sees the demo account, read-only, without signing in. The account must be listed in `private.demo_users`. Check first that it holds nothing real |
 | `SARVAM_API_KEY` | API key from Sarvam |
 | `GEMINI_API_KEY` | API key from Google AI Studio |
 | `PASSPORT_SIGNING_KEY` | Made with `node scripts/make-signing-key.mjs`. Without it there are no signed passports |

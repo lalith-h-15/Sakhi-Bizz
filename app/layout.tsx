@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import type { ReactNode } from "react";
 import { LanguageProvider } from "@/components/language";
 import { isLanguage, LANGUAGE_COOKIE } from "@/lib/languages";
+import { isVisitor } from "@/lib/public-demo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +16,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const saved = (await cookies()).get(LANGUAGE_COOKIE)?.value;
-  const language = isLanguage(saved) ? saved : null;
+  // Someone who only looks at the public sample starts in English, until they choose.
+  const language = isLanguage(saved) ? saved : (await isVisitor().catch(() => false)) ? "en" : null;
   return (
     <html lang={language ?? "kn"}>
       <body>

@@ -2,7 +2,7 @@ import { words } from "./resolve";
 
 export const UNITS = ["piece", "kg", "metre", "litre", "dozen", "hour", "day", "order"] as const;
 export type Unit = (typeof UNITS)[number];
-export const BUSINESS_TYPES = ["tailoring", "food", "beauty", "handicraft", "shop", "services", "farming", "other"] as const;
+export const BUSINESS_TYPES = ["tailoring", "food", "beauty", "handicraft", "shop", "services", "farming", "manufacturing", "other"] as const;
 export const ENTRY_WAYS = ["voice", "text", "assisted"] as const;
 
 export type Listed = { id: string; name: string; otherNames: string | null; unit: Unit; pricePaise: number | null };

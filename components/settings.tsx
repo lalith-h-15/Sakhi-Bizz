@@ -10,10 +10,12 @@ import type { WordKey } from "@/lib/words";
 import { useLanguage } from "./language";
 import { ProfileForm } from "./profile-form";
 import { Shell } from "./shell";
+import { useVisitor } from "./visitor";
 
 export function Settings({ profile }: { profile: Profile | null }) {
   const { say, t } = useLanguage();
   const router = useRouter();
+  const visitor = useVisitor();
   const [note, setNote] = useState<WordKey | null>(null);
   const [asking, setAsking] = useState<"clear" | "seed" | null>(null);
   const [clearing, setClearing] = useState(false);
@@ -46,7 +48,7 @@ export function Settings({ profile }: { profile: Profile | null }) {
         </p>
       )}
       {profile ? (
-        <section className="card">
+        <section className="card" data-tour="profile">
           <ProfileForm key={note} profile={note === "clearDone" ? null : profile} label="save" onSaved={() => setNote("profileSaved")} />
         </section>
       ) : (
@@ -58,9 +60,13 @@ export function Settings({ profile }: { profile: Profile | null }) {
         {say("checkMic")}
       </Link>
       <p className="small">{say("whoReads")}</p>
-      <form action={signOut} className="stack">
-        <button>{say("signOut")}</button>
-      </form>
+      {visitor ? (
+        <Link className="button" href="/sign-in" prefetch={false}>{say("vs_own")}</Link>
+      ) : (
+        <form action={signOut} className="stack">
+          <button>{say("signOut")}</button>
+        </form>
+      )}
       {/* Only for accounts the owner of the database has named as demo accounts. */}
       {profile?.canClear && (
         <section className="card stack">

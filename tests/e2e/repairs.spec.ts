@@ -21,7 +21,7 @@ async function post(posts: object[]) {
   })();
   expect(r!.r.result).toBe("saved"); return r!.r.entries;
 }
-const profile = () => sql(`insert into public.profiles (user_id, owner_name, business_name, language, business_type, home_based) values ($1,'Saroja','Saroja Tailors','en','tailoring',true) on conflict (user_id) do update set owner_name='Saroja', business_name='Saroja Tailors'`, [ALICE]);
+const profile = () => sql(`insert into public.profiles (user_id, owner_name, business_name, language, business_type, home_based, onboarding_completed_at) values ($1,'Saroja','Saroja Tailors','en','tailoring',true,now()) on conflict (user_id) do update set owner_name='Saroja', business_name='Saroja Tailors', onboarding_completed_at=now()`, [ALICE]);
 test.beforeEach(async ({ page }) => { await control(page); await clear(); await profile(); await signIn(page); await expect(page.locator(".mic")).toBeVisible(); });
 
 test("AUD-01 a passport without 'Money received' does not tell how much was received", async ({ page }) => {

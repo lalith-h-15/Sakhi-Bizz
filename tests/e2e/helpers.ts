@@ -60,3 +60,26 @@ export async function evidence(page: Page, name: string, rows?: unknown) {
   await page.screenshot({ path: `${folder}/${name}.png`, fullPage: true, style: ".top, .tabs, .save-bar { position: static !important }" });
   if (rows !== undefined) writeFileSync(`${folder}/${name}.json`, `${JSON.stringify(rows, null, 2)}\n`);
 }
+
+/** Goes through the first setup in whatever language is chosen, with one item on the price list. */
+export async function onboard(page: Page, more: { name?: string; owner?: string; type?: string; practice?: boolean; item?: string; price?: string; way?: string } = {}) {
+  await page.locator(".welcome .primary").click();
+  await page.locator("#ob-business").fill(more.name ?? "Saroja Tailors");
+  await page.locator("#ob-owner").fill(more.owner ?? "Saroja");
+  await page.locator("#ob-type").selectOption(more.type ?? "tailoring");
+  await page.locator('.setup form input[type="checkbox"]').first().check();
+  // A demo account is a practice account already, and is not asked.
+  const practice = page.locator('.setup form input[type="checkbox"]').nth(1);
+  if (more.practice && (await practice.count())) await practice.check();
+  if (more.way) await page.locator(".setup .ways button", { hasText: more.way }).click();
+  await page.locator(".setup form button.primary").click();
+  await expect(page.locator(".chips button").first()).toBeVisible();
+  await page.locator(".setup .stack > button:not(.primary):not(.quiet)").click();
+  const row = page.getByTestId("ob-item");
+  await row.locator('input:not([inputmode])').fill(more.item ?? "Saree fall");
+  await row.locator('input[inputmode="decimal"]').fill(more.price ?? "90");
+  await page.locator(".setup .stack > button.primary").click();
+  await page.locator(".setup .stack > button.primary").click();
+  await page.locator(".setup a.button:not(.primary)").click();
+  await expect(page).toHaveURL(/\/today$/);
+}

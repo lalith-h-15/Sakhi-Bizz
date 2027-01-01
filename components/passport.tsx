@@ -18,10 +18,10 @@ import { Shell } from "./shell";
 
 const LEVELS = ["self_reported", "document_supported", "reconciled", "shg_attested"] as const;
 type Made = { id: string; purpose: string; from: string; to: string; issuedAt: string; expiresOn: string; revokedAt: string | null; superseded: boolean; address: string; payload: PassportPayload | null };
-type Props = { range: Range & { period: Period | null; bad: boolean }; passport: Passport | null; profile: Profile | null; made: Made[] | null; canSign: boolean; today: string };
+type Props = { range: Range & { period: Period | null; bad: boolean }; passport: Passport | null; profile: Profile | null; made: Made[] | null; canSign: boolean; today: string; sample?: PassportPayload | null };
 const PROBLEMS: Record<string, WordKey> = { flagged: "pp_flagged", empty: "noPassport", no_key: "pp_noKey", busy: "waitAMinute" };
 
-export function PassportPage({ range, passport, profile, made, canSign, today }: Props) {
+export function PassportPage({ range, passport, profile, made, canSign, today, sample }: Props) {
   const { language, say, t } = useLanguage();
   const router = useRouter();
   const [purpose, setPurpose] = useState<Purpose | null>(null);
@@ -48,7 +48,13 @@ export function PassportPage({ range, passport, profile, made, canSign, today }:
 
   return (
     <Shell page="passport" title={say("passport")}>
-      <p>{say("passportIntro")}</p>
+      <p data-tour="passport">{say("passportIntro")}</p>
+      {sample && (
+        <>
+          <p className="notice">{say("vs_passport")}</p>
+          <PassportView payload={sample} />
+        </>
+      )}
       {fresh && <output className="card">✓ {say("pp_made")}</output>}
       {fresh && made?.filter(({ id }) => id === fresh).map((one) => <OnePassport key={one.id} one={one} today={today} open />)}
       <PeriodPicker page="/passport" period={range.period} range={range} today={today} />

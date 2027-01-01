@@ -270,3 +270,14 @@ h3 { margin: 0.5rem 0 0; font-size: 1.05rem; line-height: 1.35; }
 .by-customer a { min-height: 2.75rem; display: flex; flex-direction: column; justify-content: center; }
 .top.reviewer .brand { display: grid; line-height: 1.2; }
 .top.reviewer .brand .small { color: #fff; font-weight: 500; }
+
+/* First setup and guided tour */
+.setup { justify-content: flex-start; padding-bottom: 2rem; }
+.promises { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+.promises li { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.promises .icon { width: 2.5rem; height: 2.5rem; color: var(--leaf); }
+progress { width: 100%; height: 0.6rem; accent-color: var(--leaf); }
+.tour { border: 3px solid var(--turmeric); }
+.tour-mark { outline: 4px solid var(--turmeric) !important; outline-offset: 4px; box-shadow: 0 0 0 10px var(--turmeric-soft); }
+.practice .button, .practice button { width: 100%; font-weight: 600; }
+.blocked { position: fixed; z-index: 3; left: 1rem; right: 1rem; bottom: calc(5.5rem + env(safe-area-inset-bottom)); max-width: 30rem; margin: 0 auto; border: 2px solid var(--kumkum); }

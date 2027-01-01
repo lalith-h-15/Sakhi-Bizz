@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { seed } from "./helpers";
+import { sql } from "./database";
 import { APP, FAKE } from "./ports.mjs";
 
 // The whole journey in a browser. The database is a real PostgreSQL server.
@@ -196,7 +197,11 @@ test("emptying a demo account asks first, says when it failed, and leaves nothin
   await button(page, "Empty this demo account").click();
   await button(page, "Yes, delete everything").click();
   await expect(page.getByRole("status")).toHaveText("The account is empty now.");
-  expect(await today(page)).toMatchObject({ owed: "₹0", received: "₹0", rows: [] });
+  // An emptied account is a new one again: nothing is left, and setup comes first.
+  await page.goto("/today");
+  await expect(page).toHaveURL(/\/onboarding$/);
+  const [left] = await sql<{ n: number }>("select (select count(*) from public.turns) + (select count(*) from public.customers) + (select count(*) from public.payments) as n");
+  expect(Number(left!.n)).toBe(0);
 });
 
 test("the screens fit a small phone in all three languages", async ({ page }) => {

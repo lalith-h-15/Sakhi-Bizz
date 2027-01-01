@@ -57,7 +57,7 @@ export function Customers({ search, offset, list, today, batch }: Props) {
           onDone={toList}
         />
       ) : (
-        <button className="primary" onClick={() => setAdding(true)}>
+        <button className="primary" data-tour="add-customer" onClick={() => setAdding(true)}>
           {say("addCustomer")}
         </button>
       )}

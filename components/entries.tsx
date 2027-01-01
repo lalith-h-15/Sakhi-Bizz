@@ -8,6 +8,7 @@ import { sendReversal } from "@/lib/turn-client";
 import { REVERSAL_REASONS, type Entry, type ReversalReason } from "@/lib/turn-types";
 import type { Say } from "@/lib/words";
 import { useLanguage } from "./language";
+import { useVisitor } from "./visitor";
 
 type Notice = "reversed" | "advanceInUse" | "blocked" | "changed" | "unsure" | "signedOut" | "gone";
 
@@ -23,6 +24,7 @@ export function entryTitle(say: Say, entry: Entry): string {
 /** What she confirmed, newest first. A wrong entry can be taken back. It stays in the list, marked. */
 export function Entries(props: { title: string; empty: string; entries: Entry[]; disabled?: boolean; onChanged: () => void }) {
   const { language, t, say } = useLanguage();
+  const visitor = useVisitor();
   const [open, setOpen] = useState<Entry | null>(null);
   const [reason, setReason] = useState<ReversalReason | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -100,7 +102,7 @@ export function Entries(props: { title: string; empty: string; entries: Entry[];
             </span>
             <span className="owes">
               {entry.kind !== "customer" && (entry.reversed ? <s>{formatRupees(entry.amountPaise)}</s> : <strong>{formatRupees(entry.amountPaise)}</strong>)}
-              {!entry.reversed && entry.kind !== "customer" && (
+              {!visitor && !entry.reversed && entry.kind !== "customer" && (
                 <button
                   aria-label={`${t.thisIsWrong}: ${entry.customerName ?? entryTitle(say, entry)}, ${formatRupees(entry.amountPaise)}`}
                   aria-expanded={open?.turnId === entry.turnId}

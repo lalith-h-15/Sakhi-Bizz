@@ -7,7 +7,9 @@ const reuseExistingServer = process.env.E2E_REUSE === "1";
 
 export default defineConfig({
   testDir: "tests/e2e",
-  testMatch: "*.spec.ts",
+  // The public sample changes what a visitor who is not signed in gets, so it runs on its own server settings.
+  testMatch: process.env.E2E_PUBLIC === "1" ? "public.spec.ts" : "*.spec.ts",
+  testIgnore: process.env.E2E_PUBLIC === "1" ? [] : ["public.spec.ts"],
   workers: 1,
   timeout: 60_000,
   use: {
@@ -39,6 +41,7 @@ export default defineConfig({
         SUPABASE_URL: process.env.E2E_SUPABASE_URL ?? FAKE,
         SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
         DEMO_EMAIL: "demo@example.com",
+        ...(process.env.E2E_PUBLIC === "1" && { DEMO_PASSWORD: "demo-pass" }),
         SARVAM_API_KEY: "secret-sarvam-key",
         SARVAM_BASE_URL: FAKE,
         GEMINI_API_KEY: "secret-gemini-key",

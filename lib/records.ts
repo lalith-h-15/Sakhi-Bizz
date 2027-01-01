@@ -26,6 +26,7 @@ export const myRole = () => call(roleSchema, "my_role");
 export const businessSchema = z.object({
   ownerName: z.string(), businessName: z.string(), language: z.enum(LANGUAGES),
   businessType: z.enum(BUSINESS_TYPES).nullable(), homeBased: z.boolean().nullable(), entryPreference: z.enum(ENTRY_WAYS), practice: z.boolean(),
+  onboardingCompleted: z.boolean().optional(), place: z.string().optional(), contact: z.string().optional(),
 });
 export const saveBusiness = async (profile: z.infer<typeof businessSchema>) => void (await call(z.unknown(), "save_business", { p_profile: profile }));
 

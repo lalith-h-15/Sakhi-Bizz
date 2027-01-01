@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { sql } from "./database";
-import { button, clear, control, evidence, signIn, speak } from "./helpers";
+import { button, clear, control, evidence, onboard, signIn, speak } from "./helpers";
 import { APP } from "./ports.mjs";
 
 const ALICE = "11111111-1111-4111-8111-111111111111";
@@ -14,13 +14,12 @@ const card = (page: Page, heading: string) => page.locator(".card, section").fil
 const statement = (lines: string[]) => ({ name: "test.csv", mimeType: "text/csv", buffer: Buffer.from(["Date,Received from,UTR,Amount,Type", ...lines].join("\n")) });
 const count = async (what: string, user = ALICE) => (await sql<{ n: number }>(`select count(*) as n from ${what} where user_id = $1`, [user]))[0]!.n;
 
-async function start(page: Page, practice = true) {
-  await page.getByLabel("Your name").fill("Saroja");
-  await page.getByLabel(/^Name of your business/).fill("Saroja Tailors");
-  await page.getByLabel("What kind of business?").selectOption("tailoring");
-  await page.getByLabel("I work from home").check();
-  if (practice) await page.getByLabel(/^This is a practice account/).check();
-  await button(page, "Start").click();
+/** A new account that has just finished the first setup, with an empty price list. */
+async function start(page: Page, practice = true, way?: string) {
+  await onboard(page, { practice, way });
+  // Prices are history that the app can never remove. Only this throwaway test database can, to start from an empty list.
+  await sql("set session_replication_role = replica; delete from public.catalogue_prices where item_id in (select id from public.catalogue_items where name = 'Saree fall'); delete from public.catalogue_items where name = 'Saree fall'");
+  await page.goto("/");
   await expect(page.locator(".mic")).toBeVisible();
 }
 async function addItem(page: Page, name: string, price: string, more: { unit?: string; group?: string; product?: boolean } = {}) {
@@ -530,8 +529,7 @@ test("H: signed out, every page and address is closed, and another owner finds n
 });
 
 test("one question at a time leads to the same list", async ({ page }) => {
-  await page.getByRole("button", { name: /^Step by step/ }).click();
-  await start(page);
+  await start(page, true, "Step by step");
   await page.goto("/products");
   await addItem(page, "Blouse", "350");
   await page.goto("/");

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Language } from "./languages";
 import type { Draft } from "./converse";
 import { supabaseServer } from "./supabase/server";
+import { isVisitor, sampleClient, VISITOR_READS } from "./public-demo";
 import { CATEGORIES, EVENT_KINDS, METHODS } from "./events";
 import { BLOCKED, EVIDENCE_LEVELS, REVERSAL_REASONS, type Choice, type ExpectedSnapshot, type Question, type ReversalReason } from "./turn-types";
 
@@ -155,9 +156,16 @@ export class DatabaseError extends Error {
   }
 }
 
-/** Runs one database function as the signed-in user and checks the shape of its answer. */
+/**
+ * Runs one database function as the signed-in user and checks the shape of its answer.
+ * For a visitor of the public sample it runs as the sample account, and only if it just reads.
+ */
 export async function call<T>(schema: z.ZodType<T>, name: string, args?: Record<string, unknown>): Promise<T> {
-  const supabase = await supabaseServer();
+  // Checking a passport is open to everyone and never depends on the sample.
+  const visitor = name !== "passport_check" && (await isVisitor());
+  if (visitor && !VISITOR_READS.has(name)) throw new DatabaseError(name, "42501");
+  const supabase = visitor ? await sampleClient() : await supabaseServer();
+  if (!supabase) throw new DatabaseError(name, "");
   const { data, error } = await supabase.rpc(name, args);
   // The code alone, because the message can quote what was being saved.
   if (error) throw new DatabaseError(name, error.code || "");

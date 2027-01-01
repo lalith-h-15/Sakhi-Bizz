@@ -43,6 +43,22 @@ export const STARTER_CATALOGUES: Partial<Record<BusinessType, StarterItem[]>> = 
     { name: "Handmade bag", kind: "product", unit: "piece", category: "Accessories", pricePaise: 45_000 },
     { name: "Custom embroidery work", kind: "service", unit: "order", category: "Custom", pricePaise: 80_000 },
   ],
+  shop: [
+    { name: "Grocery packet", kind: "product", unit: "piece", category: "Goods", pricePaise: 5_000 },
+    { name: "Bangle set", kind: "product", unit: "piece", category: "Goods", pricePaise: 10_000 },
+  ],
+  services: [
+    { name: "Ironing clothes", kind: "service", unit: "dozen", category: "Home services", pricePaise: 12_000 },
+    { name: "Tuition, one hour", kind: "service", unit: "hour", category: "Lessons", pricePaise: 15_000 },
+  ],
+  farming: [
+    { name: "Vegetables", kind: "product", unit: "kg", category: "Produce", pricePaise: 4_000 },
+    { name: "Milk", kind: "product", unit: "litre", category: "Dairy", pricePaise: 5_000 },
+  ],
+  manufacturing: [
+    { name: "Agarbatti pack", kind: "product", unit: "dozen", category: "Home made", pricePaise: 12_000 },
+    { name: "Candles", kind: "product", unit: "dozen", category: "Home made", pricePaise: 15_000 },
+  ],
 };
 
 export function starterItemsFor(type: BusinessType | null): StarterItem[] {

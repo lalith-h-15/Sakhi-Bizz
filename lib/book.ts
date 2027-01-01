@@ -5,6 +5,7 @@ import type { Language } from "./languages";
 import { LANGUAGES } from "./languages";
 import { call, entrySchema } from "./ledger";
 import { BUSINESS_TYPES, ENTRY_WAYS, UNITS } from "./catalogue";
+import { isVisitor } from "./public-demo";
 import { catalogue } from "./records";
 import { CATEGORIES } from "./events";
 
@@ -117,10 +118,19 @@ export const updateCustomer = (id: string, name: string, about: string | null) =
 
 const profileSchema = z.object({ ownerName: note, businessName: note, language: z.enum(LANGUAGES).nullable(), canClear: z.boolean(), hasEntries: z.boolean(),
   businessType: z.enum(BUSINESS_TYPES).nullable(), homeBased: z.boolean().nullable(), entryPreference: z.enum(ENTRY_WAYS), practice: z.boolean(),
-  onboardingCompleted: z.boolean().default(false),
+  /** Missing when the database is older than this code. */
+  onboardingCompleted: z.boolean().optional(),
+  place: note.optional(), contact: note.optional(),
 });
 export type Profile = z.infer<typeof profileSchema>;
-export const myProfile = () => call(profileSchema, "my_profile");
+export const myProfile = async (): Promise<Profile> => {
+  const profile = await call(profileSchema, "my_profile");
+  // A visitor looks at a business that is already set up, and can neither load nor empty it.
+  return (await isVisitor()) ? { ...profile, canClear: false, onboardingCompleted: true, contact: null } : profile;
+};
+
+/** A new entrepreneur sets up her business before she sees an empty dashboard. */
+export const needsOnboarding = (profile: Profile | null) => !!profile && profile.onboardingCompleted === false && !profile.hasEntries;
 
 const receiptSchema = z.discriminatedUnion("result", [
   z.object({ result: z.literal("issued"), number: z.string(), issuedAt: z.string(), entry: entrySchema, profile: profileSchema }),

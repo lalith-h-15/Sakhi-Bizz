@@ -55,7 +55,7 @@ export function Reports({ today, range, earlier, later, report, figures, compare
       {report && (
         <>
           {report.entryCount === 0 && <p className="start-here">{say("r_empty")}</p>}
-          <div className="tiles">
+          <div className="tiles" data-tour="report">
             {rows
               .filter(({ strong }) => strong)
               .map((row) => (

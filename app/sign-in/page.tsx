@@ -1,5 +1,6 @@
 import { SignInForm } from "@/components/sign-in-form";
 import { missingSettings } from "@/lib/env";
+import { publicDemoOn } from "@/lib/public-demo";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export default function SignInPage() {
           Add these settings where the app is hosted, then deploy again: {missing.join(", ")}
         </p>
       ) : (
-        <SignInForm />
+        <SignInForm sample={publicDemoOn()} />
       )}
     </main>
   );

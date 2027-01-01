@@ -44,5 +44,5 @@ export async function GET(request: Request) {
       customer && `${say("col_customer")}: ${customer.name}`,
     ].filter((line): line is string => !!line);
     return file(await entriesPdf(entries, cut, say("historyFile"), lines, profile, language), "pdf", name);
-  });
+  }, { visitorMayRead: true });
 }

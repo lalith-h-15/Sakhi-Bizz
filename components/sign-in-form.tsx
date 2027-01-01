@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { sendEmailOtp, signIn, verifyEmailOtp, type OtpState, type SignInState } from "@/app/sign-in/actions";
 import { useLanguage } from "./language";
 import { Languages } from "./shell";
 
-export function SignInForm() {
+export function SignInForm({ sample = false }: { sample?: boolean }) {
   const { say, t } = useLanguage();
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, { error: null });
   const [otpSendState, otpSendAction, otpSending] = useActionState<OtpState, FormData>(sendEmailOtp, { status: "idle" });
@@ -15,6 +16,7 @@ export function SignInForm() {
     <>
       <p>{say("welcomeText")}</p>
       <Languages />
+      {sample && <Link className="button" href="/today" prefetch={false}>{say("vs_look")}</Link>}
       <form action={action} className="stack form">
         <p className="small">{say("demoHint")}</p>
         <details>
