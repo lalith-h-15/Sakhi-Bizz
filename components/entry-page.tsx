@@ -123,6 +123,25 @@ export function EntryPage({ entry }: { entry: EntryDetail }) {
             <span className="small line">{[entry.matched.counterparty, entry.matched.reference, showDay(entry.matched.on, language)].filter(Boolean).join(", ")}</span>
           </p>
         )}
+        {entry.undoneMatches && entry.undoneMatches.length > 0 && (
+          <div className="taken-back">
+            <p>
+              <strong>{say("undoneMatchTitle")}</strong>
+            </p>
+            <p className="small">{say("undoneMatchStatus")}</p>
+            {entry.undoneMatches.map((prev) => (
+              <p key={`${prev.rowId}-${prev.voidedAt}`} className="small">
+                <Link href={`/statements/${prev.rowId}`} prefetch={false}>
+                  {say("matchedRow", { file: prev.fileName })}
+                </Link>
+                {" · "}
+                {formatRupees(prev.amountPaise)}
+                <span className="line">{[prev.counterparty, prev.reference, showDay(prev.on, language)].filter(Boolean).join(", ")}</span>
+                <span className="line">{showTime(prev.voidedAt, language)}</span>
+              </p>
+            ))}
+          </div>
+        )}
       </section>
 
       {entry.kind !== "customer" && (

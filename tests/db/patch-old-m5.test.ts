@@ -23,7 +23,9 @@ it("upgrades OLD migration 5 -> corrective patch -> migration 6 -> migration 7, 
   try {
     await pool.query((await readFile(new URL("./supabase-stub.sql", import.meta.url), "utf8")).replaceAll(/^create role .*$/gm, ""));
     const files = (await readdir(new URL("../../supabase/migrations/", import.meta.url))).toSorted();
-    expect(files).toHaveLength(7);
+    expect(files.length).toBeGreaterThanOrEqual(7);
+    expect(files[5]).toBe("20261230090000_catalogue_statements_reviews.sql");
+    expect(files[6]).toBe("20261231090000_aud09_aud10_hardening.sql");
 
     // Apply migrations 1-4 and the EXACT OLD (pre-60ca595) migration 5 from commit c2c31a1.
     for (const file of files.slice(0, 4)) await pool.query(await read(`migrations/${file}`));

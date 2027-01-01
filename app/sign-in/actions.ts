@@ -73,3 +73,75 @@ export async function signOut(): Promise<void> {
   }
   redirect("/sign-in");
 }
+
+export type OtpState = { status: "idle" | "sent" | "wrong" | "unavailable"; email?: string };
+
+const OTP_MAX_PER_WINDOW = 5;
+
+/** Requests a passwordless one-time email code through Supabase Auth. */
+export async function sendEmailOtp(_previous: OtpState, form: FormData): Promise<OtpState> {
+  const raw = form.get("email");
+  if (typeof raw !== "string" || !raw.trim() || raw.length > 200 || !raw.includes("@")) {
+    return { status: "wrong" };
+  }
+  const email = raw.trim().toLowerCase();
+  const headerStore = await headers();
+  const trustedIp = resolveTrustedClientIp(headerStore);
+  const emailBucket = `otp-send:${email}`;
+  const ipBucket = trustedIp ? `otp-send-ip:${trustedIp}` : null;
+
+  if (isRateLimited(emailBucket, OTP_MAX_PER_WINDOW) || (ipBucket && isRateLimited(ipBucket, SIGN_IN_IP_MAX_FAILURES))) {
+    console.error("OTP send rate limited");
+    return { status: "unavailable" };
+  }
+  recordRateLimitHit(emailBucket, SIGN_IN_WINDOW_MS);
+  if (ipBucket) recordRateLimitHit(ipBucket, SIGN_IN_WINDOW_MS);
+
+  try {
+    const supabase = await supabaseServer();
+    const { error } = await supabase.auth.signInWithOtp({ email });
+    if (error) {
+      console.error("OTP send failed", { code: error.code, status: error.status });
+      return { status: "unavailable" };
+    }
+  } catch {
+    return { status: "unavailable" };
+  }
+  return { status: "sent", email };
+}
+
+/** Verifies a passwordless one-time email code through Supabase Auth. */
+export async function verifyEmailOtp(_previous: OtpState, form: FormData): Promise<OtpState> {
+  const rawEmail = form.get("email");
+  const rawToken = form.get("token");
+  if (typeof rawEmail !== "string" || !rawEmail.trim() || rawEmail.length > 200) return { status: "wrong" };
+  if (typeof rawToken !== "string" || !rawToken.trim() || rawToken.trim().length > 16) return { status: "wrong", email: rawEmail.trim().toLowerCase() };
+
+  const email = rawEmail.trim().toLowerCase();
+  const token = rawToken.trim();
+  const headerStore = await headers();
+  const trustedIp = resolveTrustedClientIp(headerStore);
+  const verifyBucket = `otp-verify:${email}`;
+  const ipBucket = trustedIp ? `otp-verify-ip:${trustedIp}` : null;
+
+  if (isRateLimited(verifyBucket, SIGN_IN_IP_MAX_FAILURES) || (ipBucket && isRateLimited(ipBucket, SIGN_IN_IP_MAX_FAILURES))) {
+    console.error("OTP verify rate limited");
+    return { status: "unavailable", email };
+  }
+
+  try {
+    const supabase = await supabaseServer();
+    const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+    if (error) {
+      recordRateLimitHit(verifyBucket, SIGN_IN_WINDOW_MS);
+      if (ipBucket) recordRateLimitHit(ipBucket, SIGN_IN_WINDOW_MS);
+      console.error("OTP verify failed", { code: error.code, status: error.status });
+      return { status: "wrong", email };
+    }
+  } catch {
+    return { status: "unavailable", email };
+  }
+  if (ipBucket) clearRateLimit(ipBucket);
+  clearRateLimit(verifyBucket);
+  redirect("/");
+}

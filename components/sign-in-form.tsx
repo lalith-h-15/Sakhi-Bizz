@@ -1,13 +1,16 @@
 "use client";
 
 import { useActionState } from "react";
-import { signIn, type SignInState } from "@/app/sign-in/actions";
+import { sendEmailOtp, signIn, verifyEmailOtp, type OtpState, type SignInState } from "@/app/sign-in/actions";
 import { useLanguage } from "./language";
 import { Languages } from "./shell";
 
 export function SignInForm() {
   const { say, t } = useLanguage();
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, { error: null });
+  const [otpSendState, otpSendAction, otpSending] = useActionState<OtpState, FormData>(sendEmailOtp, { status: "idle" });
+  const [otpVerifyState, otpVerifyAction, otpVerifying] = useActionState<OtpState, FormData>(verifyEmailOtp, { status: "idle" });
+  const otpEmail = otpSendState.email ?? otpVerifyState.email ?? "";
   return (
     <>
       <p>{say("welcomeText")}</p>
@@ -30,6 +33,41 @@ export function SignInForm() {
           {pending ? t.working : say("signIn")}
         </button>
       </form>
+      <details className="stack form">
+        <summary>{say("otpSummary")}</summary>
+        <form action={otpSendAction} className="stack form">
+          <label htmlFor="otp-email">{say("otpEmail")}</label>
+          <input id="otp-email" name="email" type="email" autoComplete="email" required maxLength={200} defaultValue={otpEmail} />
+          <button type="submit" disabled={otpSending}>
+            {otpSending ? t.working : say("otpSend")}
+          </button>
+        </form>
+        {otpSendState.status === "sent" && (
+          <output className="small">
+            {say("otpSent")}
+          </output>
+        )}
+        {(otpSendState.status === "sent" || otpVerifyState.email) && (
+          <form action={otpVerifyAction} className="stack form">
+            <input type="hidden" name="email" value={otpEmail} />
+            <label htmlFor="otp-code">{say("otpCode")}</label>
+            <input id="otp-code" name="token" type="text" inputMode="numeric" autoComplete="one-time-code" required maxLength={16} />
+            <button type="submit" className="primary" disabled={otpVerifying}>
+              {otpVerifying ? t.working : say("otpVerify")}
+            </button>
+          </form>
+        )}
+        {(otpSendState.status === "wrong" || otpVerifyState.status === "wrong") && (
+          <p className="notice" role="alert">
+            {say("otpWrong")}
+          </p>
+        )}
+        {(otpSendState.status === "unavailable" || otpVerifyState.status === "unavailable") && (
+          <p className="notice" role="alert">
+            {say("otpUnavailable")}
+          </p>
+        )}
+      </details>
     </>
   );
 }

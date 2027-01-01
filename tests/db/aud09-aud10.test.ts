@@ -86,7 +86,8 @@ it("AUD-09 and AUD-10 hardening upgrades cleanly from repaired migration 6 and v
   try {
     await pool.query((await readFile(new URL("./supabase-stub.sql", import.meta.url), "utf8")).replaceAll(/^create role .*$/gm, ""));
     const files = (await readdir(new URL("../../supabase/migrations/", import.meta.url))).toSorted();
-    expect(files).toHaveLength(7);
+    expect(files.length).toBeGreaterThanOrEqual(7);
+    expect(files[6]).toBe("20261231090000_aud09_aud10_hardening.sql");
     for (const file of files.slice(0, 6)) await pool.query(await read(`migrations/${file}`));
     await pool.query("insert into auth.users (id) values ($1), ($2)", [ALICE, CHITRA]);
     await pool.query("insert into private.reviewers (user_id, name, group_name, code) values ($1, 'Kavya', 'Namma SHG', 'SHG12345')", [CHITRA]);

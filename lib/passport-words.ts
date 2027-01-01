@@ -42,9 +42,10 @@ export function claimRows({ claims }: PassportPayload, say: Say, language: Langu
 }
 
 export function provenanceRows({ provenance }: PassportPayload, say: Say): Shown[] {
-  const { entries, receivedPaise, reviews } = provenance;
+  const { entries, receivedPaise, reviews, undecided } = provenance;
   return [
     ...LEVELS.map((level) => ({ name: say(`proof_${level}`), value: say("entriesN", { n: entries[level] }), ...(receivedPaise && { help: say("v_ofReceived", { amount: formatRupees(receivedPaise[level]) }) }) })),
     ...(reviews.clarify + reviews.disputed > 0 ? [{ name: say("v_questioned"), value: say("entriesN", { n: reviews.clarify + reviews.disputed }) }] : []),
+    ...(undecided !== undefined ? [{ name: say("undecidedSummary"), value: `${say("entriesN", { n: undecided.count })} · ${formatRupees(undecided.amountPaise)}`, help: say("undecidedSummaryHelp") }] : []),
   ];
 }

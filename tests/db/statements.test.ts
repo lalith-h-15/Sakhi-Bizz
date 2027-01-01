@@ -341,3 +341,68 @@ describe("analysis", () => {
     expect(await analysis("2026-11-01", "2026-11-30", BINDU)).toMatchObject({ salesPaise: 0, orderCount: 0, averagePaise: null, items: [] });
   });
 });
+
+describe("reversal evidence transparency and passport undecided summary", () => {
+  it("runs the full ₹1,200 order -> ₹300 advance -> ₹500 UPI matched -> reverse -> ₹900 balance + historical match preserved + line reused", async () => {
+    // 1. Create an order worth ₹1,200
+    const [ord] = await save([order("Kavya", "Bridal blouse", 120_000)]);
+    // 2. Record an advance of ₹300 applied to the order
+    await save([payment({ customerId: ord!.customerId, orderId: ord!.orderId, amountPaise: 30_000, method: "cash" }).post]);
+    // 3. Import a synthetic UPI payment of ₹500 and another undecided ₹450 line
+    await load([
+      `${TODAY},UPI/CR/500000000001/SHAKER/YESB,500000000001,,500.00`,
+      `${TODAY},UPI/CR/450000000002/UNKNOWN/YESB,450000000002,,450.00`,
+    ]);
+    const todo = (await book("todo")).rows as { id: string; amountPaise: number; reference: string }[];
+    const row500 = todo.find((r) => r.amountPaise === 50_000)!;
+    // 4. Record and link the ₹500 payment to the order & match it to the statement line
+    const matched = await decide(row500.id, { do: "record", items: [payment({ customerId: ord!.customerId, orderId: ord!.orderId, amountPaise: 50_000, method: "upi" })] });
+    expect(matched.result).toBe("done");
+    const payTurnId = matched.turnId as string;
+
+    // 5. Remaining balance on Kavya's order must be ₹400; passport must show 1 undecided ₹450 row excluded from received totals
+    expect((await call(ALICE, "customer_detail", { p_customer_id: ord!.customerId })).duePaise).toBe(40_000);
+    const pBefore = await call(ALICE, "passport", { p_from: TODAY, p_to: TODAY });
+    expect(pBefore.undecided).toEqual({ count: 1, amountPaise: 45_000 });
+    expect(pBefore.report.receivedPaise).toBe(80_000);
+
+    // 6. Reverse the ₹500 payment
+    const rev = await reverse(payTurnId);
+    expect(rev.result).toBe("reversed");
+
+    // 7. Remaining balance becomes ₹900 (₹1,200 - ₹300)
+    const detail = await call(ALICE, "entry_detail", { p_turn_id: payTurnId });
+    expect(detail.reversed).toMatchObject({ reason: "mistake" });
+    // 8. Active match is cleared; 9. historical match is preserved as undone
+    expect(detail.matched).toBeNull();
+    expect(detail.undoneMatches).toHaveLength(1);
+    expect(detail.undoneMatches[0]).toMatchObject({
+      rowId: row500.id,
+      reference: "500000000001",
+      amountPaise: 50_000,
+    });
+    expect(detail.undoneMatches[0].voidedAt).toBeTruthy();
+
+    // Order balance is ₹900 (₹1,200 - ₹300)
+    const cust = await call(ALICE, "customer_detail", { p_customer_id: ord!.customerId });
+    expect(cust.duePaise).toBe(90_000);
+
+    // 10. Statement line is open again and undecided summary now reflects BOTH ₹500 and ₹450 = ₹950
+    const pAfter = await call(ALICE, "passport", { p_from: TODAY, p_to: TODAY });
+    expect(pAfter.undecided).toEqual({ count: 2, amountPaise: 95_000 });
+
+    // Reusing the released statement line on a new payment keeps the old reversed entry's undone match intact
+    const rematch = await decide(row500.id, { do: "record", items: [payment({ customerId: ord!.customerId, orderId: ord!.orderId, amountPaise: 50_000, method: "upi" })] });
+    expect(rematch.result).toBe("done");
+    const newDetail = await call(ALICE, "entry_detail", { p_turn_id: rematch.turnId });
+    expect(newDetail.matched).toMatchObject({ rowId: row500.id, reference: "500000000001" });
+    expect(newDetail.undoneMatches).toEqual([]);
+    const oldDetailAfterRematch = await call(ALICE, "entry_detail", { p_turn_id: payTurnId });
+    expect(oldDetailAfterRematch.matched).toBeNull();
+    expect(oldDetailAfterRematch.undoneMatches).toHaveLength(1);
+    expect(oldDetailAfterRematch.undoneMatches[0].rowId).toBe(row500.id);
+
+    // Bindu cannot see Alice's reversed entry or undone match
+    expect(await call(BINDU, "entry_detail", { p_turn_id: payTurnId })).toBeNull();
+  });
+});

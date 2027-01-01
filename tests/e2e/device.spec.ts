@@ -149,7 +149,7 @@ test("ten recordings leave no open mic and no growing memory", async ({ page, co
 
 test("leaving the page while she speaks turns the mic off and sends nothing", async ({ page }) => {
   await startRecording(page);
-  await page.getByRole("link", { name: "Today" }).click();
+  await page.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL(/today/);
   await expect.poll(() => liveTracks(page)).toBe(0);
   expect(await calls(page)).toHaveLength(0);

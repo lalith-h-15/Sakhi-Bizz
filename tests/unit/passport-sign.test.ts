@@ -17,12 +17,12 @@ const passport: Passport = {
     expensePaise: 20_000, expenseCount: 1, expenses: [], orderCount: 2, orderValuePaise: 200_000, doneCount: 0, cancelledCount: 0, reversedCount: 0, reversedPaise: 0, duePaise: 50_000, entryCount: 7,
     customers: [{ id: "c", name: "Secret Lakshmi", note: "98765", orderedPaise: 1, receivedPaise: 1, refundPaise: 0, duePaise: 0 }], days: [],
   },
-  firstOn: "2026-12-01", activeDays: 3, activeMonths: 1, customerCount: 1, returningCount: 0, evidence: four(5), receivedSupport: four(180_050), reviews: { attested: 0, clarify: 0, disputed: 0, personal: 0 },
+  firstOn: "2026-12-01", activeDays: 3, activeMonths: 1, customerCount: 1, returningCount: 0, evidence: four(5), receivedSupport: four(180_050), reviews: { attested: 0, clarify: 0, disputed: 0, personal: 0 }, undecided: { count: 3, amountPaise: 45_000 },
 };
 const analytics = {
   salesPaise: 200_000, orderCount: 2, averagePaise: 100_000, items: [{ name: "Blouse", orders: 2, paise: 200_000 }], methods: [{ method: "cash", count: 1, paise: 80_050 }, { method: "upi", count: 1, paise: 90_000 }, { method: null, count: 1, paise: 10_000 }],
 } as unknown as Analytics;
-const profile: Profile = { ownerName: "Saroja", businessName: "Saroja Tailors", language: "kn", canClear: false, hasEntries: true, businessType: "tailoring", homeBased: true, entryPreference: "voice", practice: true };
+const profile: Profile = { ownerName: "Saroja", businessName: "Saroja Tailors", language: "kn", canClear: false, hasEntries: true, businessType: "tailoring", homeBased: true, entryPreference: "voice", practice: true, onboardingCompleted: true };
 const make = (sections: PassportPayload["disclosed"] = [...SECTIONS]) => makePayload({ id: ID, passport, analytics, profile, purpose: "group", sections, expiresOn: "2999-01-01", now: new Date("2026-12-29T06:00:00Z") });
 const stored = (payload: PassportPayload, state: "active" | "revoked" | "expired" | "superseded" = "active") => {
   const { text, signature, keyId } = signPayload(payload);
@@ -51,7 +51,9 @@ it("SEC-8 any changed figure, name, date or signature is found", async () => {
   const changes: ((document: ReturnType<typeof file>) => void)[] = [
     (d) => ((d.payload as unknown as PassportPayload).claims.received!.receivedPaise = 990_050), (d) => ((d.payload as unknown as PassportPayload).claims.identity!.businessName = "Someone else"),
     (d) => ((d.payload as unknown as PassportPayload).expiresOn = "2999-12-31"), (d) => ((d.payload as unknown as PassportPayload).synthetic = false),
-    (d) => ((d.payload as unknown as PassportPayload).provenance.entries.shg_attested = 9), (d) => delete (d.payload as unknown as Partial<PassportPayload>).notice,
+    (d) => ((d.payload as unknown as PassportPayload).provenance.entries.shg_attested = 9),
+    (d) => ((d.payload as unknown as PassportPayload).provenance.undecided!.amountPaise = 99_999),
+    (d) => delete (d.payload as unknown as Partial<PassportPayload>).notice,
     (d) => (d.signature = `${d.signature[0] === "A" ? "B" : "A"}${d.signature.slice(1)}`), (d) => (d.signature = ""),
   ];
   for (const change of changes) {
@@ -73,6 +75,18 @@ it("SEC-8 a passport signed with someone else's key is not from this app", async
   vi.stubEnv("PASSPORT_SIGNING_KEY", newKey());
   expect(await judgeDocument(JSON.parse(passportFile(theirs.text, theirs.signature, theirs.keyId)), async () => null)).toEqual({ verdict: "unknown_key", payload: null });
   expect(judgeStored(ID, { state: "active", payload: theirs.text, signature: theirs.signature, keyId: theirs.keyId }).verdict).toBe("unknown_key");
+});
+
+it("keeps older signed passports without undecided backward-compatible", async () => {
+  const payload = make();
+  const legacy = structuredClone(payload) as PassportPayload;
+  delete legacy.provenance.undecided;
+  const { text, signature, keyId } = signPayload(legacy);
+  const oldStored = { state: "active" as const, payload: text, signature, keyId };
+  const file = JSON.parse(passportFile(text, signature, keyId)) as unknown;
+  const judged = await judgeDocument(file, async () => oldStored);
+  expect(judged.verdict).toBe("valid");
+  expect(judged.payload?.provenance.undecided).toBeUndefined();
 });
 
 it("a passport from before a change of key can still be checked", () => {

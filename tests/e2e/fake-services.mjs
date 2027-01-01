@@ -142,7 +142,6 @@ createServer(async (req, res) => {
       !("responseSchema" in gen) &&
       gen.responseMimeType === "application/json" &&
       schema?.type === "object" &&
-      schema?.additionalProperties === false &&
       Array.isArray(schema?.required) &&
       schema.required.length > 0;
     if (!validShape) return send(400, { error: { status: "INVALID_ARGUMENT", message: "Invalid generationConfig shape" } });

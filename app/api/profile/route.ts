@@ -8,7 +8,7 @@ import { removePrivateNumbers } from "@/lib/redact";
 const name = z.string().trim().max(80).transform((value) => removePrivateNumbers(value));
 const schema = z.strictObject({
   ownerName: name, businessName: name, language: z.enum(LANGUAGES), businessType: z.enum(BUSINESS_TYPES).nullable(), homeBased: z.boolean().nullable(),
-  entryPreference: z.enum(ENTRY_WAYS), practice: z.boolean(),
+  entryPreference: z.enum(ENTRY_WAYS), practice: z.boolean(), onboardingCompleted: z.boolean().optional(),
 });
 
 export async function POST(request: Request) {

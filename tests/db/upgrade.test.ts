@@ -19,7 +19,9 @@ it("adds the business book to a database in use without changing a record or a f
     // The roles belong to the whole server and are already there.
     await pool.query((await readFile(new URL("./supabase-stub.sql", import.meta.url), "utf8")).replaceAll(/^create role .*$/gm, ""));
     const files = (await readdir(new URL("../../supabase/migrations/", import.meta.url))).toSorted();
-    expect(files).toHaveLength(7);
+    expect(files.length).toBeGreaterThanOrEqual(8);
+    expect(files[6]).toBe("20261231090000_aud09_aud10_hardening.sql");
+    expect(files[7]).toBe("20261231100000_judge_demo_atomic_seed.sql");
     for (const file of files.slice(0, 4)) await pool.query(await read(`migrations/${file}`));
     await pool.query("insert into auth.users (id) values ($1), ($2)", [ALICE, CHITRA]);
     await pool.query("insert into private.demo_users (user_id) values ($1)", [ALICE]);

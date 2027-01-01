@@ -52,7 +52,7 @@ async function other(browser: Browser, email: string) {
   await page.addInitScript(() => localStorage.setItem("sakhibiz-language", "en"));
   await page.goto("/");
   await page.getByText("Use another account").click();
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password").fill("other-pass");
   await button(page, "Sign in").click();
   return page;
@@ -220,7 +220,7 @@ test("C: a statement goes through preview, consent and decisions, and only busin
   await page.goto("/history");
   await page.getByRole("link", { name: /Fatima/ }).first().click();
   await expect(page.locator("main")).toContainText("Matched with a line in SYNTHETIC-upi-history.csv");
-  await expect(page.locator("main")).toContainText("Matched with a statement");
+  await expect(page.locator("main")).toContainText("Statement matched");
   await evidence(page, "C-entry");
 });
 
@@ -251,7 +251,7 @@ test("C2: unclear columns and wrong files are explained, and nothing is saved", 
 test("D: ₹90 from Shaker stays undecided until she says what it was", async ({ page }) => {
   await start(page);
   await importFile(page, statement([`${day(1)},SHAKER,412345678901,90,CR`]), 1);
-  await page.goto("/reports");
+  await page.goto(`/reports?from=${day(1)}&to=${day(0)}`);
   await expect(page.locator(".waiting")).toContainText("Bank and UPI lines to decide: 1");
   await expect(page.locator(".waiting")).toContainText("₹90 came in");
   expect(await page.locator(".tiles .amount").first().textContent()).toBe("₹0");
@@ -272,7 +272,7 @@ test("D: ₹90 from Shaker stays undecided until she says what it was", async ({
   await page.getByLabel("For what").fill("button repair");
   await button(page, "Count it in my business").click();
   await expect(page.getByRole("status")).toContainText("Counted in your business.");
-  await page.goto("/reports");
+  await page.goto(`/reports?from=${day(1)}&to=${day(0)}`);
   await expect(page.locator(".waiting")).toHaveCount(0);
   await expect(page.locator(".tiles .amount").first()).toHaveText("₹90");
   // Taking the entry back opens the line again.
@@ -296,7 +296,7 @@ test("E: every figure of the dashboard equals a sum worked out on its own", asyn
             (select coalesce(sum(amount_paise), 0)::int from public.payments where user_id = $1 and voided_at is null) as received,
             (select coalesce(sum(amount_paise), 0)::int from public.turns where user_id = $1 and kind = 'expense' and status = 'confirmed') as spent`, [ALICE]);
   const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
-  await page.goto("/reports");
+  await page.goto(`/reports?from=${day(6)}&to=${day(0)}`);
   await expect(page.locator(".trend")).toBeVisible();
   const compare = page.locator("main");
   for (const paise of [own!.sales, own!.received, own!.spent]) await expect(compare).toContainText(rupees(paise!));

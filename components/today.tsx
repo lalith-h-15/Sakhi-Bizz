@@ -12,7 +12,23 @@ import { Entries } from "./entries";
 import { useLanguage } from "./language";
 import { Shell } from "./shell";
 
-export function Today({ summary, entries, spentPaise, canDemoSeed = false }: { summary: TodaySummary | null; entries: Entry[] | null; spentPaise: number | null; canDemoSeed?: boolean }) {
+export function Today({
+  summary,
+  entries,
+  spentPaise,
+  canDemoSeed = false,
+  undecided,
+  needsOnboarding = false,
+  businessName = null,
+}: {
+  summary: TodaySummary | null;
+  entries: Entry[] | null;
+  spentPaise: number | null;
+  canDemoSeed?: boolean;
+  undecided?: { count: number; amountPaise: number };
+  needsOnboarding?: boolean;
+  businessName?: string | null;
+}) {
   const { language, t, say } = useLanguage();
   const router = useRouter();
   const [seeding, setSeeding] = useState(false);
@@ -30,9 +46,17 @@ export function Today({ summary, entries, spentPaise, canDemoSeed = false }: { s
   }
 
   return (
-    <Shell page="today">
+    <Shell page="today" title={businessName ?? undefined}>
       {summary ? (
         <>
+          {needsOnboarding && (
+            <div className="start-here stack">
+              <p>{say("ob_intro")}</p>
+              <Link className="button primary" href="/onboarding" prefetch={false}>
+                {say("setupBusiness")}
+              </Link>
+            </div>
+          )}
           {empty && (
             <div className="start-here stack">
               <p>{say("emptyStart")}</p>
@@ -54,13 +78,42 @@ export function Today({ summary, entries, spentPaise, canDemoSeed = false }: { s
           <section className="card total">
             <h2>{t.owedToYou}</h2>
             <p className="amount">{formatRupees(summary.owedPaise)}</p>
+            <details className="small">
+              <summary>{say("whyThisNumber")}</summary>
+              <p>{say("whyOwedHelp")}</p>
+              {summary.orders.length > 0 && (
+                <ul className="log">
+                  {summary.orders.map((order) => (
+                    <li key={order.id}>
+                      {order.customerName} — {order.item}: {formatRupees(order.balancePaise)} ({t.ofTotal(formatRupees(order.totalPaise))})
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </details>
           </section>
           <section className="card received">
             <h2>
               {t.receivedToday}, {showDay(summary.day, language)}
             </h2>
             <p className="amount">{formatRupees(summary.receivedPaise)}</p>
+            <details className="small">
+              <summary>{say("whyThisNumber")}</summary>
+              <p>{say("whyReceivedHelp")}</p>
+            </details>
           </section>
+          {undecided && undecided.count > 0 && (
+            <section className="card stack">
+              <h2>{say("undecidedSummary")}</h2>
+              <p className="amount">{formatRupees(undecided.amountPaise)}</p>
+              <p className="small">
+                {say("entriesN", { n: undecided.count })} · {say("undecidedSummaryHelp")}
+              </p>
+              <Link className="button" href="/statements" prefetch={false}>
+                {say("whyUndecidedCta")}
+              </Link>
+            </section>
+          )}
           {spentPaise !== null && (
             <section className="card spent">
               <h2>{say("spentToday")}</h2>

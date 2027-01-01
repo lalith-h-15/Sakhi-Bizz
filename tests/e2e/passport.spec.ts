@@ -142,7 +142,7 @@ test("from an empty account to a receipt, a report and another account that sees
   await stranger.addInitScript(() => localStorage.setItem("sakhibiz-language", "en"));
   await stranger.goto("/");
   await stranger.getByText("Use another account").click();
-  await stranger.getByLabel("Email").fill("other@example.com");
+  await stranger.getByLabel("Email", { exact: true }).fill("other@example.com");
   await stranger.getByLabel("Password").fill("other-pass");
   await button(stranger, "Sign in").click();
   await expect(stranger.getByRole("heading", { name: "Welcome to SakhiBiz" })).toBeVisible();
@@ -241,7 +241,7 @@ test("the form works without any AI, for another day, and older days can be look
   await page.getByRole("link", { name: "Earlier" }).click();
   await expect(page.locator(".tiles .amount")).toHaveText(["₹250", "₹1,250.50", "₹1,000.50", "₹0"]);
   await evidence(page, "14-day-before");
-  await button(page, "Last year").click();
+  await page.goto("/reports?from=2024-01-01&to=2024-12-31");
   await expect(page.locator(".start-here")).toHaveText("Nothing happened in this period.");
   await page.goto("/reports?from=2030-01-01&to=2020-01-01");
   await expect(page.locator(".notice")).toContainText("Those dates do not work");

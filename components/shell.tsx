@@ -8,18 +8,18 @@ import { Icon, type IconName } from "./icons";
 import { useLanguage } from "./language";
 import { PracticeBanner } from "./practice";
 
-const MORE = ["more", "customers", "history", "products", "bill", "passport", "share", "activity", "settings"] as const;
-export type Page = "talk" | "today" | "statements" | "reports" | (typeof MORE)[number];
+const MORE = ["more", "talk", "products", "bill", "reports", "passport", "share", "activity", "settings"] as const;
+export type Page = "today" | "customers" | "history" | "statements" | (typeof MORE)[number];
 
-/** The frame of every signed-in page. The pages she needs most stay under her thumb. */
+/** The frame of every signed-in page. Workflow-first bottom navigation keeps core actions under her thumb. */
 export function Shell({ page, title, disabled, children }: { page: Page; title?: string; disabled?: boolean; children: ReactNode }) {
   const { t, say } = useLanguage();
   const tabs: { page: Page; href: string; icon: IconName; label: string }[] = [
-    { page: "talk", href: "/", icon: "mic", label: t.talk },
-    { page: "today", href: "/today", icon: "sun", label: t.today },
-    { page: "statements", href: "/statements", icon: "match", label: say("tabStatements") },
-    { page: "reports", href: "/reports", icon: "chart", label: say("tabBusiness") },
-    { page: "more", href: "/more", icon: "grid", label: say("tabMore") },
+    { page: "today", href: "/today", icon: "sun", label: say("navHome") },
+    { page: "customers", href: "/customers", icon: "people", label: say("customers") },
+    { page: "history", href: "/history", icon: "book", label: say("navOrders") },
+    { page: "statements", href: "/statements", icon: "match", label: say("navMoney") },
+    { page: "more", href: "/more", icon: "grid", label: say("navBusiness") },
   ];
   const tabOf: Page = MORE.some((one) => one === page) ? "more" : page;
   return (
@@ -28,6 +28,9 @@ export function Shell({ page, title, disabled, children }: { page: Page; title?:
         <div className="top-row">
           <Link href="/" prefetch={false} className="brand">
             SakhiBiz
+          </Link>
+          <Link href="/" prefetch={false} className="top-link" aria-label={t.talk} aria-current={page === "talk" ? "page" : undefined}>
+            <Icon name="mic" />
           </Link>
           <Link href="/passport" prefetch={false} className="top-link" aria-label={say("passport")} aria-current={page === "passport" ? "page" : undefined}>
             <Icon name="passport" />

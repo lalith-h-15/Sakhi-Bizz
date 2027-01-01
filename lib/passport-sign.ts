@@ -70,7 +70,12 @@ export function makePayload({ id, passport, analytics, profile, purpose, section
       ...(has("outstanding") && { outstanding: { duePaise: report.duePaise } }),
       ...(has("products") && { products: analytics.items.slice(0, 10).map(({ name, orders, paise }) => ({ name, orders, salesPaise: paise })) }),
     },
-    provenance: { entries: passport.evidence, ...(has("received") && { receivedPaise: passport.receivedSupport }), reviews: passport.reviews },
+    provenance: {
+      entries: passport.evidence,
+      ...(has("received") && { receivedPaise: passport.receivedSupport }),
+      reviews: passport.reviews,
+      undecided: passport.undecided,
+    },
     notice: NOTICE,
   });
 }

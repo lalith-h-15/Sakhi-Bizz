@@ -64,6 +64,7 @@ const detailSchema = entrySchema.extend({
   quantityMilli: count.nullable(),
   listed: z.object({ name: z.string(), unit: z.enum(UNITS), pricePaise: paise.nullable() }).nullable(),
   matched: z.object({ rowId: z.uuid(), on: day, reference: note, counterparty: note, fileName: z.string() }).nullable(),
+  undoneMatches: z.array(z.object({ rowId: z.uuid(), on: day, reference: note, counterparty: note, fileName: z.string(), amountPaise: paise, voidedAt: z.string() })).default([]),
   reviews: z.array(z.object({ outcome: z.enum(["attested", "clarify", "disputed", "personal", "answered"]), by: z.string(), note, at: z.string() })),
   events: z.array(z.object({ at: z.string(), event: z.string(), amountPaise: paise, reason: note })),
   proofs: z.array(z.object({ id: z.uuid(), level: z.enum(["document_supported", "reconciled", "shg_attested"]), at: z.string(), hasFile: z.boolean() })),
@@ -91,6 +92,7 @@ const passportSchema = z.object({
   evidence: z.object({ self_reported: count, document_supported: count, reconciled: count, shg_attested: count }),
   receivedSupport: z.object({ self_reported: paise, document_supported: paise, reconciled: paise, shg_attested: paise }),
   reviews: z.object({ attested: count, clarify: count, disputed: count, personal: count }),
+  undecided: z.object({ count, amountPaise: paise }).default({ count: 0, amountPaise: 0 }),
 });
 export type Passport = z.infer<typeof passportSchema>;
 export const passport = (from: string, to: string) => call(passportSchema, "passport", { p_from: from, p_to: to });
@@ -115,6 +117,7 @@ export const updateCustomer = (id: string, name: string, about: string | null) =
 
 const profileSchema = z.object({ ownerName: note, businessName: note, language: z.enum(LANGUAGES).nullable(), canClear: z.boolean(), hasEntries: z.boolean(),
   businessType: z.enum(BUSINESS_TYPES).nullable(), homeBased: z.boolean().nullable(), entryPreference: z.enum(ENTRY_WAYS), practice: z.boolean(),
+  onboardingCompleted: z.boolean().default(false),
 });
 export type Profile = z.infer<typeof profileSchema>;
 export const myProfile = () => call(profileSchema, "my_profile");

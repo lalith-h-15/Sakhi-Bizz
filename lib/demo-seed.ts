@@ -3,8 +3,8 @@ import { z } from "zod";
 import { call } from "./ledger";
 
 export const JUDGE_DEMO_SUMMARY = {
-  businessName: "Asha Tailoring House (SakhiBiz Judge Demo)",
-  ownerName: "Asha Devi (Demo)",
+  businessName: "Meena Tailoring Studio (SYNTHETIC DEMO)",
+  ownerName: "Meena Devi (Demo)",
   totals: {
     ordersPaise: 229_000, // ₹2,290 (900 + 800 + 500 + 90)
     receivedPaise: 229_000, // ₹2,290 (900 + 300 + 1,000 advance + 90)

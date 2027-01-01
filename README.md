@@ -1,6 +1,10 @@
 # SakhiBiz Passport
 
-A voice-first business book for women who run a business from home, in Kannada, Hindi and English. Made for GHCI 27, Human-Centered AI.
+## Every rupee shows what supports it.
+
+SakhiBiz Passport is an evidence-first, voice-first business record system designed for home-based women entrepreneurs in Kannada, Hindi, and English. Made for GHCI 27, Human-Centered AI.
+
+**AI understands. The database calculates. The entrepreneur decides.**
 
 **Address:** https://sakhi-bizz.onrender.com. `/api/health?full=1` shows which commit is online and whether the database fits it.
 
@@ -35,7 +39,10 @@ The pictures come from the running app during automated tests, with invented nam
 - **Customers, orders, advances, refunds, taking back, receipts, history.**
 - **Bill or receipt:** a photo becomes an expense after she checked it.
 - **Ask my group:** she shares chosen entries with a named reviewer, who can attest, ask, disagree or flag them.
-- **Business passport:** a signed summary with the parts she chose, as PDF and JSON, with a code that anyone can check. It gives no score and promises no loan.
+- **Business passport:** a signed summary with the parts she chose, as PDF and JSON, with a code that anyone can check. New passports include an explicit undecided-transactions count and amount excluded from confirmed totals while keeping older `sakhibiz-passport/1` signatures backward-compatible. Evidence labels distinguish **Self-reported**, **Document-supported**, **Statement matched**, and **Reviewer attested (SHG)**. Linking a payment to an order does not make it statement matched. It gives no score and promises no loan.
+- **Reversal evidence transparency:** reversing a statement-matched payment releases the statement line for future reconciliation while preserving the original match as an immutable historical record (`Previously matched — now undone`).
+- **Why this number?:** read-only expandable explanations on the Today dashboard powered strictly by authoritative database totals.
+- **Sign-in:** supports existing password sign-in and a rate-limited passwordless email OTP option via Supabase Auth (requires SMTP/email auth configuration in Supabase).
 - **Practice accounts** say on every page and file that the data is invented.
 
 **Not built:** connection to banks or UPI apps, other file types than CSV, use without internet, W3C credentials, forecasts, credit scores.
@@ -75,7 +82,7 @@ Next.js 16, React 19, TypeScript, Supabase, Zod, pdfkit. Vitest and Playwright f
 
 ## Testing evidence
 
-On 2026-12-29, with this code: 1,178 unit, 149 database and 148 browser tests pass, and 13 more on Supabase's own programs in a container. The browser tests imitate Sarvam, Gemini and sign-in. **Not tested yet:** this version online, real speech and AI, and a real phone. It is not ready for real users before that.
+On 2027-01-01, with this code: **1,220 unit tests** (`26/26` files) and **158 database tests** (`13/13` files, real PostgreSQL 17, all 23/23 `verify.sql` checks passing) pass. Typecheck (`tsc --noEmit`), lint (`oxlint --deny-warnings`), and `next build` pass with zero errors. **Not run in this pass:** Playwright browser E2E suite, live Sarvam/Gemini requests, hosted Supabase verification, and real Android device voice testing. Do not treat this as field-validated or production-ready until live deployment and real-device voice testing are completed.
 
 Start with `reports/FINAL_RELEASE_READINESS_REPORT.md` and `reports/FINAL_150_FEATURE_ACCEPTANCE_MATRIX.md`. The demo is in `reports/FINAL_JUDGE_DEMO_GUIDE.md`. Reports without `FINAL_` in `reports/`, and files in the main folder that begin with `SAKHIBIZ_` or `FINAL_`, are from earlier rounds. Their figures are older.
 
